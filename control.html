@@ -167,8 +167,11 @@
         <div><label for="s-evoice">ElevenLabs voice ID</label><input id="s-evoice" type="text" autocomplete="off" /></div>
       </div>
       <div class="two">
-        <div><label for="s-azvoice">Azure voice name</label><input id="s-azvoice" type="text" autocomplete="off" /></div>
-        <div><label for="s-azlang">Azure accent language (optional)</label><input id="s-azlang" type="text" autocomplete="off" placeholder="blank, or el-GR" /></div>
+        <div><label for="s-azvoice">Azure voice (Greek accent)</label><select id="s-azvoice">
+          <option value="ryan">Ryan: British man, Greek accent added</option>
+          <option value="andrew">Andrew: American man, Greek accent added</option>
+          <option value="nestoras">Nestoras: Greek man reading English</option></select>
+          <small class="muted">Switching changes how every line is recorded: press Prepare Socrates again.</small></div>
       </div>
       <div class="two">
         <div><label for="s-pvoice">Piper voice name</label><input id="s-pvoice" type="text" /></div>
