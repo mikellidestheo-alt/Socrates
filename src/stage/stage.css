@@ -18,6 +18,8 @@ body.projector.show-cursor { cursor: default; }
   font: italic 500 clamp(22px, 3vh, 34px)/1 "Cormorant Garamond", Georgia, serif; letter-spacing: .12em; cursor: pointer;
   display: flex; align-items: center; justify-content: center; z-index: 5; transition: opacity .5s ease;
 }
+#begin { flex-direction: column; gap: 14px; }
+#begin small { font: 400 clamp(13px, 1.6vh, 17px)/1.4 Inter, system-ui, sans-serif; letter-spacing: 0; font-style: normal; color: #8a7d68; }
 #begin:hover span { color: #f3e9d6; }
 #begin.gone { opacity: 0; pointer-events: none; }
 

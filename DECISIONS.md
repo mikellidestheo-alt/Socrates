@@ -170,3 +170,9 @@ Risks: blixt/phonon is a young community project pinned by its Git commit in pac
 ## D38. Plain answers option and a name tester
 - **Plain answers** (Settings checkbox, `plainAnswers` in `content/settings.json`, off by default): the per-turn instructions drop the list of prosecutors, presiding official and jury and tell Socrates to just answer the person who spoke. The trial remains the default.
 - **Name tester** (Voice audition page): every respelling can be heard as written and as respelled, edited and saved in this browser (`socrates.pron.v1`). Saved spellings are laid over `content/pronunciations.json` when the control panel starts, so the audio cache re-records only the words that changed. Copy good spellings into `content/pronunciations.json` to make them the default everywhere.
+
+## D39. Final audit fixes
+- Plain answers moved to *Settings → The court*; in plain mode the per-turn instructions also drop the speaker's name and title, and automatic holding lines skip lines that name a prosecutor or the presiding official.
+- After a successful *Prepare Socrates* the card folds down to one line ("Prepare again") so the court controls sit higher on a 1366×768 laptop.
+- Projector *Begin* screen explains that a click anywhere starts sound and full screen.
+- Launcher links to the set-up guide and lesson-day checklist on GitHub. SETUP.md records the Cloudflare details learned during set-up (empty build command, runtime vs build secrets, `/health` check, *Unknown route* is normal, browser-saved settings).

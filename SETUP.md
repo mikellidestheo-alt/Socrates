@@ -38,16 +38,23 @@ Without steps 2 and 3 the site still works in **practice mode** (canned replies)
 2. **Workers & Pages → Create → Import a repository** (sometimes called *Connect to Git*). Allow Cloudflare to see your `Socrates` repository.
 3. Fill in the form:
    - **Project name:** `socrates-trial` (it must be exactly this)
-   - **Root directory** (under *Advanced*): `worker`
-   - Leave the build and deploy commands as they are. Press **Save and Deploy**.
-4. When it finishes, open the Worker → **Settings → Variables and Secrets → Add**. Add two **Secrets** (type: *Secret*, not *Text*):
-   - `ANTHROPIC_API_KEY` = the key from step 2
+   - **Build command:** leave it **empty** (the Worker has no build step; `npm run build` fails).
+   - **Deploy command:** `npx wrangler deploy`
+   - **Path / Root directory** (under *Advanced*): `worker`
+   - **API token:** leave *Create new token*. Leave the build *Variable name / value* boxes empty: never put a key there, build variables show up in build logs.
+   - Press **Save and Deploy**. If the build sits on *Initializing* for many minutes, cancel it and retry later; Cloudflare's build service is sometimes slow. A Worker that is already live keeps working.
+4. Open the Worker → **Settings**. Use the **top** section, **Runtime variables and secrets** (Production tab), not the *Build variables and secrets* further down: only the top one reaches the running Worker. Add two items, type **Secret**:
+   - `ANTHROPIC_API_KEY` = the key from step 2. Copy the whole key, nothing before or after it.
    - `SESSION_CODE` = a code word only you know, for example `olive-owl-42`. Anyone who finds the Worker address without the code gets nothing.
+   Then press **Deploy** so the Worker picks them up.
 5. Copy the Worker's address from the top of its page. It looks like `https://socrates-trial.something.workers.dev`.
+6. Check it: open that address followed by `/health`. You should see `"ok":true,"chat":true`. (`"chat":false` means the key is missing: see step 4.) Opening the bare address shows *Unknown route*: that is normal, the Worker has no page of its own. The app is always opened from the GitHub address.
 
 The Worker only accepts requests from `https://mikellidestheo-alt.github.io` (see `worker/wrangler.toml`). If you ever use a different school address, change `ALLOWED_ORIGINS` there on GitHub.
 
 ## 4. Tell the website where the Worker is
+
+> **Already done for this site:** `content/settings.json` contains `https://socrates-trial.mikellidestheo.workers.dev`. You only need step 4 below (the session code). If the control panel still says *practice*, open **Settings**, paste the address into **Worker address** and **Save**: a browser that saved its settings before the address was added keeps its own (blank) copy until you do.
 
 1. On GitHub open `content/settings.json`, click the pencil (**Edit**).
 2. Change `"workerUrl": ""` to `"workerUrl": "https://socrates-trial.something.workers.dev"` (your address, with the quotes).
@@ -64,6 +71,8 @@ Open the control panel and press **Prepare Socrates**. It downloads the voice (a
 - **Older laptop?** In **Settings → How fast is this computer?** choose **Budget**. Answers are kept short, Socrates says a recorded "let me think" line while the real answer is made, and Kokoro uses its lighter setting. Press **Prepare Socrates** again afterwards. A MacBook or a recent laptop can stay on **Fast**.
 - Do this on the laptop that will run the trial, in the same Chrome profile, with the internet on. After that, recorded lines are replayed from the browser's storage.
 - Choose between voices on the **Voice audition** page (card on the launcher). You can change voice, speed and engine in **Settings**.
+- **Names said wrongly?** On the **Voice audition** page, press **Load Phonon**, then use the **Names** section: hear each name as written and as respelled, change the spelling until it sounds right, **Save**. Then press **Prepare Socrates** again. Spellings saved there apply to that browser; send good ones to be copied into `content/pronunciations.json` to make them the default everywhere.
+- **Plain answers** (Settings → The court): Socrates just answers what was said, without naming the prosecutors, the presiding official or the jury. Untick it for the full trial.
 
 **Voice engines, honestly:**
 

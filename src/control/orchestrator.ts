@@ -372,6 +372,7 @@ export class Orchestrator {
     const vars = { prosecutor: this.prosecutorName, presiding: this.roles.presidingTitle };
     const ok: number[] = [];
     for (let i = 0; i < g.lines.length; i++) {
+      if (!this.namesOk(g.lines[i].text)) continue;
       let all = true;
       for (const s of splitSentences(fillPlaceholders(g.lines[i].text, vars))) if (!(await this.d.tts.isCached(s))) { all = false; break; }
       if (all) ok.push(i);
@@ -381,12 +382,18 @@ export class Orchestrator {
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : -1;
   }
 
+  /** In plain-answer mode, skip lines that address a prosecutor or the presiding official by name. */
+  private namesOk(text: string) { return !this.settings.plainAnswers || !/\{(prosecutor|presiding)\}/.test(text); }
+
   private holdingLine(group: string, index?: number) {
     const g = content.fallbacks.find((x) => x.id === group);
     if (!g || !g.lines.length) return;
     if (!this.pipeline.active) this.pipeline.begin();
-    let i = index ?? Math.floor(Math.random() * g.lines.length);
-    if (index === undefined && g.lines.length > 1 && i === this.lastHolding) i = (i + 1) % g.lines.length;
+    // Automatic picks avoid lines that name someone when plain answers are on.
+    const allowed = g.lines.map((_, k) => k).filter((k) => this.namesOk(g.lines[k].text));
+    const pool = allowed.length ? allowed : g.lines.map((_, k) => k);
+    let i = index ?? pool[Math.floor(Math.random() * pool.length)];
+    if (index === undefined && pool.length > 1 && i === this.lastHolding) i = pool[(pool.indexOf(i) + 1) % pool.length];
     this.lastHolding = i;
     const line = g.lines[i];
     const text = fillPlaceholders(line.text, { prosecutor: this.prosecutorName, presiding: this.roles.presidingTitle });
