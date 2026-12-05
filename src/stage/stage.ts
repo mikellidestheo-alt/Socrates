@@ -22,6 +22,10 @@ export interface StageOptions {
 /** The projector scene: renderer + animator + audio player + subtitles. */
 export class Stage {
   private r!: StageRenderer;
+  /** which face is running: full (all layers) or original (the bust as it was before the second image set) */
+  renderMode: "full" | "original" = "full";
+  /** why the better pictures could not start, for the teacher to report */
+  renderNotes: string[] = [];
   private a!: Animator;
   private player: Player;
   private subs: Subtitles | null;
@@ -57,15 +61,23 @@ export class Stage {
 
   async init() {
     this.assets = await loadAssets(this.opts.assetsUrl);
+    // The full face first; if this computer cannot draw it, the original bust exactly as it was
+    // before the second image set (same layers, same shader). Failures are noted for the teacher.
+    const fail = (what: string, e: unknown) => {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.error(`[stage] ${what} failed:`, e);
+      this.renderNotes.push(`${what}: ${msg.split("\n")[0].slice(0, 160)}`);
+    };
+    const full = this.assets;
     try {
-      if (/[?&]basicface\b/.test(location.search)) throw new Error("basic face requested in the address");
-      this.r = new StageRenderer(this.opts.canvas, this.assets);
+      if (/[?&]originalface\b/.test(location.search)) throw new Error("skipped by the address");
+      this.r = new StageRenderer(this.opts.canvas, full);
+      this.renderMode = "full";
     } catch (e) {
-      // A graphics driver that cannot take the full face set must still show Socrates:
-      // fall back to the original layers (still talking and blinking, without eye movements).
-      console.error("[stage] full renderer failed, using the basic face set:", e);
-      this.assets = legacyAssets(this.assets);
-      this.r = new StageRenderer(this.opts.canvas, this.assets, 16);
+      fail("new face", e);
+      this.assets = legacyAssets(full);
+      this.r = new StageRenderer(this.opts.canvas, this.assets, true);   // throws on to the caller if even this fails
+      this.renderMode = "original";
     }
     this.a = new Animator(this.assets.manifest);
     this.applyConfig(this.opts.settings, this.opts.mirrorGaze, this.opts.audio);
