@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker, { azureSsml, type Env } from "../src/index.ts";
+import { buildSocratesSsml, stripForSpeech } from "../src/ssml.ts";
 
 const ORIGIN = "https://mikellidestheo-alt.github.io";
 
@@ -164,8 +165,8 @@ test("azure tts validates the voice and builds safe SSML", async () => {
   const e = env({ AZURE_SPEECH_KEY: "k", AZURE_SPEECH_REGION: "northeurope" });
   const bad = await worker.fetch(azureReq({ text: "Hello", voice: "x\"><evil" }), e);
   assert.equal(bad.status, 400);
-  const ssml = azureSsml("A < B & \"C\"", "el-GR-NestorasNeural", undefined, 0.9);
-  assert.ok(ssml.includes("A &lt; B &amp; &quot;C&quot;"));
+  const ssml = azureSsml("A < B & \"C\" isn't", "el-GR-NestorasNeural", undefined, 0.9);
+  assert.ok(ssml.includes("A &lt; B &amp; &quot;C&quot; isn&apos;t"));
   assert.ok(ssml.includes('rate="-10%"'));
   assert.ok(ssml.includes('<voice name="el-GR-NestorasNeural">'));
   assert.ok(azureSsml("Hi", "en-US-AndrewMultilingualNeural", "el-GR", 1).includes('<lang xml:lang="el-GR">Hi</lang>'));
@@ -187,6 +188,41 @@ test("azure tts sends the key to Azure and returns the audio", async () => {
     assert.equal(seen!.url, "https://northeurope.tts.speech.microsoft.com/cognitiveservices/v1");
     assert.equal(seen!.key, "secretkey");
     assert.equal(seen!.fmt, "raw-24khz-16bit-mono-pcm");
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("Socrates SSML: Ryan multilingual, Greek accent, slower and lower", () => {
+  const x = buildSocratesSsml("Know thyself.");
+  assert.ok(x.includes('<voice name="en-GB-RyanMultilingualNeural">'));
+  assert.ok(x.includes('<prosody rate="-10%" pitch="-8%"><lang xml:lang="el-GR">Know thyself.</lang></prosody>'));
+  assert.ok(x.startsWith("<speak ") && x.endsWith("</speak>"));
+});
+
+test("Socrates SSML: live text is cleaned, escaped and paced", () => {
+  const live = "*strokes beard* Tell me, **Meletus**... who improves the young — the many <or> the one? [pauses] It's [[mood:wry]] simple & clear.";
+  assert.equal(stripForSpeech(live), "Tell me, Meletus... who improves the young — the many <or> the one? It's simple & clear.");
+  const x = buildSocratesSsml(live);
+  assert.ok(x.includes('Tell me, Meletus <break time="350ms"/> who improves the young <break time="350ms"/> the many &lt;or&gt; the one? It&apos;s simple &amp; clear.'));
+  assert.ok(!x.includes("strokes") && !x.includes("*") && !x.includes("[pauses]"));
+  assert.ok(buildSocratesSsml("Wait… what?").includes('Wait <break time="350ms"/> what?'));
+  assert.equal(stripForSpeech("*nods slowly*"), "");
+});
+
+test("azure tts falls back to Andrew when Ryan is refused", async () => {
+  const e = env({ AZURE_SPEECH_KEY: "k", AZURE_SPEECH_REGION: "northeurope" });
+  const real = globalThis.fetch;
+  const voices: string[] = [];
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    const v = /voice name="([^"]+)"/.exec(String(init.body))![1];
+    voices.push(v);
+    return v === "en-GB-RyanMultilingualNeural" ? new Response("no", { status: 400 }) : new Response(new Uint8Array([0, 0]), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const res = await worker.fetch(azureReq({ text: "Hello there." }), e);
+    assert.equal(res.status, 200);
+    assert.deepEqual(voices, ["en-GB-RyanMultilingualNeural", "en-US-AndrewMultilingualNeural"]);
   } finally {
     globalThis.fetch = real;
   }

@@ -1,5 +1,6 @@
 import type { PcmProvider, PcmResult, ProgressInfo } from "./types.ts";
 import type { WorkerLink } from "./elevenlabs.ts";
+import { stripForSpeech } from "../../../worker/src/ssml.ts";
 
 /** Azure's free tier allows about 20 requests a minute; the Worker allows 30. */
 const MAX_PER_MIN = 17;
@@ -13,7 +14,8 @@ export interface AzureConfig { voice: string; lang: string; speed: number }
 
 /**
  * Azure Speech (free F0 tier) through the Worker's /tts-azure route; the key never reaches the browser.
- * A Greek neural voice asked to read English gives a Greek-accented English (D58).
+ * The Worker builds the SSML (worker/src/ssml.ts): a multilingual voice reading the English inside
+ * <lang xml:lang="el-GR"> for a Greek accent, slower and lower, with pauses for ellipses and dashes (D59).
  */
 export class AzureProvider implements PcmProvider {
   kind = "pcm" as const;
@@ -24,7 +26,8 @@ export class AzureProvider implements PcmProvider {
   private link: WorkerLink;
   constructor(cfg: AzureConfig, link: WorkerLink) { this.cfg = cfg; this.link = link; }
   setConfig(cfg: AzureConfig) { this.cfg = cfg; }
-  cacheKey() { return `azure:${this.cfg.voice}:${this.cfg.lang}:${this.cfg.speed}`; }
+  // "azure2": SSML with pitch, accent and pauses (D59); older recordings are not reused
+  cacheKey() { return `azure2:${this.cfg.voice}:${this.cfg.lang}:${this.cfg.speed}`; }
 
   async init(onProgress: (p: ProgressInfo) => void) {
     onProgress({ status: "Checking Azure Speech…" });
@@ -48,6 +51,8 @@ export class AzureProvider implements PcmProvider {
   }
 
   async synth(text: string, signal?: AbortSignal): Promise<PcmResult> {
+    // a line that is only a stage direction (*strokes beard*) has nothing to say: a short silence
+    if (!stripForSpeech(text)) return { pcm: new Float32Array(Math.round(24000 * 0.3)), sampleRate: 24000 };
     let res: Response | null = null;
     for (let attempt = 0; attempt < 5; attempt++) {
       await this.pace(signal);
