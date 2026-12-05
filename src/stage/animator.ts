@@ -151,19 +151,32 @@ export class Animator {
     // the strongest a little of the full pucker. Between syllables inside a phrase the lips stay
     // slightly parted, as a real speaker's do, except on m/b/p where they close.
     if (vis) {
+      // How far the mouth opens comes from the total of the track, boosted so that every voiced
+      // syllable shows a clearly open mouth with a dark gap (a half-faded open shape looks closed).
+      // Which shape comes from each channel's share. The thin "eh"/"ee" images read as closed lips,
+      // so they mostly borrow the medium opening; strong syllables go on to the wide "ah".
       const [eh, ah, fv, ee, oo] = vis;
       const closed = vis.length > 5 ? vis[5] : 0;
-      const wide = smooth(0.3, 0.75, ah);
+      const voc = eh + ah + ee + oo;
+      const open = Math.pow(clamp(voc * 1.9), 0.75);
       const hasMid = this.L("mouth_mid") >= 0, hasSoft = this.L("mouth_osoft") >= 0;
-      set("mouth_eh", eh * 0.9);
-      set("mouth_ah", (hasMid ? ah * wide : ah) * 0.9);
-      if (hasMid) set("mouth_mid", Math.min(1, ah * (1 - wide) * 1.15));
-      set("mouth_fv", fv * 0.9);
-      set("mouth_ee", ee * 0.9);
-      set("mouth_oo", (hasSoft ? oo * 0.35 : oo) * 0.9);
-      if (hasSoft) set("mouth_osoft", Math.min(0.85, oo * 1.7));
+      if (voc > 0.005) {
+        const sEh = eh / voc, sAh = ah / voc, sEe = ee / voc, sOo = oo / voc;
+        const wide = 0.75 * smooth(0.45, 0.85, voc);   // stronger syllables move on towards the wide "ah"
+        if (hasMid) {
+          // one dominant open shape per syllable: mixing several thin shapes washes the dark gap out
+          set("mouth_mid", open * (sAh * (1 - wide) + sEh + sEe * 0.7));
+          set("mouth_ah", open * sAh * wide);
+          set("mouth_ee", open * sEe * 0.3);
+        } else {
+          set("mouth_ah", open * sAh); set("mouth_eh", open * sEh); set("mouth_ee", open * sEe);
+        }
+        if (hasSoft) { set("mouth_osoft", open * sOo * 0.8); set("mouth_oo", open * sOo * 0.2); }
+        else set("mouth_oo", open * sOo);
+      }
+      set("mouth_fv", fv * 0.95);
       this.talkGate = approach(this.talkGate, energy > 0.08 ? 1 : 0, dt, 0.08, 0.35);
-      set("mouth_rest", this.talkGate * (1 - closed) * clamp(1 - visSum * 1.5) * 0.7);
+      set("mouth_rest", this.talkGate * (1 - closed) * clamp(1 - open * 1.2) * 0.85);
     } else this.talkGate = approach(this.talkGate, 0, dt, 0.08, 0.35);
 
     // ---- mood: resting expression and speaking bias ----
@@ -172,7 +185,7 @@ export class Animator {
       const isMouth = k.startsWith("mouth_");
       set(k, isMouth ? v * (1 - speakMix) : v * (1 - 0.35 * speakMix));
     }
-    for (const [k, v] of Object.entries(MOOD_SPEAK[inp.mood])) set(k, v * speakMix);
+    for (const [k, v] of Object.entries(MOOD_SPEAK[inp.mood])) set(k, v * speakMix * 0.6);
 
     // ---- state ----
     if (inp.state === "listening") { set("brows_raised", 0.14); set("brow_left", 0.18); }
