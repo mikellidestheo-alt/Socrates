@@ -20,6 +20,7 @@ body.projector.show-cursor { cursor: default; }
 }
 #begin { flex-direction: column; gap: 14px; }
 #begin small { font: 400 clamp(13px, 1.6vh, 17px)/1.4 Inter, system-ui, sans-serif; letter-spacing: 0; font-style: normal; color: #8a7d68; }
+#begin small.diag { color: #b0703f; max-width: 70vw; font-size: 12px; }
 #begin:hover span { color: #f3e9d6; }
 #begin.gone { opacity: 0; pointer-events: none; }
 

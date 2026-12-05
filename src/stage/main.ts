@@ -21,6 +21,13 @@ async function main() {
     mirrorGaze: false,
   });
   await stage.init();
+  if (stage.renderNotes.length) {
+    // shown only on the Begin screen (before the class sees anything), so the teacher can report it
+    const d = document.createElement("small");
+    d.className = "diag";
+    d.textContent = `Picture: ${stage.renderMode} mode. ` + stage.renderNotes.join(" | ");
+    begin.appendChild(d);
+  }
   bus.on((m) => stage.apply(m as ToStage));
   stage.start();
   (window as unknown as { __stage: Stage; __ready: boolean }).__stage = stage;
@@ -51,6 +58,10 @@ async function main() {
   });
 }
 main().catch((e) => {
-  // The projector must never show errors to the room; log them for the teacher only.
+  // The projector must never show errors to the room; log them, and say so on the Begin screen only.
   console.error("[projector]", e);
+  const d = document.createElement("small");
+  d.className = "diag";
+  d.textContent = "The picture could not start: " + (e instanceof Error ? e.message : String(e));
+  begin.appendChild(d);
 });

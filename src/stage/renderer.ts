@@ -310,7 +310,7 @@ export class StageRenderer {
     this.nLayers = a.manifest.layers.length;
     this.nMouth = a.manifest.layers.filter((l) => !!l.flow).length;   // the preprocessor puts flowed layers first
     const err = gl.getError();
-    if (err !== gl.NO_ERROR && !gl.isContextLost()) throw new Error("WebGL error while loading textures: " + err);
+    if (err !== gl.NO_ERROR) console.warn("[stage] WebGL reported error " + err + " while loading textures (continuing)");
   }
 
   /** CSS size -> backing size. */

@@ -1,5 +1,6 @@
 import { loadAssets, type LoadedAssets } from "./assets.ts";
 import { StageRenderer } from "./renderer.ts";
+import { Canvas2DRenderer } from "./renderer2d.ts";
 import { Animator } from "./animator.ts";
 import { Player } from "./player.ts";
 import { Subtitles } from "./subtitles.ts";
@@ -21,7 +22,11 @@ export interface StageOptions {
 
 /** The projector scene: renderer + animator + audio player + subtitles. */
 export class Stage {
-  private r!: StageRenderer;
+  private r!: StageRenderer | Canvas2DRenderer;
+  /** which picture is running: full (all layers), basic (first image set), simple (no WebGL) */
+  renderMode: "full" | "basic" | "simple" = "full";
+  /** why the better pictures could not start, for the teacher to report */
+  renderNotes: string[] = [];
   private a!: Animator;
   private player: Player;
   private subs: Subtitles | null;
@@ -57,15 +62,35 @@ export class Stage {
 
   async init() {
     this.assets = await loadAssets(this.opts.assetsUrl);
+    // Three ways to draw, best first; each failure is noted so the teacher can report it.
+    const q = location.search;
+    const fail = (what: string, e: unknown) => {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.error(`[stage] ${what} failed:`, e);
+      this.renderNotes.push(`${what}: ${msg.split("\n")[0].slice(0, 160)}`);
+    };
+    const full = this.assets;
     try {
-      if (/[?&]basicface\b/.test(location.search)) throw new Error("basic face requested in the address");
-      this.r = new StageRenderer(this.opts.canvas, this.assets);
+      if (/[?&](basicface|flatface)\b/.test(q)) throw new Error("skipped by the address");
+      this.r = new StageRenderer(this.opts.canvas, full);
+      this.renderMode = "full";
     } catch (e) {
-      // A graphics driver that cannot take the full face set must still show Socrates:
-      // fall back to the original layers (still talking and blinking, without eye movements).
-      console.error("[stage] full renderer failed, using the basic face set:", e);
-      this.assets = legacyAssets(this.assets);
-      this.r = new StageRenderer(this.opts.canvas, this.assets, 16);
+      fail("full face", e);
+      try {
+        if (/[?&]flatface\b/.test(q)) throw new Error("skipped by the address");
+        this.assets = legacyAssets(full);
+        this.r = new StageRenderer(this.opts.canvas, this.assets, 16);
+        this.renderMode = "basic";
+      } catch (e2) {
+        fail("basic face", e2);
+        // A canvas that has given out a WebGL context cannot draw in 2D: use a fresh one.
+        const fresh = this.opts.canvas.cloneNode(false) as HTMLCanvasElement;
+        this.opts.canvas.replaceWith(fresh);
+        this.opts.canvas = fresh;
+        this.assets = legacyAssets(full);
+        this.r = new Canvas2DRenderer(fresh, this.assets);
+        this.renderMode = "simple";
+      }
     }
     this.a = new Animator(this.assets.manifest);
     this.applyConfig(this.opts.settings, this.opts.mirrorGaze, this.opts.audio);
