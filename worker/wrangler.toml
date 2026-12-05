@@ -1,6 +1,6 @@
 # Cloudflare Worker for Socrates on Trial.
 # Deploy steps are in SETUP.md. Secrets are NOT in this file:
-#   ANTHROPIC_API_KEY, SESSION_CODE, (later) ELEVENLABS_API_KEY, AZURE_SPEECH_KEY, AZURE_SPEECH_REGION
+#   ANTHROPIC_API_KEY, SESSION_CODE, (later) ELEVENLABS_API_KEY, AZURE_SPEECH_KEY
 # are set in the Cloudflare dashboard (Worker → Settings → Variables and Secrets).
 
 name = "socrates-trial"
@@ -12,6 +12,8 @@ compatibility_flags = ["nodejs_compat"]
 # The GitHub Pages site (and any other site) allowed to call this Worker.
 # localhost is always allowed for development.
 ALLOWED_ORIGINS = "https://mikellidestheo-alt.github.io"
+# Azure Speech region (not secret). The key, AZURE_SPEECH_KEY, is a dashboard Secret.
+AZURE_SPEECH_REGION = "northeurope"
 MAX_TOKENS_CAP = "1200"
 RATE_LIMIT_PER_MIN = "30"
 
