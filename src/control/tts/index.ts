@@ -50,9 +50,12 @@ export class TtsEngine {
   get activeId() { return this.settings.voice.provider; }
   get ready(): boolean { return this.active.ready; }
 
+  loading = false;
   async init(onProgress: (p: ProgressInfo) => void) {
     const a = this.active;
-    if (a.kind === "pcm") await a.init(onProgress);
+    if (a.kind !== "pcm") return;
+    this.loading = true;
+    try { await a.init(onProgress); } finally { this.loading = false; }
   }
 
   /** Respelled text for the engine (subtitles keep the real spelling). */
@@ -62,6 +65,7 @@ export class TtsEngine {
   async prepare(text: string, signal?: AbortSignal): Promise<Prepared> {
     const a = this.active;
     if (a.kind !== "pcm") throw new Error("This voice plays directly in the browser");
+    if (!a.ready) await this.init(() => {});
     const spoken = this.respell(text);
     const key = await hashKey(a.cacheKey() + "|" + spoken);
     const t0 = performance.now();

@@ -38,10 +38,14 @@ export class StageLink {
 
   configure(stage: Settings["stage"], mirrorGaze: boolean) { this.cfg = { stage, mirrorGaze }; this.pushConfig(); }
 
+  private wasOpen = false;
   private refreshAudio() {
     const audible = this.projectorAlive ? "projector" : "preview";
-    if (audible !== this.lastAudible) { this.lastAudible = audible; this.pushConfig(); }
+    const open = this.projectorOpen;
+    if (audible !== this.lastAudible || open !== this.wasOpen) { this.lastAudible = audible; this.wasOpen = open; this.pushConfig(); this.onOpenChange(open); }
   }
+  /** called when the projector window appears or disappears */
+  onOpenChange: (open: boolean) => void = () => {};
   private pushConfig() {
     if (!this.cfg) return;
     const base = { stage: this.cfg.stage, mirrorGaze: this.cfg.mirrorGaze };

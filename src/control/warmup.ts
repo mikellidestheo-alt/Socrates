@@ -21,6 +21,8 @@ export class Warmup {
   private llm: LlmSelector;
   private getSettings: () => Settings;
   running = false;
+  private stopRequested = false;
+  cancel() { this.stopRequested = true; }
   last: WarmSummary | null = null;
 
   constructor(tts: TtsEngine, llm: LlmSelector, getSettings: () => Settings) {
@@ -32,14 +34,15 @@ export class Warmup {
   sentences(prosecutor: string, presiding: string): string[] {
     const vars = { prosecutor, presiding };
     const out = new Set<string>();
-    for (const sp of content.setpieces) for (const p of sp.paragraphs) for (const s of splitSentences(stripTags(parseHead(fillPlaceholders(p, vars)).rest))) out.add(s);
+    // Quick lines first (they are the safety net), then the set speeches in the order of the trial.
     for (const g of content.fallbacks) for (const l of g.lines) for (const s of splitSentences(fillPlaceholders(l.text, vars))) out.add(s);
+    for (const sp of content.setpieces) for (const p of sp.paragraphs) for (const s of splitSentences(stripTags(parseHead(fillPlaceholders(p, vars)).rest))) out.add(s);
     return [...out];
   }
 
   async run(onStatus: (s: WarmStatus) => void): Promise<WarmSummary | null> {
     if (this.running) return null;
-    this.running = true;
+    this.running = true; this.stopRequested = false;
     const st: WarmStatus = { phase: "voice", text: "Loading the voice…", pct: 0, lines: [] };
     const push = () => onStatus({ ...st, lines: [...st.lines] });
     const s = this.getSettings();
@@ -52,13 +55,16 @@ export class Warmup {
       if (this.tts.active.kind === "pcm") {
         st.phase = "render";
         const list = this.sentences(s.roles.prosecutors[0] ?? "Meletus", s.roles.presidingTitle);
+        const t0 = performance.now(); let made = 0;
         for (let i = 0; i < list.length; i++) {
-          st.text = `Recording the set speeches and quick lines… ${i + 1} of ${list.length}`;
+          if (this.stopRequested) { st.lines.push(`Stopped after ${i} of ${list.length}. Press the button again to carry on where it left off.`); break; }
+          const eta = made >= 2 ? Math.round(((performance.now() - t0) / made) * (list.length - i) / 60000) : 0;
+          st.text = `Recording the set speeches and quick lines… ${i + 1} of ${list.length}${eta ? `, about ${eta} min left` : ""}`;
           st.pct = 30 + Math.round((60 * i) / list.length);
           push();
           if (await this.tts.isCached(list[i])) { skipped++; continue; }
           const p = await this.tts.prepare(list[i]);
-          rendered++;
+          rendered++; made++;
           const dur = p.pcm.length / p.sampleRate;
           if (dur > 0.5 && !p.cached) { rtfSum += p.ms / 1000 / dur; rtfN++; }
         }
@@ -69,6 +75,7 @@ export class Warmup {
         }
       }
 
+      const stopped = this.stopRequested;
       st.phase = "claude"; st.text = "Warming up Claude…"; st.pct = 92; push();
       let claude = "Practice mode (no Claude)";
       if (!this.llm.practice) {
@@ -79,7 +86,7 @@ export class Warmup {
       const summary: WarmSummary = { at: new Date().toISOString(), rendered, skipped, rtf: rtfN ? rtfSum / rtfN : null, provider: this.tts.activeId, claude };
       this.last = summary;
       localStorage.setItem("socrates.warm", JSON.stringify(summary));
-      st.phase = "done"; st.text = "Socrates is ready."; st.pct = 100; push();
+      st.phase = "done"; st.text = stopped ? "Stopped. Quick lines and set speeches recorded so far are kept." : "Socrates is ready."; st.pct = 100; push();
       return summary;
     } catch (e) {
       st.phase = "error"; st.text = `Could not finish: ${(e as Error).message}`; push();

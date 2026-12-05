@@ -258,7 +258,7 @@ export class Orchestrator {
 
   /** Warms the voice cache while the teacher reads, so approval is instant. */
   private presynth(sentence: string) {
-    if (this.d.tts.active.kind !== "pcm" || !this.d.tts.active.ready) return;
+    if (this.d.tts.active.kind !== "pcm") return;
     const d = this.draft;
     if (d) d.presynth.total++;
     this.presynthChain = this.presynthChain.then(async () => {

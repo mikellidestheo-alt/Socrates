@@ -35,7 +35,7 @@ async function main() {
     bus.send({ t: "ready", audio: true, fps: 60, scale: 1 });
   };
   begin.addEventListener("click", enter);
-  if (q.has("autobegin")) { begin.classList.add("gone"); void stage.unlockAudio().catch(() => {}); }
+  if (q.has("autobegin")) { begin.classList.add("gone"); void stage.unlockAudio().catch(() => {}).then(() => bus.send({ t: "ready", audio: true, fps: 60, scale: 1 })); }
 
   // F toggles fullscreen; the pointer hides itself after two seconds of stillness.
   window.addEventListener("keydown", (e) => {
