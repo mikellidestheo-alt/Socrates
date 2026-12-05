@@ -268,14 +268,14 @@ def iris_flow(shape, d, x0, y0):
 # Open-mouth layers: deepen the shadow inside the opening so it reads as open from the back of a
 # classroom (DECISIONS.md D50).  Only pixels that are dark in the layer *and* much darker than the
 # base at the same place (the gap between the lips) are touched; teeth and lips are unchanged.
-DEEPEN = {"mouth_mid": 0.55, "mouth_ah": 0.6, "mouth_eh": 0.6, "mouth_rest": 0.55, "mouth_osoft": 0.55,
-          "mouth_ee": 0.6, "mouth_oo": 0.6, "mouth_smile": 0.7}
+DEEPEN = {"mouth_mid": 0.3, "mouth_ah": 0.4, "mouth_eh": 0.35, "mouth_rest": 0.35, "mouth_osoft": 0.3,
+          "mouth_ee": 0.35, "mouth_oo": 0.4, "mouth_smile": 0.5}
 
 
 def deepen_opening(base, layer, mask, factor):
     lb, ll = to_gray(base), to_gray(layer)
-    gap = np.clip((lb - ll - 0.10) / 0.15, 0, 1) * np.clip((0.42 - ll) / 0.15, 0, 1) * (mask > 0.3)
-    gap = cv2.GaussianBlur(gap.astype(np.float32), (0, 0), 1.2)
+    gap = np.clip((lb - ll - 0.06) / 0.12, 0, 1) * np.clip((0.48 - ll) / 0.16, 0, 1) * (mask > 0.3)
+    gap = cv2.GaussianBlur(gap.astype(np.float32), (0, 0), 1.0)
     return layer * (1 - (1 - factor) * gap[..., None])
 
 

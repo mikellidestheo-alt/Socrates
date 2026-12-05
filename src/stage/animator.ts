@@ -24,18 +24,19 @@ const GAZE_POSE: Record<Gaze, { yaw: number; pitch: number }> = {
 /** Resting upper-face expression per mood (layer -> weight). */
 const MOOD_REST: Record<Mood, Record<string, number>> = {
   neutral: {},
-  wry: { wry_up: 0.85, mouth_wry: 0.8, brow_right: 0.3 },
+  // No smiles (teacher's request, D52): wry and amused show only in the brows.
+  wry: { brow_right: 0.4 },
   stern: { stern_up: 0.9 },
-  amused: { mouth_wry: 0.9, brows_raised: 0.18, wry_up: 0.4, brow_left: 0.22 },
+  amused: { brows_raised: 0.2, brow_left: 0.3 },
   earnest: { brows_raised: 0.26 },
   surprised: { brows_raised: 0.95 },
 };
 /** While speaking: extra mouth character blended in on top of the visemes. */
 const MOOD_SPEAK: Record<Mood, Record<string, number>> = {
   neutral: {},
-  wry: { mouth_wry: 0.22 },
+  wry: {},
   stern: { mouth_stern: 0.28 },
-  amused: { mouth_smile: 0.34 },
+  amused: {},
   earnest: { mouth_stern: 0.14 },
   surprised: {},
 };
@@ -158,21 +159,20 @@ export class Animator {
       const [eh, ah, fv, ee, oo] = vis;
       const closed = vis.length > 5 ? vis[5] : 0;
       const voc = eh + ah + ee + oo;
-      const open = Math.pow(clamp(voc * 1.9), 0.75);
+      const open = (0.35 + 0.65 * smooth(0.3, 0.8, voc)) * smooth(0.03, 0.15, voc);   // opens and partly closes with each syllable
       const hasMid = this.L("mouth_mid") >= 0, hasSoft = this.L("mouth_osoft") >= 0;
       if (voc > 0.005) {
         const sEh = eh / voc, sAh = ah / voc, sEe = ee / voc, sOo = oo / voc;
-        const wide = 0.75 * smooth(0.45, 0.85, voc);   // stronger syllables move on towards the wide "ah"
-        if (hasMid) {
-          // one dominant open shape per syllable: mixing several thin shapes washes the dark gap out
-          set("mouth_mid", open * (sAh * (1 - wide) + sEh + sEe * 0.7));
-          set("mouth_ah", open * sAh * wide);
-          set("mouth_ee", open * sEe * 0.3);
-        } else {
-          set("mouth_ah", open * sAh); set("mouth_eh", open * sEh); set("mouth_ee", open * sEe);
-        }
-        if (hasSoft) { set("mouth_osoft", open * sOo * 0.8); set("mouth_oo", open * sOo * 0.2); }
-        else set("mouth_oo", open * sOo);
+        const wide = smooth(0.62, 0.85, voc);   // stronger syllables move on to the wide "ah"
+        // Candidate shapes, then "winner takes most": two open shapes blended at similar strength
+        // show a faint double lip and a washed-out gap, so the strongest shape gets nearly all of it.
+        const cand: Array<[string, number]> = hasMid
+          ? [["mouth_mid", sAh * (1 - wide) + sEh + sEe * 0.7], ["mouth_ah", sAh * wide], ["mouth_ee", sEe * 0.3]]
+          : [["mouth_ah", sAh], ["mouth_eh", sEh], ["mouth_ee", sEe]];
+        if (hasSoft) cand.push(["mouth_osoft", sOo * 0.8], ["mouth_oo", sOo * 0.2]); else cand.push(["mouth_oo", sOo]);
+        let tot3 = 0;
+        for (const c of cand) { c[1] = c[1] * c[1] * c[1]; tot3 += c[1]; }
+        if (tot3 > 1e-6) for (const [k, v] of cand) set(k, open * v / tot3);
       }
       set("mouth_fv", fv * 0.95);
       this.talkGate = approach(this.talkGate, energy > 0.08 ? 1 : 0, dt, 0.08, 0.35);
