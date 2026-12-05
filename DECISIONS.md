@@ -282,3 +282,6 @@ Azure's neural voices take their intonation from punctuation and from Azure's ow
 If Azure refuses the SSML with these extras (a 4xx), the Worker repeats the line once without them, then falls back to Andrew. Cache key `azure4`.
 Not done: per-mood delivery (wry, grave) and paragraph-level flow. Both would change how lines are prepared and cached and risk the free-tier limit; revisit if the delivery still sounds flat.
 Tested with mocked Azure replies only.
+
+## D62. Azure voice at its natural pitch
+The teacher asked to reverse the 8% lower pitch from D59. The `<prosody>` element now carries only the rate (−10% at the default speed); no pitch attribute is sent. The "Deeper, older voice" setting still lowers it if wanted. Cache key `azure5`, so lines are recorded again.

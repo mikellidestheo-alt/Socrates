@@ -19,7 +19,7 @@ export interface SsmlOptions {
   lang?: string;
   /** speaking speed: 0.9 = rate -10% (the default) */
   speed?: number;
-  /** pitch change, e.g. "-8%" */
+  /** optional pitch change, e.g. "-8%"; none by default (the voice's natural pitch, D62) */
   pitch?: string;
   /** leave out the intonation extras (silence controls and beats): the safe form if Azure refuses them */
   plain?: boolean;
@@ -111,5 +111,5 @@ export function buildSocratesSsml(text: string, opts: SsmlOptions = {}): string 
   const english = docLang.startsWith("en-") ? docLang : "en-GB";
   const inner = !lang ? body : multilingual && !lang.startsWith("en-") ? accentWithShortWordsInEnglish(body, lang, english) : `<lang xml:lang="${lang}">${body}</lang>`;
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="${docLang}">`
-    + `<voice name="${voice}">${silences}<prosody rate="${rateFromSpeed(opts.speed)}" pitch="${opts.pitch ?? "-8%"}">${inner}</prosody></voice></speak>`;
+    + `<voice name="${voice}">${silences}<prosody rate="${rateFromSpeed(opts.speed)}"${opts.pitch ? ` pitch="${opts.pitch}"` : ""}>${inner}</prosody></voice></speak>`;
 }

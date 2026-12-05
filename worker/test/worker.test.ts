@@ -193,10 +193,10 @@ test("azure tts sends the key to Azure and returns the audio", async () => {
   }
 });
 
-test("Socrates SSML: Ryan multilingual, Greek accent, slower and lower", () => {
+test("Socrates SSML: Ryan multilingual, Greek accent, slower, natural pitch", () => {
   const x = buildSocratesSsml("Know thyself.");
   assert.ok(x.includes('<voice name="en-GB-RyanMultilingualNeural">'));
-  assert.ok(x.includes('<prosody rate="-10%" pitch="-8%"><lang xml:lang="el-GR">Know thyself.</lang></prosody>'));
+  assert.ok(x.includes('<prosody rate="-10%"><lang xml:lang="el-GR">Know thyself.</lang></prosody>'));
   const y = buildSocratesSsml("Judged by men as wise.");
   assert.ok(y.includes('<lang xml:lang="el-GR">Judged </lang><lang xml:lang="en-GB">by</lang><lang xml:lang="el-GR"> men </lang><lang xml:lang="en-GB">as</lang><lang xml:lang="el-GR"> wise.</lang>'), y);
   assert.ok(x.startsWith("<speak ") && x.endsWith("</speak>"));
