@@ -24,18 +24,19 @@ const GAZE_POSE: Record<Gaze, { yaw: number; pitch: number }> = {
 /** Resting upper-face expression per mood (layer -> weight). */
 const MOOD_REST: Record<Mood, Record<string, number>> = {
   neutral: {},
-  wry: { wry_up: 0.85, mouth_wry: 0.8, brow_right: 0.3 },
+  // No smiles (teacher's request, D52): wry and amused show only in the brows.
+  wry: { brow_right: 0.4 },
   stern: { stern_up: 0.9 },
-  amused: { mouth_wry: 0.9, brows_raised: 0.18, wry_up: 0.4, brow_left: 0.22 },
+  amused: { brows_raised: 0.2, brow_left: 0.3 },
   earnest: { brows_raised: 0.26 },
   surprised: { brows_raised: 0.95 },
 };
 /** While speaking: extra mouth character blended in on top of the visemes. */
 const MOOD_SPEAK: Record<Mood, Record<string, number>> = {
   neutral: {},
-  wry: { mouth_wry: 0.22 },
+  wry: {},
   stern: { mouth_stern: 0.28 },
-  amused: { mouth_smile: 0.34 },
+  amused: {},
   earnest: { mouth_stern: 0.14 },
   surprised: {},
 };

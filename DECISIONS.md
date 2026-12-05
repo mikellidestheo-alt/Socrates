@@ -216,3 +216,6 @@ The teacher saw the mouth barely move and stay closed. Measured during speech, t
 
 ## D51. One open shape at a time, darker gap
 The teacher's recording showed the mouth gap still too light, with overlaps. Two open shapes at similar strength (for example medium + wide) leave a faint second lip line and average the dark gap away. The mouth candidates are now sharpened ("winner takes most": shares cubed, then normalised), so one shape carries nearly all the weight. Only very strong syllables (sum ≥ ~0.62–0.85) move to the wide "ah". The opening follows each syllable (`0.35 + 0.65·smooth(0.3, 0.8, sum)`), so the mouth visibly opens and partly closes rather than staying fully open. The gap shading is deeper (open-mouth layers multiplied down to 0.3–0.4 inside the gap, with a looser gap detection). Motion fields are unchanged.
+
+## D52. No smiles
+At the teacher's request the smile shapes are no longer used. "Wry" now shows as a one-sided raised brow, "amused" as slightly raised brows with one lifted a little more, and neither changes the mouth. The moods stay in the prompt and the tags; the smile layers stay in the assets but are never given weight.
