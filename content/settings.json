@@ -34,7 +34,8 @@
 
   "voice": {
     "provider": "kokoro",
-    "_provider": "'kokoro' (free, runs in the browser), 'browser' (built-in voices, lowest quality), or 'elevenlabs' (paid; see SETUP.md).",
+    "_provider": "'kokoro' (free, natural, runs in the browser but slow on a weak laptop), 'piper' (free, much faster, plainer), 'browser' (built-in voices, lowest quality), or 'elevenlabs' (paid; best; see SETUP.md).",
+    "piper": { "voiceId": "en_GB-alan-medium" },
     "kokoro": {
       "voice": "bm_george",
       "speed": 0.9,

@@ -16,3 +16,4 @@ __pycache__/
 .venv/
 # OS
 .DS_Store
+public/ort/

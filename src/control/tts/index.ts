@@ -1,0 +1,88 @@
+import type { Settings } from "../../shared/types.ts";
+import type { VisemeTrack } from "../../shared/bus.ts";
+import { applyPronunciations, type PronunciationMap } from "../../shared/pronounce.ts";
+import { computeVisemeTrack } from "../lipsync.ts";
+import { AudioCache, hashKey } from "./cache.ts";
+import { BrowserProvider } from "./browser.ts";
+import { ElevenLabsProvider, type WorkerLink } from "./elevenlabs.ts";
+import { KokoroProvider } from "./kokoro.ts";
+import { PiperProvider } from "./piper.ts";
+import type { LiveProvider, PcmProvider, ProgressInfo } from "./types.ts";
+
+export interface Prepared { pcm: Float32Array; sampleRate: number; track: VisemeTrack; cached: boolean; ms: number }
+
+/** Chooses the voice engine, respells names for it, caches audio and computes lip-sync tracks. */
+export class TtsEngine {
+  readonly cache = new AudioCache();
+  readonly kokoro: KokoroProvider;
+  readonly eleven: ElevenLabsProvider;
+  readonly piper: PiperProvider;
+  readonly browser: BrowserProvider;
+  private settings: Settings;
+  private pron: PronunciationMap;
+
+  constructor(settings: Settings, pron: PronunciationMap, link: WorkerLink) {
+    this.settings = settings;
+    this.pron = pron;
+    this.kokoro = new KokoroProvider(settings.voice.kokoro);
+    this.eleven = new ElevenLabsProvider(settings.voice.elevenlabs, link);
+    this.piper = new PiperProvider(settings.voice.piper);
+    this.browser = new BrowserProvider(settings.voice.browser);
+  }
+
+  update(settings: Settings) {
+    this.settings = settings;
+    this.kokoro.setConfig(settings.voice.kokoro);
+    this.eleven.setConfig(settings.voice.elevenlabs);
+    this.piper.setConfig(settings.voice.piper);
+    this.browser.setConfig(settings.voice.browser);
+  }
+
+  get active(): PcmProvider | LiveProvider {
+    switch (this.settings.voice.provider) {
+      case "elevenlabs": return this.eleven;
+      case "piper": return this.piper;
+      case "browser": return this.browser;
+      default: return this.kokoro;
+    }
+  }
+
+  get activeId() { return this.settings.voice.provider; }
+  get ready(): boolean { return this.active.ready; }
+
+  loading = false;
+  async init(onProgress: (p: ProgressInfo) => void) {
+    const a = this.active;
+    if (a.kind !== "pcm") return;
+    this.loading = true;
+    try { await a.init(onProgress); } finally { this.loading = false; }
+  }
+
+  /** Respelled text for the engine (subtitles keep the real spelling). */
+  respell(text: string) { return applyPronunciations(text, this.pron); }
+
+  /** Synthesises one sentence (or loads it from the cache) and builds its mouth track. */
+  async prepare(text: string, signal?: AbortSignal): Promise<Prepared> {
+    const a = this.active;
+    if (a.kind !== "pcm") throw new Error("This voice plays directly in the browser");
+    if (!a.ready) await this.init(() => {});
+    const spoken = this.respell(text);
+    const key = await hashKey(a.cacheKey() + "|" + spoken);
+    const t0 = performance.now();
+    const hit = await this.cache.get_(key);
+    if (hit) {
+      return { pcm: hit.pcm, sampleRate: hit.sampleRate, track: computeVisemeTrack(hit.pcm, hit.sampleRate, { text, charTimes: hit.charTimes }), cached: true, ms: performance.now() - t0 };
+    }
+    const r = await a.synth(spoken, signal);
+    // keep a private copy for the cache (the PCM is also posted to the projector)
+    void this.cache.put(key, { pcm: r.pcm.slice(), sampleRate: r.sampleRate, charTimes: r.charTimes });
+    // Lip-sync follows the *spoken* vowels when we know them (respelled names), else the written text.
+    return { pcm: r.pcm, sampleRate: r.sampleRate, track: computeVisemeTrack(r.pcm, r.sampleRate, { text: spoken, charTimes: r.charTimes }), cached: false, ms: performance.now() - t0 };
+  }
+
+  async isCached(text: string): Promise<boolean> {
+    const a = this.active;
+    if (a.kind !== "pcm") return false;
+    return this.cache.has(await hashKey(a.cacheKey() + "|" + this.respell(text)));
+  }
+}

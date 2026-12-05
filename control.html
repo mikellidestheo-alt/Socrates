@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Socrates on Trial — Control panel</title>
+<link rel="stylesheet" href="/src/control/control.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>Socrates on Trial</h1><span id="rehearsalTag" class="chip" hidden>Rehearsal · typed only</span></div>
+  <ul class="lights" aria-label="Status">
+    <li id="lt-claude"><i></i><span>Claude</span></li>
+    <li id="lt-voice"><i></i><span>Voice</span></li>
+    <li id="lt-stage"><i></i><span>Projector</span></li>
+    <li id="lt-mic"><i></i><span>Mic</span></li>
+  </ul>
+  <div class="seg" role="group" aria-label="Reply mode">
+    <button id="modeApprove" class="seg-btn" aria-pressed="true" title="Every reply waits for you to approve it">Approve</button>
+    <button id="modeAuto" class="seg-btn" aria-pressed="false" title="Replies are spoken straight away">Auto</button>
+  </div>
+  <button id="settingsBtn" class="btn">Settings</button>
+  <button id="killBtn" class="btn danger kill" title="Stop Socrates at once (Esc)">STOP <kbd>Esc</kbd></button>
+</header>
+
+<div id="alert" class="alert" role="alert" hidden>
+  <div><strong>Possible real concern, not part of the trial.</strong> Socrates is silent. <span id="alertText"></span></div>
+  <button id="alertDismiss" class="btn small">I have dealt with it</button>
+</div>
+
+<main class="grid">
+  <aside class="side">
+    <section class="card stagecard">
+      <div class="preview"><canvas id="preview" aria-label="Preview of what the class sees"></canvas><div id="previewState" class="pstate">Idle</div></div>
+      <div class="row between">
+        <button id="openProjector" class="btn small">Open projector window</button>
+        <label class="check"><input id="subsToggle" type="checkbox" /> Subtitles</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Before the trial</h2>
+      <button id="prepareBtn" class="btn primary wide">Prepare Socrates</button>
+      <div class="bar" id="prepBar" hidden><div></div></div>
+      <p id="prepText" class="muted small">Loads the voice, records the set speeches and quick lines, and warms up Claude. Do this once, about ten minutes before the class arrives.</p>
+      <ul id="prepLines" class="plain small"></ul>
+    </section>
+
+    <section class="card">
+      <h2>The court</h2>
+      <label for="phase">Stage of the trial</label>
+      <select id="phase"></select>
+      <label for="speaker">Who is speaking</label>
+      <select id="speaker"></select>
+      <div class="two">
+        <div><label for="inputType">They are making</label>
+          <select id="inputType"><option value="question">a question</option><option value="statement">a statement</option><option value="commentary">a comment on the trial</option></select></div>
+        <div><label for="length">Reply length</label>
+          <select id="length"><option value="short">Short</option><option value="normal">Normal</option><option value="long">Long</option></select></div>
+      </div>
+      <label for="mood">Mood (optional override)</label>
+      <select id="mood"></select>
+      <label for="note">Note to Socrates (optional)</label>
+      <input id="note" type="text" placeholder="e.g. press him on piety" autocomplete="off" />
+      <button id="crossBtn" class="btn wide" title="Socrates asks the prosecutor a question of his own">Socrates questions <span id="crossName">the prosecutor</span></button>
+    </section>
+
+    <section class="card">
+      <h2>Set speeches</h2>
+      <div id="setpieces" class="btnlist"></div>
+    </section>
+    <section class="card">
+      <h2>Quick lines</h2>
+      <div id="quicklines"></div>
+    </section>
+  </aside>
+
+  <section class="mainc">
+    <section class="card talk">
+      <div class="row between"><h2>Speak to Socrates</h2><span id="talkState" class="chip">Ready</span></div>
+      <div class="ptt-row">
+        <button id="ptt" class="ptt" aria-pressed="false"><span class="dot"></span><b>Hold to talk</b><small>or hold <kbd>Space</kbd></small></button>
+        <div class="grow">
+          <label for="heard" id="heardLabel">What was heard (edit it if needed), or type here</label>
+          <textarea id="heard" rows="3" placeholder="Type a question for Socrates, then press Enter…"></textarea>
+          <label class="check small"><input id="checkHeard" type="checkbox" /> Let me check what was heard before sending</label>
+          <div class="row between"><span id="micMsg" class="muted small" role="status"></span><button id="sendBtn" class="btn primary">Send <kbd>Enter</kbd></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="review" class="card review" hidden>
+      <div class="row between"><h2 id="reviewTitle">Socrates is thinking…</h2><span id="reviewMeta" class="chip"></span></div>
+      <textarea id="draftText" rows="5" aria-label="Socrates's reply (editable)"></textarea>
+      <div class="row between">
+        <span id="presynth" class="muted small"></span>
+        <div class="row">
+          <button id="discardBtn" class="btn">Discard</button>
+          <button id="shortenBtn" class="btn">Shorter</button>
+          <button id="regenBtn" class="btn">Try again</button>
+          <button id="approveBtn" class="btn primary" disabled>Speak <kbd>Ctrl+Enter</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <ul id="notices" class="notices" aria-live="polite"></ul>
+
+    <section class="card transcript">
+      <div class="row between"><h2>Transcript</h2>
+        <div class="row"><button id="exportBtn" class="btn small">Save transcript (.md)</button><button id="newBtn" class="btn small">New session</button></div></div>
+      <ol id="log" class="log"></ol>
+    </section>
+  </section>
+</main>
+
+<dialog id="settings">
+  <form method="dialog" class="sheet">
+    <div class="row between"><h2>Settings</h2><button class="btn small" value="close">Close</button></div>
+    <p class="muted small">Changes are kept in this browser only. Site-wide defaults live in <code>content/settings.json</code>.</p>
+    <fieldset><legend>The court</legend>
+      <div class="three">
+        <div><label for="s-p0">Prosecutor 1</label><input id="s-p0" type="text" /></div>
+        <div><label for="s-p1">Prosecutor 2</label><input id="s-p1" type="text" /></div>
+        <div><label for="s-p2">Prosecutor 3</label><input id="s-p2" type="text" /></div>
+      </div>
+      <div class="two">
+        <div><label for="s-presiding">Presiding official's title</label><input id="s-presiding" type="text" /></div>
+        <div><label for="s-jury">How Socrates addresses the class</label><input id="s-jury" type="text" /></div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Claude</legend>
+      <div class="two">
+        <div><label for="s-model">Model</label><select id="s-model"></select></div>
+        <div><label for="s-code">Session code</label><input id="s-code" type="password" autocomplete="off" /></div>
+      </div>
+      <label for="s-worker">Worker address (leave empty for practice mode)</label>
+      <input id="s-worker" type="text" placeholder="https://socrates.yourname.workers.dev" autocomplete="off" />
+    </fieldset>
+    <fieldset><legend>Voice</legend>
+      <div class="two">
+        <div><label for="s-voice">Voice engine</label><select id="s-voice">
+          <option value="kokoro">Kokoro (free, natural, slower)</option><option value="piper">Piper (free, faster, plainer)</option>
+          <option value="browser">Browser voice (lowest quality)</option><option value="elevenlabs">ElevenLabs (paid, best)</option></select></div>
+        <div><label for="s-speed">Kokoro speed</label><input id="s-speed" type="number" min="0.6" max="1.3" step="0.05" /></div>
+      </div>
+      <div class="two">
+        <div><label for="s-kvoice">Kokoro voice name</label><input id="s-kvoice" type="text" /></div>
+        <div><label for="s-evoice">ElevenLabs voice ID</label><input id="s-evoice" type="text" autocomplete="off" /></div>
+      </div>
+      <div class="two">
+        <div><label for="s-pvoice">Piper voice name</label><input id="s-pvoice" type="text" /></div>
+        <div></div>
+      </div>
+      <p class="muted small">To hear the Kokoro voices side by side, open the <a href="./voices.html" target="_blank" rel="noopener">voice audition page</a>.</p>
+    </fieldset>
+    <fieldset><legend>Display</legend>
+      <label class="check"><input id="s-subs" type="checkbox" /> Subtitles on the projector</label>
+      <label class="check"><input id="s-mirror" type="checkbox" /> Mirror his gaze (use if the projector is on the other side of the room)</label>
+    </fieldset>
+    <div class="row between">
+      <button id="s-reset" class="btn small" type="button">Back to the site defaults</button>
+      <button id="s-save" class="btn primary" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="/src/control/main.ts"></script>
+</body>
+</html>

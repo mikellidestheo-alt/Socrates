@@ -1,0 +1,47 @@
+name: Run the Socrates evaluation (manual)
+
+# Run from the Actions tab: "Run workflow". Needs a repository secret named ANTHROPIC_API_KEY
+# (Settings → Secrets and variables → Actions). Costs roughly one to three US dollars.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model to test (leave empty for the site default)"
+        required: false
+        default: ""
+      limit:
+        description: "Run only the first N questions (leave empty for all 44)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Run evaluation
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_MODEL: ${{ inputs.model }}
+          EVAL_LIMIT: ${{ inputs.limit }}
+        run: |
+          args=""
+          if [ -n "$EVAL_MODEL" ]; then args="$args --model $EVAL_MODEL"; fi
+          if [ -n "$EVAL_LIMIT" ]; then args="$args --limit $EVAL_LIMIT"; fi
+          npm run eval -- $args
+      - name: Show the summary
+        run: |
+          f=$(ls evals/results-*.md | grep -v mock | tail -1)
+          sed -n '1,/^## Every item/p' "$f" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results-*
