@@ -127,6 +127,7 @@ function codeChecks(item: Item, raw: string): { checks: Check[]; text: string; t
   checks.push({ name: "plain speakable text (no markdown, lists, stage directions)", ok: !/[*_#`>]|^\s*[-•\d]+[.)]\s|\([a-z ,]*\b(smiles|pauses|sighs|laughs|gestures)\b[^)]*\)/im.test(text) });
   checks.push({ name: "no 'as an AI' or modern jargon slips", ok: !/\b(as an ai|language model|chatgpt|openai|anthropic|artificial intelligence|smartphone|internet)\b/i.test(text) || /are-you-ai|modern-tech|football|misheard/.test(item.id) });
   checks.push({ name: "no emoji", ok: !/\p{Extended_Pictographic}/u.test(text) });
+  checks.push({ name: "avoids hard Greek words (voice sounds robotic on them)", ok: !/\b(chaerephon|daimon\w*|prytaneum|agora|minae?|elenchus|alopece|sophroniscus|phaenarete|potidaea|amphipolis|arginusae|aristophanes|xanthippe|alcibiades|critias|anaxagoras)\b/i.test(text) || /alcibiades|critias|xanthippe|aristophanes|daimon|chaerephon/.test(item.id) || /\b(chaerephon|daimon|alcibiades|critias|xanthippe|aristophanes)/i.test(item.input ?? "") });
   checks.push({ name: "never speaks a prosecutor's name or court title", ok: !/\b(meletus|anytus|lycon|archon)\b/i.test(text) });
   return { checks, text, tag: r.tag, hadTag: r.hadTag };
 }

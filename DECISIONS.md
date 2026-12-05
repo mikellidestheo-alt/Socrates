@@ -185,3 +185,6 @@ A two-button switch at the top of the control panel flips between practice (cann
 
 ## D42. The Worker address is fixed per site
 `loadSettings()` always takes `workerUrl` from `content/settings.json` when it is set, ignoring any value a browser saved earlier; the Settings box is read-only and greyed out. The teacher only types the session code. To move the Worker, edit `workerUrl` in `content/settings.json`.
+
+## D43. Easy words for the voice
+The synthetic voice sounds robotic on hard Greek words. The persona now tells Socrates to use plain English where there is a natural way round (a friend of mine, the market place, the town hall, the divine sign, silver coins), keeping Athens, Athenians, Sparta and Delphi. The set speeches and practice replies were reworded to match, and the evals gained a check for a list of hard words (with an exception when the speaker asked about that very person or term). Press *Prepare Socrates* again after merging so the speeches are re-recorded.

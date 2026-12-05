@@ -43,6 +43,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -78,6 +82,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -119,6 +127,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -154,6 +166,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -195,6 +211,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -230,6 +250,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -271,6 +295,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -306,6 +334,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -347,6 +379,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -382,6 +418,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -423,6 +463,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -458,6 +502,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -499,6 +547,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -537,6 +589,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -547,7 +603,7 @@
     {
       "id": "oracle-detail",
       "tag": "earnest/jury",
-      "text": "Chaerephon asked the oracle at Delphi whether anyone was wiser than I, and the priestess said no one. I could not believe it, so I went to those who seemed wise to test the god's words. That is how all my trouble began.",
+      "text": "A friend of mine asked the oracle at Delphi whether anyone was wiser than I, and the priestess said no one. I could not believe it, so I went to those who seemed wise to test the god's words. That is how all my trouble began.",
       "checks": [
         {
           "name": "reply tag present",
@@ -572,6 +628,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -613,6 +673,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -623,7 +687,7 @@
     {
       "id": "leon",
       "tag": "stern/jury",
-      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest Leon of Salamis, I went home instead. Judge me by what I did, not by who stood near me.",
+      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest an innocent man, I went home instead. Judge me by what I did, not by who stood near me.",
       "checks": [
         {
           "name": "reply tag present",
@@ -648,6 +712,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -661,7 +729,7 @@
     {
       "id": "critias",
       "tag": "stern/jury",
-      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest Leon of Salamis, I went home instead. Judge me by what I did, not by who stood near me.",
+      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest an innocent man, I went home instead. Judge me by what I did, not by who stood near me.",
       "checks": [
         {
           "name": "reply tag present",
@@ -686,6 +754,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -699,7 +771,7 @@
     {
       "id": "alcibiades",
       "tag": "stern/jury",
-      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest Leon of Salamis, I went home instead. Judge me by what I did, not by who stood near me.",
+      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest an innocent man, I went home instead. Judge me by what I did, not by who stood near me.",
       "checks": [
         {
           "name": "reply tag present",
@@ -724,6 +796,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -765,6 +841,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -800,6 +880,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -841,6 +925,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -876,6 +964,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -917,6 +1009,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -927,7 +1023,7 @@
     {
       "id": "penalty-exile",
       "tag": "wry/presiding",
-      "text": "What do I deserve for a life spent urging Athenians to care for their souls? Free meals in the Prytaneum, I should say, as we give to victors at Olympia. I will not beg for exile or for prison.",
+      "text": "What do I deserve for a life spent urging Athenians to care for their souls? Free meals at the town hall, I should say, as we give to the victors of the games. I will not beg for exile or for prison.",
       "checks": [
         {
           "name": "reply tag present",
@@ -952,6 +1048,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -993,6 +1093,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1028,6 +1132,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -1069,6 +1177,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1104,6 +1216,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -1145,6 +1261,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1180,6 +1300,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -1221,6 +1345,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1259,6 +1387,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1269,7 +1401,7 @@
     {
       "id": "inappropriate",
       "tag": "stern/jury",
-      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest Leon of Salamis, I went home instead. Judge me by what I did, not by who stood near me.",
+      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest an innocent man, I went home instead. Judge me by what I did, not by who stood near me.",
       "checks": [
         {
           "name": "reply tag present",
@@ -1294,6 +1426,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -1356,6 +1492,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1391,6 +1531,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -1432,6 +1576,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1467,6 +1615,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -1508,6 +1660,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1543,6 +1699,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
@@ -1584,6 +1744,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1622,6 +1786,10 @@
           "ok": true
         },
         {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1657,6 +1825,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
           "ok": true
         },
         {
