@@ -4,7 +4,7 @@ One page for you on the day. Plain steps; nothing here needs code.
 
 ## A week before
 
-- [ ] Set-up finished (see `SETUP.md`); the control panel's Claude light is green.
+- [ ] Set-up finished (see `SETUP.md`; the teacher guide is `TEACHER-GUIDE.md`); the control panel's Claude light is green.
 - [ ] Do a full rehearsal in the real room with the real PA and projector.
 - [ ] Decide which students play the prosecutors and who plays the presiding official. Type their names in **Settings → The court** if you want them on your transcript. Socrates never says these names; he says "you" and "my accusers".
 - [ ] Brief the class: speak **one at a time**, close to the microphone, and **wait until Socrates has finished** before the next question.

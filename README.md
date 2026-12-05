@@ -5,7 +5,8 @@ A teacher runs a control panel on a laptop; the class sees Socrates on the proje
 
 **Start here**
 
-- First time? Read **[SETUP.md](SETUP.md)**. Everything is done in a web browser.
+- Teacher? Read the **[Teacher guide](TEACHER-GUIDE.md)** first: what the app is, practice mode vs live mode, how to turn on Claude, and what to do on the day.
+- First time setting up? Read **[SETUP.md](SETUP.md)**. Everything is done in a web browser.
 - On the day? Use **[RUN-OF-SHOW.md](RUN-OF-SHOW.md)**.
 - Why it is built the way it is: [PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md), progress in [PROGRESS.md](PROGRESS.md).
 
