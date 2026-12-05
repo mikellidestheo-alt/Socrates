@@ -245,3 +245,6 @@ The teacher heard names pronounced wrongly and asked for Greek stress throughout
 - All 44 existing entries re-spelled this way; added Anytus, Meletus, Lycon, Leon, Homer, Odysseus, Sparta, Archon, drachma. English words (Athens, Greek, hemlock, sophist, Apology, Olympic) stay as they are.
 - Stress was measured on Phonon only; the other voices were not measured. Anything still wrong can be tuned on the Voice audition page and copied here.
 - Spellings edited on the audition page are saved in the browser (`socrates.pron.v1`) and override this file; clear them there to use the new list.
+
+## D57. Answering "do you believe in the gods?"
+In a juror test Socrates said yes, which is right (Apology 35d), but at length, with a muddled aside about the sun and moon, and he misstated the charge as "believing in nothing divine". The charge is not recognising the city's gods and introducing new divine beings. `content/persona.md` now tells him to answer yes in one or two sentences, then turn it on the accuser (Meletus's own "atheist" contradicts his own charge), and never to misstate the charge. Takes effect with live Claude; Practice mode is unchanged.
