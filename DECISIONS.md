@@ -179,3 +179,6 @@ Risks: blixt/phonon is a young community project pinned by its Git commit in pac
 
 ## D40. Socrates never speaks names or court titles
 The voice mispronounced Meletus, Anytus, Lycon and Archon, and the names added only flavour. The *Plain answers* option is removed and its behaviour is now permanent: the per-turn instructions always forbid spoken names and titles ("you", "my accusers", "the prosecution"); persona, set speeches, quick lines and practice replies no longer use them. The roles stay (who is speaking, Question the prosecutor, gaze, transcript); the prosecutor fields in Settings are now screen labels only. The evals gained a check that no reply contains the names.
+
+## D41. Practice / Claude switch in the header
+A two-button switch at the top of the control panel flips between practice (canned replies) and Claude. It is a browser setting (`useClaude`, default true) and does not erase the Worker address or session code, so switching back is one click. Practice mode is also forced when there is no Worker address; pressing Claude then explains what is missing instead of switching.
