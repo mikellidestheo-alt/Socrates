@@ -106,6 +106,8 @@ test("prompt: system prompt is stable and directive reflects the turn", () => {
   assert.match(d, /Cross-examination/);
   assert.doesNotMatch(d, /Zeno|Kyra|Chair/);   // names from Settings never reach Claude
   assert.match(d, /never speak a prosecutor/i);
+  assert.match(d, /honourable prosecutor/);        // address by role for a prosecutor
+  assert.match(d, /not open every reply with an address/i);
   assert.match(d, /one to three sentences/);
   assert.match(d, /mood:stern/);
 });
