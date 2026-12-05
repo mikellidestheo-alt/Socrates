@@ -190,8 +190,9 @@ prepBtn.addEventListener("click", async () => {
     ($("prepBar").firstElementChild as HTMLElement).style.width = `${s.pct}%`;
     $("prepText").textContent = s.text;
     $("prepLines").innerHTML = s.lines.map((l) => `<li>✓ ${esc(l)}</li>`).join("")
-      + (s.advice === "piper" ? `<li><button id="budgetMode" class="btn small primary">Keep Kokoro: use Budget mode and prepare again</button></li>` : "")
-      + (s.advice ? `<li><button id="switchVoice" class="btn small${s.advice === "piper" ? "" : " primary"}" data-to="${s.advice}">${s.advice === "piper" ? "Switch to the faster Piper voice and prepare again" : "Open Settings to choose ElevenLabs"}</button></li>` : "");
+      + (s.advice === "phonon" ? `<li><button id="switchVoice" class="btn small primary" data-to="phonon">Switch to the fast Phonon voice and prepare again</button></li>` : "")
+      + (s.advice === "phonon" && tts.activeId === "kokoro" ? `<li><button id="budgetMode" class="btn small">Keep Kokoro: use Budget mode and prepare again</button></li>` : "")
+      + (s.advice === "elevenlabs" ? `<li><button id="switchVoice" class="btn small primary" data-to="elevenlabs">Open Settings to choose ElevenLabs</button></li>` : "");
     render();
   });
   prepBtn.disabled = false; prepBtn.textContent = "Prepare Socrates";
@@ -201,7 +202,7 @@ prepBtn.addEventListener("click", async () => {
 $("prepLines").addEventListener("click", (e) => {
   if ((e.target as HTMLElement).closest("#budgetMode")) { const s = structuredClone(settings); s.performance = "budget"; applySettings(s); prepBtn.click(); return; }
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("#switchVoice"); if (!b) return;
-  if (b.dataset.to === "piper") { const s = structuredClone(settings); s.voice.provider = "piper"; applySettings(s); prepBtn.click(); }
+  if (b.dataset.to === "phonon") { const s = structuredClone(settings); s.voice.provider = "phonon"; applySettings(s); prepBtn.click(); }
   else openSettings();
 });
 $("openProjector").addEventListener("click", () => {
@@ -219,7 +220,7 @@ function openSettings() {
   $<HTMLSelectElement>("s-model").innerHTML = settings.modelOptions.map((m) => `<option>${esc(m)}</option>`).join("");
   val("s-model").value = settings.model;
   val("s-code").value = getSessionCode(); val("s-worker").value = settings.workerUrl;
-  val("s-perf").value = settings.performance; val("s-voice").value = settings.voice.provider; val("s-speed").value = String(settings.voice.kokoro.speed);
+  val("s-perf").value = settings.performance; val("s-voice").value = settings.voice.provider; val("s-speed").value = String(settings.voice.provider === "phonon" ? settings.voice.phonon.speed : settings.voice.kokoro.speed); val("s-phvoice").value = settings.voice.phonon.voice;
   val("s-kvoice").value = settings.voice.kokoro.voice; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId;
   val("s-subs").checked = settings.subtitles; val("s-mirror").checked = mirror();
   dlg.showModal();
@@ -236,7 +237,9 @@ $("s-save").addEventListener("click", (e) => {
   s.workerUrl = val("s-worker").value.trim();
   s.performance = val("s-perf").value as Settings["performance"];
   s.voice.provider = val("s-voice").value as Settings["voice"]["provider"];
-  s.voice.kokoro.speed = Math.min(1.3, Math.max(0.6, Number(val("s-speed").value) || 0.9));
+  const speed = Math.min(1.3, Math.max(0.77, Number(val("s-speed").value) || 0.9));
+  s.voice.kokoro.speed = speed; s.voice.phonon.speed = speed;
+  s.voice.phonon.voice = val("s-phvoice").value;
   s.voice.kokoro.voice = val("s-kvoice").value.trim() || s.voice.kokoro.voice;
   s.voice.elevenlabs.voiceId = val("s-evoice").value.trim();
   s.voice.piper.voiceId = val("s-pvoice").value.trim() || s.voice.piper.voiceId;

@@ -13,3 +13,6 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
 th { color: var(--muted); font-weight: 500; font-size: 13px; }
 td.name small { color: var(--muted); display: block; }
 tr.picked td.name { color: var(--accent); }
+h2 { font-size: 26px; margin-bottom: 6px; }
+h2.sub { margin: 28px 0 0; }
+h2 .chip { font-family: var(--sans); vertical-align: middle; margin-left: 8px; }

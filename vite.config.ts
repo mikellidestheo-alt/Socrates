@@ -57,6 +57,8 @@ export default defineConfig({
     },
   },
   worker: { format: "es" },
+  // phonon-webgpu finds its worker and WebAssembly files next to itself: keep it out of pre-bundling
+  optimizeDeps: { exclude: ["phonon-webgpu"] },
   // Cross-origin isolation lets the voice engine use several CPU threads (about 3x faster).
   // On GitHub Pages the same headers are added by public/coi-serviceworker.js.
   server: { host: "127.0.0.1", port: 5173, headers: { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "credentialless" } },

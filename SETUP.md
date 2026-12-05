@@ -58,9 +58,9 @@ Other messages: *wrong code* → retype the session code; *Worker has no key* �
 
 ## 5. The voice
 
-Open the control panel and press **Prepare Socrates**. It downloads the voice (about 90 MB, once per browser), records every set speech and quick line, and warms up Claude.
+Open the control panel and press **Prepare Socrates**. It downloads the voice (about 44 MB for Phonon, once per browser), records every set speech and quick line, and warms up Claude.
 
-- It checks how fast the voice is on this computer. If speech takes more than about 1.5 times its own length to make, it stops early and offers the faster **Piper** voice. Accept; it takes a few minutes.
+- It checks how fast the voice is on this computer. If speech takes more than about 1.5 times its own length to make, it stops early and offers a faster voice. With Phonon this should not happen.
 - **Older laptop?** In **Settings → How fast is this computer?** choose **Budget**. Answers are kept short, Socrates says a recorded "let me think" line while the real answer is made, and Kokoro uses its lighter setting. Press **Prepare Socrates** again afterwards. A MacBook or a recent laptop can stay on **Fast**.
 - Do this on the laptop that will run the trial, in the same Chrome profile, with the internet on. After that, recorded lines are replayed from the browser's storage.
 - Choose between voices on the **Voice audition** page (card on the launcher). You can change voice, speed and engine in **Settings**.
@@ -69,7 +69,8 @@ Open the control panel and press **Prepare Socrates**. It downloads the voice (a
 
 | Engine | Cost | Sounds | Speed on a school laptop |
 |---|---|---|---|
-| Kokoro | free | most natural free voice | may be slower than real time on a weak laptop |
+| **Phonon** (default) | free | natural; British male voices (Hugh, Spencer, Teddy…) | several times faster than real time |
+| Kokoro | free | natural (George) | slower than real time on a weak laptop |
 | Piper | free | plainer, clearly synthetic | fast enough for live answers |
 | Browser voice | free | robotic | instant |
 | ElevenLabs | paid | best | fast (a network call) |

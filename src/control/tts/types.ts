@@ -10,7 +10,7 @@ export interface ProgressInfo { status: string; pct?: number }
 /** Engines that produce audio samples which the projector window plays. */
 export interface PcmProvider {
   kind: "pcm";
-  id: "kokoro" | "piper" | "elevenlabs";
+  id: "kokoro" | "piper" | "elevenlabs" | "phonon";
   label: string;
   ready: boolean;
   /** identifies voice settings so cached audio is never reused across voices */
