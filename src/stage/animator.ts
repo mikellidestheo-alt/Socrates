@@ -74,6 +74,10 @@ export class Animator {
   private dustBuf = new Float32Array(32 * 4);
   private rng = mulberry32(0x50c4a7e5);
   private extSmooth = 0;
+  /** velocities for the mouth springs (critically damped: they accelerate and settle, never snap) */
+  private vel: Float32Array;
+  private speakSlow = 0; private speakFast = 0; private lastPulse = -9; private lastBlink = 0; private wasSpeaking = false;
+  private lid = 0; private browDrift = 0; private pulseAmp = 1;
   private extPhase = 0;
   frame: Frame;
 
@@ -82,6 +86,7 @@ export class Animator {
     this.n = manifest.layers.length;
     this.w = new Float32Array(this.n);
     this.rest = new Float32Array(this.n);
+    this.vel = new Float32Array(this.n);
     this.frame = {
       time: 0, weights: new Float32Array(this.n), yaw: 0, pitch: 0, roll: 0, shiftX: 0, shiftY: 0, breath: 1,
       flicker: 1, lampX: 0, dust: this.dustBuf, dustCount: 0,
@@ -132,7 +137,7 @@ export class Animator {
     this.activity = approach(this.activity, clamp(visSum * 1.6), dt, 0.05, 0.2);
 
     // ---- mouth visemes ----
-    if (vis) for (let i = 0; i < 5; i++) { const li = this.L(VISEME_LAYERS[i]); if (li >= 0) target[li] = vis[i] * 0.94; }
+    if (vis) for (let i = 0; i < 5; i++) { const li = this.L(VISEME_LAYERS[i]); if (li >= 0) target[li] = vis[i] * 0.9; }
 
     // ---- mood: resting expression and speaking bias ----
     const speakMix = smooth(0.05, 0.35, this.activity);
@@ -147,16 +152,33 @@ export class Animator {
     if (inp.state === "thinking") { set("brows_furrowed", 0.32); }
 
     // ---- emphasis: brow pulse and a small nod on energy onsets ----
-    this.quiet = energy < 0.18 ? this.quiet + dt : 0;
-    if (energy > 0.62 && this.prevEnergy <= 0.62 && this.quiet > 0.18 && inp.speaking) { this.pulse = 1; this.nod = 1; this.quiet = 0; }
-    this.prevEnergy = energy;
-    this.pulse = Math.max(0, this.pulse - dt * 2.6);
-    this.nod = Math.max(0, this.nod - dt * 3.2);
-    set("brows_raised", 0.22 * this.pulse);
+    // Two speech envelopes: a slow one (phrase level) and a fast one (syllables). A stressed syllable is
+    // where the fast one jumps above the slow one; people lift their brows and nod on some of those.
+    const talking = inp.speaking || inp.external >= 0;
+    this.speakFast = approach(this.speakFast, talking ? energy : 0, dt, 0.04, 0.12);
+    this.speakSlow = approach(this.speakSlow, talking ? energy : 0, dt, 0.6, 0.9);
+    this.quiet = energy < 0.15 ? this.quiet + dt : 0;
+    const stress = this.speakFast - this.speakSlow;
+    if (talking && stress > 0.22 && this.prevEnergy <= 0.22 && t - this.lastPulse > 1.3 && this.rng() < 0.55) {
+      this.pulse = 1; this.pulseAmp = 0.6 + 0.4 * this.rng(); this.nod = 0.7 + 0.3 * this.rng(); this.lastPulse = t;
+    }
+    this.prevEnergy = stress;
+    this.pulse = Math.max(0, this.pulse - dt * 1.6);
+    this.nod = Math.max(0, this.nod - dt * 2.2);
+    const pulseShape = this.pulseAmp * Math.sin(Math.PI * Math.min(1, 1 - this.pulse)) * (this.pulse > 0 ? 1 : 0);   // rises and falls, no jump
+    if (inp.mood === "stern") set("brows_furrowed", 0.16 * pulseShape); else set("brows_raised", 0.2 * pulseShape);
+    // slow wandering of the brows while he talks, so the face is never frozen
+    this.browDrift = approach(this.browDrift, talking ? 0.06 + 0.06 * noise(t * 0.4, 11) : 0, dt, 0.8, 1.2);
+    set("brows_raised", Math.max(0, this.browDrift));
+    // relaxed lids while speaking (a fully wide-open stare looks fixed)
+    this.lid = approach(this.lid, talking ? 0.1 + 0.05 * noise(t * 0.3, 13) : 0.03, dt, 0.7, 1.0);
+    // people blink at the ends of phrases
+    if (this.wasSpeaking && this.quiet > 0.22 && this.quiet - dt <= 0.22 && this.blinkStart < 0 && t - this.lastBlink > 1.2 && this.rng() < 0.6) this.blinkAt = t;
+    this.wasSpeaking = talking ? true : this.quiet > 1.5 ? false : this.wasSpeaking;
 
     // ---- blinks (eyes bypass smoothing) ----
     const slow = inp.state === "thinking" ? 1.4 : inp.state === "listening" ? 1.15 : 1;
-    if (this.blinkStart < 0 && t >= this.blinkAt) { this.blinkStart = t; this.blinkDur = 0.17 + this.rng() * 0.06; }
+    if (this.blinkStart < 0 && t >= this.blinkAt) { this.blinkStart = t; this.blinkDur = 0.17 + this.rng() * 0.06; this.lastBlink = t; }
     let b = 0;
     if (this.blinkStart >= 0) {
       const p = (t - this.blinkStart) / this.blinkDur;
@@ -167,14 +189,23 @@ export class Animator {
       } else b = p < 0.45 ? smooth(0, 0.45, p) : 1 - smooth(0.5, 1, p);
     }
     const closedW = smooth(0.4, 0.75, b);
-    const halfW = Math.max(smooth(0.0, 0.45, b) * (1 - closedW), inp.state === "thinking" ? 0.26 : 0);
+    const halfW = Math.max(smooth(0.0, 0.45, b) * (1 - closedW), inp.state === "thinking" ? 0.26 : 0, this.lid);
 
     // ---- smooth the layer weights ----
     for (let i = 0; i < this.n; i++) {
       const name = this.names[i];
       if (name === "eyes_closed" || name === "eyes_half") continue;
-      const isViseme = VISEME_LAYERS.includes(name);
-      w[i] = isViseme ? approach(w[i], target[i], dt, 0.032, 0.085) : approach(w[i], target[i], dt, 0.35, 0.45);
+      const isMouth = name.startsWith("mouth_");
+      if (isMouth) {
+        // critically damped spring, about 70 ms to settle: smooth acceleration between shapes
+        const om = VISEME_LAYERS.includes(name) ? 30 : 9;
+        const steps = Math.ceil(dt * 400), h = dt / steps;   // small steps keep the spring stable on slow frames
+        for (let s = 0; s < steps; s++) {
+          this.vel[i] += (om * om * (target[i] - w[i]) - 2 * om * this.vel[i]) * h;
+          w[i] += this.vel[i] * h;
+        }
+        w[i] = clamp(w[i], 0, 1);
+      } else w[i] = approach(w[i], target[i], dt, 0.35, 0.45);
     }
     const ih = this.L("eyes_half"), ic = this.L("eyes_closed");
     if (ih >= 0) w[ih] = approach(w[ih], halfW, dt, 0.04, 0.07);
@@ -199,8 +230,10 @@ export class Animator {
     const breathRate = inp.state === "thinking" ? 5.2 : 4.4;
     const f = this.frame;
     f.time = t;
-    f.yaw = clamp(this.yaw + 0.06 * noise(t * 0.5, 1), -0.9, 0.9);
-    f.pitch = clamp(this.pitch + 0.05 * noise(t * 0.45, 2), -0.9, 0.9);
+    // while speaking the head moves a little more, following the phrase
+    const beat = this.speakSlow;
+    f.yaw = clamp(this.yaw + 0.06 * noise(t * 0.5, 1) + 0.05 * beat * noise(t * 1.1, 21), -0.9, 0.9);
+    f.pitch = clamp(this.pitch + 0.05 * noise(t * 0.45, 2) + 0.04 * beat * noise(t * 1.3, 22), -0.9, 0.9);
     f.roll = (noise(t * 0.35, 4) * 0.0055) + (inp.state === "listening" ? 0.006 : 0);   // radians (~0.3°)
     f.shiftX = noise(t * 0.28, 6) * 2.4 + this.yaw * 5;
     f.shiftY = noise(t * 0.31, 8) * 1.6 + (inp.state === "listening" ? 3 : 0) + 2.2 * this.nod;
