@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Socrates — voice audition</title>
+<link rel="stylesheet" href="/src/voices/voices.css" />
+</head>
+<body>
+<main>
+  <header>
+    <h1>Voice audition</h1>
+    <p class="muted">Pick Socrates's voice. Everything here runs in this browser; nothing is sent anywhere except the one-off model download.</p>
+  </header>
+  <section class="panel" id="load">
+    <div class="row">
+      <button id="loadBtn" class="btn primary">Load voice model</button>
+      <label class="inline">Quality
+        <select id="dtype"><option value="auto">Automatic</option><option value="q8">q8 (better)</option><option value="q4">q4 (faster)</option></select>
+      </label>
+      <button id="benchBtn" class="btn" disabled>Run speed test (q8 vs q4)</button>
+    </div>
+    <div id="status" class="status muted" role="status">The model is about 90 MB the first time and is kept in this browser afterwards.</div>
+    <div class="bar" hidden><div id="barFill"></div></div>
+    <pre id="bench" class="bench" hidden></pre>
+  </section>
+  <section class="panel">
+    <label for="sample">Sample line</label>
+    <textarea id="sample" rows="3">Tell me, Meletus, who is it that makes the young better? You say the laws. But I asked for a man, not a book of rules.</textarea>
+  </section>
+  <section class="panel">
+    <table id="grid"><thead><tr><th>Voice</th><th>Speed 0.85</th><th>Speed 0.90</th><th>Speed 1.00</th><th></th></tr></thead><tbody></tbody></table>
+    <p id="chosen" class="muted"></p>
+  </section>
+</main>
+<script type="module" src="/src/voices/main.ts"></script>
+</body>
+</html>

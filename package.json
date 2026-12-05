@@ -12,10 +12,13 @@
     "test": "node --test --experimental-strip-types \"tests/*.test.ts\"",
     "assets": "python3 tools/preprocess_assets.py",
     "eval": "node --experimental-strip-types evals/run.ts",
-    "eval:mock": "node --experimental-strip-types evals/run.ts --mock"
+    "eval:mock": "node --experimental-strip-types evals/run.ts --mock",
+    "predev": "node tools/copy-ort.mjs",
+    "prebuild": "node tools/copy-ort.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@diffusionstudio/vits-web": "^1.0.3",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "kokoro-js": "^1.2.1"
   },

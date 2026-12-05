@@ -1,0 +1,89 @@
+import { content } from "../shared/content.ts";
+import { fillPlaceholders } from "../shared/parse.ts";
+import { splitSentences } from "../shared/sentences.ts";
+import { parseHead, stripTags } from "../shared/tags.ts";
+import type { Settings } from "../shared/types.ts";
+import type { LlmSelector } from "./llm/index.ts";
+import type { TtsEngine } from "./tts/index.ts";
+
+export interface WarmStatus {
+  phase: "idle" | "voice" | "render" | "claude" | "done" | "error";
+  text: string;
+  pct: number;
+  lines: string[];
+}
+
+export interface WarmSummary { at: string; rendered: number; skipped: number; rtf: number | null; provider: string; claude: string }
+
+/** "Prepare Socrates": load the voice, pre-render every set speech and quick line, warm Claude's prompt cache. */
+export class Warmup {
+  private tts: TtsEngine;
+  private llm: LlmSelector;
+  private getSettings: () => Settings;
+  running = false;
+  last: WarmSummary | null = null;
+
+  constructor(tts: TtsEngine, llm: LlmSelector, getSettings: () => Settings) {
+    this.tts = tts; this.llm = llm; this.getSettings = getSettings;
+    try { this.last = JSON.parse(localStorage.getItem("socrates.warm") ?? "null"); } catch { /* none */ }
+  }
+
+  /** Every sentence that should be ready in advance, with placeholders filled for the given prosecutor. */
+  sentences(prosecutor: string, presiding: string): string[] {
+    const vars = { prosecutor, presiding };
+    const out = new Set<string>();
+    for (const sp of content.setpieces) for (const p of sp.paragraphs) for (const s of splitSentences(stripTags(parseHead(fillPlaceholders(p, vars)).rest))) out.add(s);
+    for (const g of content.fallbacks) for (const l of g.lines) for (const s of splitSentences(fillPlaceholders(l.text, vars))) out.add(s);
+    return [...out];
+  }
+
+  async run(onStatus: (s: WarmStatus) => void): Promise<WarmSummary | null> {
+    if (this.running) return null;
+    this.running = true;
+    const st: WarmStatus = { phase: "voice", text: "Loading the voice…", pct: 0, lines: [] };
+    const push = () => onStatus({ ...st, lines: [...st.lines] });
+    const s = this.getSettings();
+    let rendered = 0, skipped = 0, rtfSum = 0, rtfN = 0;
+    try {
+      push();
+      await this.tts.init((p) => { st.text = p.status; st.pct = Math.round((p.pct ?? 0) * 0.3); push(); });
+      st.lines.push(this.tts.active.kind === "pcm" ? `Voice loaded: ${this.tts.active.label}.` : "Browser voice: nothing to load.");
+
+      if (this.tts.active.kind === "pcm") {
+        st.phase = "render";
+        const list = this.sentences(s.roles.prosecutors[0] ?? "Meletus", s.roles.presidingTitle);
+        for (let i = 0; i < list.length; i++) {
+          st.text = `Recording the set speeches and quick lines… ${i + 1} of ${list.length}`;
+          st.pct = 30 + Math.round((60 * i) / list.length);
+          push();
+          if (await this.tts.isCached(list[i])) { skipped++; continue; }
+          const p = await this.tts.prepare(list[i]);
+          rendered++;
+          const dur = p.pcm.length / p.sampleRate;
+          if (dur > 0.5 && !p.cached) { rtfSum += p.ms / 1000 / dur; rtfN++; }
+        }
+        st.lines.push(`Recorded ${rendered} sentences${skipped ? ` (${skipped} were already ready)` : ""}.`);
+        if (rtfN) {
+          const rtf = rtfSum / rtfN;
+          st.lines.push(`Voice speed: speech takes ${rtf.toFixed(2)}× its own length to make${rtf > 1 ? ". Live answers will start after a pause. Use Approve mode, or switch to Piper or ElevenLabs for faster answers." : ". That is fast enough for live answers."}`);
+        }
+      }
+
+      st.phase = "claude"; st.text = "Warming up Claude…"; st.pct = 92; push();
+      let claude = "Practice mode (no Claude)";
+      if (!this.llm.practice) {
+        const r = await this.llm.provider().warm({ system: content.systemPrompt, messages: [], model: s.model, maxTokens: 0, effort: s.effort, thinking: s.thinking });
+        claude = r.message; st.lines.push(r.message);
+      } else st.lines.push("Practice mode: replies are canned. Add the Worker address in Settings to use Claude.");
+
+      const summary: WarmSummary = { at: new Date().toISOString(), rendered, skipped, rtf: rtfN ? rtfSum / rtfN : null, provider: this.tts.activeId, claude };
+      this.last = summary;
+      localStorage.setItem("socrates.warm", JSON.stringify(summary));
+      st.phase = "done"; st.text = "Socrates is ready."; st.pct = 100; push();
+      return summary;
+    } catch (e) {
+      st.phase = "error"; st.text = `Could not finish: ${(e as Error).message}`; push();
+      return null;
+    } finally { this.running = false; }
+  }
+}
