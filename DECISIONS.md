@@ -259,3 +259,5 @@ The teacher wanted an English voice with a Greek accent. Phonon and Kokoro voice
 - Always needs the internet; Phonon stays the offline default.
 
 D58 follow-up: "Azure Speech 429" while preparing. Preparing sends one request per sentence, faster than the Worker's 30 a minute and Azure's free tier (about 20 a minute). The Azure provider now keeps to 17 requests a minute and, if told to slow down, waits and retries (up to 5 times); the Worker passes Azure's 429 through as a 429. Preparing the whole set takes several minutes once; the audio is cached afterwards. Live replies are a few sentences and are not slowed.
+
+D58 follow-up 2: the teacher found names (Socrates) and small words ("as") wrong on the Greek voice, which reads English by Greek rules, and asked for no phonetic instructions on it. With the Azure voice selected the shared respelling list is not applied at all: the voice gets the plain spelling. `content/pronunciations.json` has an `azure` list, empty by default, for a single word that may still need help. Phonon, Kokoro and the others are unchanged. Subtitles never change.

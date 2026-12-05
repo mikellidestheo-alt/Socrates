@@ -31,10 +31,12 @@ export class TtsEngine {
   readonly browser: BrowserProvider;
   private settings: Settings;
   private pron: PronunciationMap;
+  private pronAzure: PronunciationMap;
 
-  constructor(settings: Settings, pron: PronunciationMap, link: WorkerLink) {
+  constructor(settings: Settings, pron: PronunciationMap, pronAzure: PronunciationMap, link: WorkerLink) {
     this.settings = settings;
     this.pron = pron;
+    this.pronAzure = pronAzure;
     this.kokoro = new KokoroProvider(kokoroCfg(settings));
     this.eleven = new ElevenLabsProvider(settings.voice.elevenlabs, link);
     this.azure = new AzureProvider(settings.voice.azure, link);
@@ -76,7 +78,12 @@ export class TtsEngine {
   }
 
   /** Respelled text for the engine (subtitles keep the real spelling). */
-  respell(text: string) { return applyPronunciations(text, this.pron); }
+  respell(text: string) {
+    // The Greek-accent voice gets the plain spelling (the shared respellings are written for English voices);
+    // only the optional Azure-only list applies to it (empty by default).
+    const map = this.settings.voice.provider === "azure" ? this.pronAzure : this.pron;
+    return applyPronunciations(text, map);
+  }
 
   /** Synthesises one sentence (or loads it from the cache) and builds its mouth track. */
   async prepare(text: string, signal?: AbortSignal): Promise<Prepared> {
