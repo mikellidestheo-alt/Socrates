@@ -265,6 +265,20 @@ def iris_flow(shape, d, x0, y0):
     return f, -f
 
 
+# Open-mouth layers: deepen the shadow inside the opening so it reads as open from the back of a
+# classroom (DECISIONS.md D50).  Only pixels that are dark in the layer *and* much darker than the
+# base at the same place (the gap between the lips) are touched; teeth and lips are unchanged.
+DEEPEN = {"mouth_mid": 0.55, "mouth_ah": 0.6, "mouth_eh": 0.6, "mouth_rest": 0.55, "mouth_osoft": 0.55,
+          "mouth_ee": 0.6, "mouth_oo": 0.6, "mouth_smile": 0.7}
+
+
+def deepen_opening(base, layer, mask, factor):
+    lb, ll = to_gray(base), to_gray(layer)
+    gap = np.clip((lb - ll - 0.10) / 0.15, 0, 1) * np.clip((0.42 - ll) / 0.15, 0, 1) * (mask > 0.3)
+    gap = cv2.GaussianBlur(gap.astype(np.float32), (0, 0), 1.2)
+    return layer * (1 - (1 - factor) * gap[..., None])
+
+
 def dis_flow(a_rgb, b_rgb):
     """Dense flow a -> b with DIS (a(p) ~ b(p + flow))."""
     ga = (np.clip(to_gray(a_rgb), 0, 1) * 255).astype(np.uint8)
@@ -354,14 +368,17 @@ def main():
         d = cv2.GaussianBlur(np.sqrt(((lab - lab0) ** 2).sum(-1)).astype(np.float32), (0, 0), 2)
         m = layer_mask(d, region, dil, sig)
         lay = colour_match(base, aligned, m)
+        lay_for_flow = lay
+        if name in DEEPEN:
+            lay = deepen_opening(base, lay, m, DEEPEN[name])
         save_webp(OUT / "layers" / f"{name}.webp", np.dstack([lay[sl], m[sl]]), quality=92)
         entry = {"name": name, "region": "upper" if region.startswith("brow") else region, "file": f"layers/{name}.webp"}
         if has_flow:
             if name in GAZE_SHIFT:
                 f, g = iris_flow(m[sl].shape, GAZE_SHIFT[name], C["x"], C["y"])
             else:
-                f = dis_flow(base[sl], lay[sl])        # base -> layer
-                g = dis_flow(lay[sl], base[sl])        # layer -> base
+                f = dis_flow(base[sl], lay_for_flow[sl])        # base -> layer
+                g = dis_flow(lay_for_flow[sl], base[sl])        # layer -> base
                 f = cv2.GaussianBlur(f, (0, 0), 2.0)
                 g = cv2.GaussianBlur(g, (0, 0), 2.0)
             fade = np.clip(m[sl] * 2.5, 0, 1)
