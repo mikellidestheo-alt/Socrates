@@ -149,7 +149,7 @@ export class Orchestrator {
   async crossExamine() { await this.submit("", { inputType: "cross-examine" }); }
 
   private info(ex: Exchange): TurnInfo {
-    return { phase: this.phase, speaker: ex.speaker, inputType: ex.inputType, length: ex.length, roles: this.roles, prosecutorName: ex.speaker === "prosecutor" ? ex.speakerName : this.prosecutorName, moodOverride: this.moodOverride, note: this.note };
+    return { phase: this.phase, speaker: ex.speaker, inputType: ex.inputType, length: ex.length, roles: this.roles, prosecutorName: ex.speaker === "prosecutor" ? ex.speakerName : this.prosecutorName, plain: this.settings.plainAnswers, moodOverride: this.moodOverride, note: this.note };
   }
 
   // ───────── generation ─────────

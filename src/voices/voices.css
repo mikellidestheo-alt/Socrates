@@ -16,3 +16,9 @@ tr.picked td.name { color: var(--accent); }
 h2 { font-size: 26px; margin-bottom: 6px; }
 h2.sub { margin: 28px 0 0; }
 h2 .chip { font-family: var(--sans); vertical-align: middle; margin-left: 8px; }
+
+#nameGrid { width: 100%; border-collapse: collapse; margin: 8px 0; }
+#nameGrid td { padding: 4px 6px; vertical-align: middle; }
+#nameGrid td input { width: 100%; min-width: 160px; }
+#nameGrid tr.picked td.name { color: var(--accent, #c9a45c); }
+#namesPanel .row input { flex: 1; min-width: 140px; }
