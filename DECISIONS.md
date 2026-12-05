@@ -250,3 +250,10 @@ The teacher heard names pronounced wrongly and asked for Greek stress throughout
 In a juror test Socrates said yes, which is right (Apology 35d), but at length, with a muddled aside about the sun and moon, and he misstated the charge as "believing in nothing divine". The charge is not recognising the city's gods and introducing new divine beings. `content/persona.md` now tells him to answer yes in one or two sentences, then turn it on the accuser (Meletus's own "atheist" contradicts his own charge), and never to misstate the charge. Takes effect with live Claude; Practice mode is unchanged.
 
 D57 follow-up: the turn on Meletus applies when a prosecutor asks. For a juror he answers yes warmly with one concrete reason and does not argue, since the jury is who he is trying to persuade.
+
+## D58. Azure Speech voice option (free tier, Greek accent)
+The teacher wanted an English voice with a Greek accent. Phonon and Kokoro voices are fixed recordings with no accent control. A Greek neural voice from Azure Speech (free F0 tier) reading English text gives a Greek accent.
+- Worker: new `POST /tts-azure` (same session code, origin and rate-limit checks as `/tts`). It builds SSML (text escaped, voice and language validated, speaking rate from the speed setting) and returns raw 24 kHz 16-bit PCM. Secrets: `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`. `/health` reports `ttsAzure`. The key never reaches the browser.
+- App: `src/control/tts/azure.ts` (new provider `azure`), `voice.azure` settings (`voice` default `el-GR-NestorasNeural`, optional `lang`, `speed`), Settings fields, and the engine picker. It goes through the same cache, lip-sync and deeper-voice steps as the others. No per-character timings, so lip-sync uses the audio, as for Phonon.
+- Not tested against Azure itself (no key in the build environment); tests use a mocked Azure reply. A monolingual Greek voice reading English text may need the optional `lang` set or a different voice; the Settings fields exist for that.
+- Always needs the internet; Phonon stays the offline default.

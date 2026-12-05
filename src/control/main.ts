@@ -250,7 +250,7 @@ function openSettings() {
   val("s-perf").value = settings.performance; val("s-voice").value = settings.voice.provider; val("s-speed").value = String(settings.voice.provider === "phonon" ? settings.voice.phonon.speed : settings.voice.kokoro.speed); val("s-phvoice").value = settings.voice.phonon.voice;
   val("s-older").value = String([0, 0.35, 0.65, 1].reduce((a, b) => (Math.abs(b - (settings.voice.older ?? 0)) < Math.abs(a - (settings.voice.older ?? 0)) ? b : a)));
   (document.getElementById("s-tremor") as HTMLInputElement).checked = (settings.voice.tremor ?? 0) > 0;
-  val("s-kvoice").value = settings.voice.kokoro.voice; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId;
+  val("s-kvoice").value = settings.voice.kokoro.voice; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId; val("s-azvoice").value = settings.voice.azure.voice; val("s-azlang").value = settings.voice.azure.lang;
   val("s-subs").checked = settings.subtitles; val("s-mirror").checked = mirror();
   dlg.showModal();
 }
@@ -266,12 +266,13 @@ $("s-save").addEventListener("click", (e) => {
   s.performance = val("s-perf").value as Settings["performance"];
   s.voice.provider = val("s-voice").value as Settings["voice"]["provider"];
   const speed = Math.min(1.3, Math.max(0.77, Number(val("s-speed").value) || 0.9));
-  s.voice.kokoro.speed = speed; s.voice.phonon.speed = speed;
+  s.voice.kokoro.speed = speed; s.voice.phonon.speed = speed; s.voice.azure.speed = speed;
   s.voice.older = Number(val("s-older").value) || 0;
   s.voice.tremor = (document.getElementById("s-tremor") as HTMLInputElement).checked ? 0.5 : 0;
   s.voice.phonon.voice = val("s-phvoice").value;
   s.voice.kokoro.voice = val("s-kvoice").value.trim() || s.voice.kokoro.voice;
   s.voice.elevenlabs.voiceId = val("s-evoice").value.trim();
+  s.voice.azure.voice = val("s-azvoice").value.trim() || s.voice.azure.voice; s.voice.azure.lang = val("s-azlang").value.trim();
   s.voice.piper.voiceId = val("s-pvoice").value.trim() || s.voice.piper.voiceId;
   s.subtitles = val("s-subs").checked;
   setSessionCode(val("s-code").value);

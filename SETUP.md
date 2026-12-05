@@ -90,6 +90,13 @@ Open the control panel and press **Prepare Socrates**. It downloads the voice (a
 3. In Cloudflare → your Worker → **Settings → Variables and Secrets**, add the secret `ELEVENLABS_API_KEY`.
 4. In the control panel **Settings**: Voice engine = *ElevenLabs*, paste the Voice ID, **Save**, then press **Prepare Socrates** again.
 
+### Optional: Azure Speech (free tier, Greek accent)
+1. In the Azure portal create a **Speech** service on the **Free (F0)** tier (any European region that accepts new users, for example North Europe). Open it → **Keys and Endpoint** and note one key and the region name (for example `northeurope`).
+2. In Cloudflare → your Worker → **Settings → Runtime variables and secrets** (the top section), add two items: `AZURE_SPEECH_KEY` (type **Secret**) and `AZURE_SPEECH_REGION` (type **Text**, for example `northeurope`). Press **Deploy**. Never paste the key anywhere else.
+3. Check `https://socrates-trial.<your-name>.workers.dev/health`: it should now show `"ttsAzure":true`.
+4. In the control panel **Settings**: Voice engine = *Azure*, **Save**, then press **Prepare Socrates** again. The default voice is `el-GR-NestorasNeural` (a Greek male voice reading English). Change the voice name or the accent language in Settings to compare.
+5. Azure needs the internet during the trial. Keep Phonon as the offline backup.
+
 ## 6. Check it all
 
 1. Open the **control panel**. Press **Open projector window**, drag it onto the projector screen, click **Begin** (this allows sound and goes full screen; **F** toggles full screen).

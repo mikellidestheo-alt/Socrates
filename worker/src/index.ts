@@ -5,12 +5,14 @@
  *
  *   POST /chat    stream a Socrates reply (compact SSE: text / done / error)
  *   POST /tts     ElevenLabs speech with timestamps (disabled until a key is set)
+ *   POST /tts-azure  Azure Speech (free tier) as raw 24 kHz PCM (disabled until key and region are set)
  *   GET  /health  which features are configured; whether the session code is valid
  *
  * Secrets (Cloudflare dashboard → Worker → Settings → Variables and Secrets):
  *   ANTHROPIC_API_KEY   required for /chat
  *   SESSION_CODE        required; the shared code typed into the control panel
  *   ELEVENLABS_API_KEY  optional; turns on /tts
+ *   AZURE_SPEECH_KEY, AZURE_SPEECH_REGION  optional; turn on /tts-azure
  * Plain variables (wrangler.toml [vars]):
  *   ALLOWED_ORIGINS     comma-separated origins allowed to call the Worker
  *   MAX_TOKENS_CAP      hard ceiling on reply length (default 1200)
@@ -32,6 +34,9 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   SESSION_CODE?: string;
   ELEVENLABS_API_KEY?: string;
+  AZURE_SPEECH_KEY?: string;
+  /** e.g. northeurope */
+  AZURE_SPEECH_REGION?: string;
   ALLOWED_ORIGINS?: string;
   MAX_TOKENS_CAP?: string;
   RATE_LIMIT_PER_MIN?: string;
@@ -319,6 +324,61 @@ async function handleTts(req: Request, env: Env, origin: string | null): Promise
   });
 }
 
+// ───────────────────────────── /tts-azure ─────────────────────────────
+
+interface AzureRequest { text: string; voice: string; lang?: string; rate?: number }
+
+const xmlEscape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** The SSML sent to Azure. With `lang`, the voice is asked to read the text in that language (accent). */
+export function azureSsml(text: string, voice: string, lang: string | undefined, rate: number): string {
+  const pct = Math.round((Math.min(1.3, Math.max(0.6, rate)) - 1) * 100);
+  const inner = lang ? `<lang xml:lang="${lang}">${xmlEscape(text)}</lang>` : xmlEscape(text);
+  const voiceLang = voice.split("-").slice(0, 2).join("-");
+  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${voiceLang}"><voice name="${voice}"><prosody rate="${pct >= 0 ? "+" : ""}${pct}%">${inner}</prosody></voice></speak>`;
+}
+
+async function handleTtsAzure(req: Request, env: Env, origin: string | null): Promise<Response> {
+  if (!env.AZURE_SPEECH_KEY || !env.AZURE_SPEECH_REGION || !/^[a-z0-9]{3,30}$/.test(env.AZURE_SPEECH_REGION)) {
+    return json(404, { error: { code: "tts_disabled", message: "Azure Speech is not configured on this Worker." } }, origin);
+  }
+  let body: AzureRequest;
+  try {
+    body = (await readJson(req)) as AzureRequest;
+  } catch (err) {
+    if (err instanceof ValidationError) return json(400, { error: { code: err.code, message: err.message } }, origin);
+    throw err;
+  }
+  if (!body || typeof body.text !== "string" || !body.text.trim() || body.text.length > 1500) {
+    return json(400, { error: { code: "bad_text", message: "text must be 1–1500 characters." } }, origin);
+  }
+  if (typeof body.voice !== "string" || !/^[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9]{3,40}Neural$/.test(body.voice)) {
+    return json(400, { error: { code: "bad_voice", message: "voice is invalid." } }, origin);
+  }
+  if (body.lang !== undefined && body.lang !== "" && !/^[a-z]{2,3}-[A-Z]{2}$/.test(String(body.lang))) {
+    return json(400, { error: { code: "bad_lang", message: "lang is invalid." } }, origin);
+  }
+  const ssml = azureSsml(body.text, body.voice, body.lang || undefined, Number(body.rate) || 1);
+  const upstream = await fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: "POST",
+    headers: {
+      "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY,
+      "Content-Type": "application/ssml+xml",
+      "X-Microsoft-OutputFormat": "raw-24khz-16bit-mono-pcm",
+      "User-Agent": "socrates-trial",
+    },
+    body: ssml,
+  });
+  if (!upstream.ok || !upstream.body) {
+    console.log(`azure tts error: http_${upstream.status}`);
+    return json(502, { error: { code: `tts_http_${upstream.status}`, message: "Azure Speech returned an error." } }, origin);
+  }
+  return new Response(upstream.body, {
+    status: 200,
+    headers: { "Content-Type": "application/octet-stream", "Cache-Control": "no-store", ...corsHeaders(origin) },
+  });
+}
+
 // ───────────────────────────── router ─────────────────────────────
 
 export default {
@@ -342,6 +402,7 @@ export default {
           ok: true,
           chat: Boolean(env.ANTHROPIC_API_KEY && env.SESSION_CODE),
           tts: Boolean(env.ELEVENLABS_API_KEY),
+          ttsAzure: Boolean(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
           sessionCodeValid: await sessionOk(req, env),
           models: ALLOWED_MODELS,
         },
@@ -349,7 +410,7 @@ export default {
       );
     }
 
-    if (req.method !== "POST" || (path !== "/chat" && path !== "/tts")) {
+    if (req.method !== "POST" || (path !== "/chat" && path !== "/tts" && path !== "/tts-azure")) {
       return json(404, { error: { code: "not_found", message: "Unknown route." } }, origin);
     }
     if (!env.SESSION_CODE) {
@@ -364,6 +425,7 @@ export default {
 
     try {
       if (path === "/chat") return await handleChat(req, env, origin, ctx);
+      if (path === "/tts-azure") return await handleTtsAzure(req, env, origin);
       return await handleTts(req, env, origin);
     } catch (err) {
       const e = classifyError(err);

@@ -5,6 +5,7 @@ import { computeVisemeTrack } from "../lipsync.ts";
 import { applyVoiceFx } from "./voicefx.ts";
 import { AudioCache, hashKey } from "./cache.ts";
 import { BrowserProvider } from "./browser.ts";
+import { AzureProvider } from "./azure.ts";
 import { ElevenLabsProvider, type WorkerLink } from "./elevenlabs.ts";
 import { KokoroProvider } from "./kokoro.ts";
 import { PiperProvider } from "./piper.ts";
@@ -24,6 +25,7 @@ export class TtsEngine {
   readonly cache = new AudioCache();
   readonly kokoro: KokoroProvider;
   readonly eleven: ElevenLabsProvider;
+  readonly azure: AzureProvider;
   readonly piper: PiperProvider;
   readonly phonon: PhononProvider;
   readonly browser: BrowserProvider;
@@ -35,6 +37,7 @@ export class TtsEngine {
     this.pron = pron;
     this.kokoro = new KokoroProvider(kokoroCfg(settings));
     this.eleven = new ElevenLabsProvider(settings.voice.elevenlabs, link);
+    this.azure = new AzureProvider(settings.voice.azure, link);
     this.piper = new PiperProvider(settings.voice.piper);
     this.phonon = new PhononProvider(settings.voice.phonon);
     this.browser = new BrowserProvider(settings.voice.browser);
@@ -44,6 +47,7 @@ export class TtsEngine {
     this.settings = settings;
     this.kokoro.setConfig(kokoroCfg(settings));
     this.eleven.setConfig(settings.voice.elevenlabs);
+    this.azure.setConfig(settings.voice.azure);
     this.piper.setConfig(settings.voice.piper);
     this.phonon.setConfig(settings.voice.phonon);
     this.browser.setConfig(settings.voice.browser);
@@ -52,6 +56,7 @@ export class TtsEngine {
   get active(): PcmProvider | LiveProvider {
     switch (this.settings.voice.provider) {
       case "elevenlabs": return this.eleven;
+      case "azure": return this.azure;
       case "piper": return this.piper;
       case "phonon": return this.phonon;
       case "browser": return this.browser;
