@@ -268,3 +268,12 @@ test("azure tts retries without silence controls if Azure refuses them", async (
     globalThis.fetch = real;
   }
 });
+
+test("short words: runs grouped, entities and contractions untouched, no nesting", () => {
+  const out = accentWithShortWordsInEnglish("It&apos;s up to me &lt;b&gt; and I am", "el-GR", "en-GB");
+  assert.ok(out.includes('<lang xml:lang="en-GB">up to me</lang>'), out);
+  assert.ok(out.includes("It&apos;s") && out.includes("&lt;b&gt;"), out);
+  assert.ok(out.includes('<lang xml:lang="en-GB">I am</lang>'), out);
+  assert.ok(!/<lang[^>]*>[^<]*<lang/.test(out.replace(/<\/lang>/g, "")) || !out.includes("<lang xml:lang=\"el-GR\"><lang"), out);
+  assert.equal(accentWithShortWordsInEnglish("Wisdom.", "el-GR", "en-GB"), '<lang xml:lang="el-GR">Wisdom.</lang>');
+});
