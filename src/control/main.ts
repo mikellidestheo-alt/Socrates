@@ -266,7 +266,7 @@ $("s-save").addEventListener("click", (e) => {
   s.performance = val("s-perf").value as Settings["performance"];
   s.voice.provider = val("s-voice").value as Settings["voice"]["provider"];
   const speed = Math.min(1.3, Math.max(0.77, Number(val("s-speed").value) || 0.9));
-  s.voice.kokoro.speed = speed; s.voice.phonon.speed = speed; s.voice.azure.speed = speed;
+  s.voice.kokoro.speed = speed; s.voice.phonon.speed = speed;   // Azure keeps its own speed (D62)
   s.voice.older = Number(val("s-older").value) || 0;
   s.voice.tremor = (document.getElementById("s-tremor") as HTMLInputElement).checked ? 0.5 : 0;
   s.voice.phonon.voice = val("s-phvoice").value;
