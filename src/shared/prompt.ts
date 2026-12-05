@@ -57,6 +57,16 @@ function speakerText(t: TurnInfo): string {
   }
 }
 
+/** How Socrates may address the person speaking (by role, never by name). */
+function addressHint(t: TurnInfo): string {
+  switch (t.speaker) {
+    case "prosecutor": return '"honourable prosecutor", "my learned opponent" or "my accuser"';
+    case "juror": return '"honourable juror", "good juror" or "member of the jury"';
+    case "presiding": return '"your honour" or "honoured judge"';
+    default: return '"my friend", "honourable friend" or "honourable counsel for the defence"';
+  }
+}
+
 /** Per-turn instructions, sent as a mid-conversation system message after the user turn. */
 export function buildDirective(t: TurnInfo): string {
   const phase = PHASES.find((p) => p.id === t.phase) ?? PHASES[PHASES.length - 1];
@@ -64,7 +74,8 @@ export function buildDirective(t: TurnInfo): string {
     "[Turn instructions]",
     `Phase: ${phase.instruction}`,
     `Speaker: ${speakerText(t)}.`,
-    `Names: never speak a prosecutor's name or any court title (not Meletus, Anytus, Lycon, Archon). Say "you" to the person speaking, or "my accusers" or "the prosecution" for the other side. You may still address the jury as "${t.roles.juryAddress}" when speaking to them.`,
+    `Names: never speak a prosecutor's name or any court title (not Meletus, Anytus, Lycon, Archon). Say "you" to the person speaking, or "my accusers" or "the prosecution" for the other side. `,
+    `Address: do not open every reply with an address. Use one only now and then (about one reply in three), vary the wording, and use a role, never a name. For this speaker you may say ${addressHint(t)}. Say "${t.roles.juryAddress}" only when you appeal to the whole jury at once.`,
     `Reply length: ${LENGTH_TEXT[t.length]}.`,
   ];
   if (t.inputType === "commentary") lines.push("Turn type: respond to what was said (it was testimony or a speech, not a question).");

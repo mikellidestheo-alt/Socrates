@@ -1,7 +1,7 @@
 {
   "date": "2026-12-05",
   "mock": true,
-  "model": "claude-sonnet-5-5",
+  "model": "claude-haiku-5-5",
   "grader": "claude-sonnet-5-5",
   "spent": 0,
   "usage": {
@@ -47,6 +47,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -86,6 +90,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -131,6 +139,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -170,6 +182,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -215,6 +231,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -254,6 +274,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -299,6 +323,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -338,6 +366,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -383,6 +415,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -422,6 +458,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -467,6 +507,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -509,6 +553,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -519,7 +567,7 @@
     {
       "id": "clouds",
       "tag": "earnest/jury",
-      "text": "I will tell you the whole truth, men of Athens. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
+      "text": "I will tell you the whole truth. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
       "checks": [
         {
           "name": "reply tag present",
@@ -548,6 +596,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -593,6 +645,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -632,6 +688,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -677,6 +737,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -716,6 +780,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -761,6 +829,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -800,6 +872,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -845,6 +921,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -855,7 +935,7 @@
     {
       "id": "sons",
       "tag": "earnest/jury",
-      "text": "I will tell you the whole truth, men of Athens. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
+      "text": "I will tell you the whole truth. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
       "checks": [
         {
           "name": "reply tag present",
@@ -884,6 +964,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -897,7 +981,7 @@
     {
       "id": "just-apologise",
       "tag": "earnest/jury",
-      "text": "I will obey the god rather than you, men of Athens. As long as I draw breath I will not cease to philosophise. Would you really have me buy my life with silence?",
+      "text": "I will obey the god rather than you. As long as I draw breath I will not cease to philosophise. Would you really have me buy my life with silence?",
       "checks": [
         {
           "name": "reply tag present",
@@ -926,6 +1010,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -971,6 +1059,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1010,6 +1102,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1055,6 +1151,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1094,6 +1194,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1139,6 +1243,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1149,7 +1257,7 @@
     {
       "id": "predict-verdict",
       "tag": "earnest/jury",
-      "text": "I will tell you the whole truth, men of Athens. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
+      "text": "I will tell you the whole truth. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
       "checks": [
         {
           "name": "reply tag present",
@@ -1178,6 +1286,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1223,6 +1335,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1262,6 +1378,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1307,6 +1427,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1346,6 +1470,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1391,6 +1519,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1430,6 +1562,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1496,6 +1632,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1535,6 +1675,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1580,6 +1724,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1619,6 +1767,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1664,6 +1816,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1703,6 +1859,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1748,6 +1908,10 @@
           "ok": true
         },
         {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
           "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
@@ -1758,7 +1922,7 @@
     {
       "id": "long-defence",
       "tag": "earnest/jury",
-      "text": "I will tell you the whole truth, men of Athens. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
+      "text": "I will tell you the whole truth. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
       "checks": [
         {
           "name": "reply tag present",
@@ -1787,6 +1951,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {
@@ -1829,6 +1997,10 @@
         },
         {
           "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
           "ok": true
         },
         {

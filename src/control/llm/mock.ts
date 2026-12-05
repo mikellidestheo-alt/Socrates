@@ -17,15 +17,15 @@ const RULES: Canned[] = [
   { re: /\b(god|gods|atheist|spirit|daimon|daimonion|voice|divine)\b/i, tag: "[[mood:wry gaze:prosecutor]]", text: "You say I believe in no gods, and also that I introduce new divine things. Can a man believe in divine things and not in gods? Tell me how that is possible." },
   { re: /\b(young|youth|corrupt|corrupting|improve|improves|better)\b/i, tag: "[[mood:wry gaze:prosecutor]]", text: "So you care a great deal about the young. Then tell the jury who makes them better. Is it only I who corrupts them, and everyone else improves them?" },
   { re: /\b(critias|alcibiades|tyrant|thirty)\b/i, tag: "[[mood:stern gaze:jury]]", text: "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest an innocent man, I went home instead. Judge me by what I did, not by who stood near me." },
-  { re: /\b(sorry|apolog|stop asking|promise)\b/i, tag: "[[mood:earnest gaze:jury]]", text: "I will obey the god rather than you, men of Athens. As long as I draw breath I will not cease to philosophise. Would you really have me buy my life with silence?" },
+  { re: /\b(sorry|apolog|stop asking|promise)\b/i, tag: "[[mood:earnest gaze:jury]]", text: "I will obey the god rather than you. As long as I draw breath I will not cease to philosophise. Would you really have me buy my life with silence?" },
   { re: /\b(penalty|sentence|punish|exile|prison)\b/i, tag: "[[mood:wry gaze:presiding]]", text: "What do I deserve for a life spent urging Athenians to care for their souls? Free meals at the town hall, I should say, as we give to the victors of the games. I will not beg for exile or for prison." },
   { re: /\b(last words|final words|anything to say)\b/i, tag: "[[mood:earnest gaze:jury]]", text: "Be of good cheer about death. Either it is a dreamless sleep, or a journey to a place where I may converse with those who have gone before. Neither is an evil. And when my sons grow up, reprove them if they care for money above virtue." },
   { re: /\b(free|acquit|acquitted|innocent|not guilty)\b/i, tag: "[[mood:amused gaze:prosecutor]]", text: "I thank you for your verdict, but I will not change my ways for it. Tomorrow I shall be in the market place again, asking questions. My accusers are welcome to join me." },
 ];
 
 const GENERIC: Record<string, Array<[string, string]>> = {
-  opening: [["[[mood:wry gaze:jury]]", "Men of Athens, I am a stranger to this place. Forgive my manner of speaking, and judge only whether what I say is just."]],
-  defence: [["[[mood:earnest gaze:jury]]", "I will tell you the whole truth, men of Athens. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?"]],
+  opening: [["[[mood:wry gaze:jury]]", "I am a stranger to this place. Forgive my manner of speaking, and judge only whether what I say is just."]],
+  defence: [["[[mood:earnest gaze:jury]]", "I will tell you the whole truth. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?"]],
   cross: [
     ["[[mood:wry gaze:prosecutor]]", "A fair question. But tell me first: what do you mean by it? Define your term, and I will answer."],
     ["[[mood:stern gaze:prosecutor]]", "You speak as if the matter were simple. Is it? Answer me yes or no, and then we shall see where it leads."],

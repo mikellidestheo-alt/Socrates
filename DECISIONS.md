@@ -191,3 +191,6 @@ The synthetic voice sounds robotic on hard Greek words. The persona now tells So
 
 ## D44. Haiku is the default model
 Chosen by the teacher for speed and cost. `content/settings.json` now defaults to `claude-haiku-5-5`; Sonnet 5.5 and Opus 5.5 stay in the Settings list. A browser that already saved Settings keeps its saved model until it is changed there. The Worker already builds valid Haiku requests (thinking disabled, no server-side fallback).
+
+## D45. Address by role, only now and then
+Socrates no longer opens replies with "men of Athens". The turn instructions give a role-based address for whoever is speaking (honourable prosecutor, honourable juror, your honour, my friend / honourable counsel for the defence), used about one reply in three and never a name. "Men of Athens" is kept for appeals to the whole jury and the set speeches. No re-recording is needed.
