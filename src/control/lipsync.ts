@@ -46,14 +46,22 @@ function fft(re: Float64Array, im: Float64Array) {
 
 // ───────────── text → syllable nuclei ─────────────
 type Shape = [number, number, number, number, number]; // eh, ah, fv, ee, oo
-interface Nucleus { shape: Shape; fvBefore: boolean; closeBefore: boolean; charIndex: number; charLen: number }
+interface Nucleus { shape: Shape; fvBefore: boolean; closeBefore: boolean; charIndex: number; charLen: number; weak: boolean }
+
+/** Short words that are spoken quickly and without stress: the mouth barely changes shape on them. */
+const WEAK = new Set("a an the to of and or but in on at by for is it as be was are i you he we me my your his her its that this with from do so no not if".split(" "));
 
 const S = (eh: number, ah: number, ee: number, oo: number): Shape => [eh, ah, 0, ee, oo];
 
 function shapeOf(group: string): Shape {
   switch (group) {
-    case "oo": case "ou": case "ow": case "u": case "ue": case "ew": case "uo": case "ui": return S(0, 0.1, 0, 0.9);
-    case "o": case "oa": case "oe": case "au": case "aw": case "oi": case "oy": return S(0, 0.45, 0, 0.55);
+    // Rounded lips only where English really rounds them, and never fully: the "oo" image is a strong pucker.
+    case "oo": case "ue": case "ew": case "ui": return S(0.1, 0.25, 0, 0.6);
+    case "ou": case "ow": return S(0.05, 0.55, 0, 0.35);
+    case "u": case "uo": return S(0.35, 0.5, 0, 0.15);
+    case "oa": case "oe": return S(0.05, 0.5, 0, 0.4);
+    case "o": case "au": case "aw": return S(0.15, 0.7, 0, 0.12);
+    case "oi": case "oy": return S(0.2, 0.55, 0.15, 0.1);
     case "a": return S(0.3, 0.7, 0, 0);
     case "ai": case "ay": return S(0.7, 0, 0.3, 0);
     case "ee": case "ea": case "ie": case "ei": case "ey": return S(0.2, 0, 0.8, 0);
@@ -97,6 +105,7 @@ export function nucleiFromText(text: string): Nucleus[] {
         closeBefore: /[mbp]/.test(before.slice(-2)) && !/mp?t$/.test(before),
         charIndex: base + gr.idx,
         charLen: gr.g.length,
+        weak: WEAK.has(word),
       });
     });
     const last = groups[groups.length - 1];
@@ -164,7 +173,7 @@ function findPeaks(env: Float32Array): number[] {
 
 function centroidShape(c: number): Shape {
   // soft assignment by spectral centroid: low = rounded, mid = open, high = spread
-  const oo = 1 - smoothstep(550, 800, c);
+  const oo = 0.4 * (1 - smoothstep(550, 800, c));
   const ee = smoothstep(1500, 2100, c);
   const eh = smoothstep(950, 1300, c) * (1 - ee);
   const ah = Math.max(0, 1 - oo - ee - eh);
@@ -198,7 +207,7 @@ export function computeVisemeTrack(pcm: Float32Array, sampleRate: number, opts: 
     }
   }
 
-  const sigma = 7.5; // frames (75 ms)
+  const sigma = 10; // frames (100 ms): neighbouring vowels blend, as real mouths do
   const closure = new Float32Array(frames).fill(1);
   const fvBump = new Float32Array(frames);
   if (assigned.length === peaks.length && peaks.length > 0) {
@@ -212,7 +221,7 @@ export function computeVisemeTrack(pcm: Float32Array, sampleRate: number, opts: 
   }
 
   for (let f = 0; f < frames; f++) {
-    const o = Math.pow(env[f], 0.85) * 0.97 * closure[f];
+    const o = Math.pow(env[f], 0.9) * 0.88 * closure[f];
     let shape: Shape | null = null;
     if (assigned.length === peaks.length && peaks.length > 0) {
       const acc: Shape = [0, 0, 0, 0, 0];
@@ -220,11 +229,12 @@ export function computeVisemeTrack(pcm: Float32Array, sampleRate: number, opts: 
       for (let j = 0; j < peaks.length; j++) {
         const d = (f - peaks[j]) / sigma;
         if (Math.abs(d) > 3) continue;
-        const g = Math.exp(-0.5 * d * d);
+        const g = Math.exp(-0.5 * d * d) * (assigned[j].weak ? 0.45 : 1);
         for (let c = 0; c < 5; c++) acc[c] += g * assigned[j].shape[c];
         tot += g;
       }
-      if (tot > 0.02) shape = acc.map((v) => v / tot) as Shape;
+      // weak words pull towards a relaxed neutral opening rather than their own vowel
+      if (tot > 0.02) { const relaxed = S(0.45, 0.55, 0, 0); const k = Math.min(1, tot); shape = acc.map((v, c) => (v / tot) * k + relaxed[c] * (1 - k)) as Shape; }
     }
     if (!shape) shape = centroidShape(centroid[f]);
     const fv = fvBump[f] * Math.min(1, o * 1.4 + 0.15);
@@ -234,7 +244,7 @@ export function computeVisemeTrack(pcm: Float32Array, sampleRate: number, opts: 
     data[base + 1] = Math.round(255 * Math.min(1, o * shape[1] * keep));
     data[base + 2] = Math.round(255 * Math.min(1, fv));
     data[base + 3] = Math.round(255 * Math.min(1, o * shape[3] * keep));
-    data[base + 4] = Math.round(255 * Math.min(1, o * shape[4] * keep));
+    data[base + 4] = Math.round(255 * Math.min(0.42, o * shape[4] * keep));   // never a full pucker
     data[base + 5] = Math.round(255 * env[f]);
   }
   return { fps: FPS, channels: 6, data };

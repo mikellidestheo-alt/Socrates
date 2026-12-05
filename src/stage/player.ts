@@ -134,7 +134,7 @@ export class Player {
     out.fill(0);
     if (!item || !item.track) return item ? 0.5 : 0;
     const { fps, channels, data } = item.track;
-    const look = 0.035; // look-ahead so lips lead the sound slightly
+    const look = 0.07; // look-ahead: lips lead the sound slightly and the mouth springs need ~40 ms to arrive
     const pos = (this.heardTime() + look - item.start) * fps;
     const n = Math.floor(data.length / channels);
     if (pos < 0 || pos >= n - 1) return 0;
