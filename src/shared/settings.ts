@@ -23,16 +23,10 @@ export function loadSettings(): Settings {
   // The Worker address is part of the site, not a personal choice: always use the site's own value,
   // so a browser that saved a blank (or old) address earlier cannot fall back to practice mode.
   if ((defaults as unknown as Settings).workerUrl) s.workerUrl = (defaults as unknown as Settings).workerUrl;
-  // Browsers that saved the first Azure set-up (Greek voice reading English, no accent language) move to
-  // the multilingual voice with a Greek accent (D59). A different voice chosen on purpose is kept.
   const az = s.voice?.azure;
-  if (az && az.voice === "el-GR-NestorasNeural" && !az.lang) {
-    const d = (defaults as unknown as Settings).voice.azure;
-    az.voice = d.voice; az.lang = d.lang;
-  }
-  // Azure's speed used to be copied from the Phonon/Kokoro speed box (0.9 = 10% slower); it now has its own
-  // default (0.95 = 5% slower, D62). Move browsers still on the old copied value.
-  if (az && az.speed === 0.9) az.speed = (defaults as unknown as Settings).voice.azure.speed;
+  // Azure's speed has no box of its own: it used to be copied from the Phonon/Kokoro speed box (0.9), then
+  // defaulted to 0.95 (D62); it is now 0.92 (8% slower, D63). Browsers still on an earlier default move on.
+  if (az && (az.speed === 0.9 || az.speed === 0.95)) az.speed = (defaults as unknown as Settings).voice.azure.speed;
   return s;
 }
 

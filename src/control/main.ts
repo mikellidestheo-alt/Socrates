@@ -196,6 +196,16 @@ function buildButtons() {
 const shorten = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t);
 function esc(s: string) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); }
 
+// ───────── Azure voices to compare ─────────
+// Ryan and Andrew are multilingual voices asked to read English with a Greek accent (lang el-GR);
+// Nestoras is a Greek voice reading English, so it takes no accent language.
+const AZURE_CHOICES: Record<string, { voice: string; lang: string }> = {
+  ryan: { voice: "en-GB-RyanMultilingualNeural", lang: "el-GR" },
+  andrew: { voice: "en-US-AndrewMultilingualNeural", lang: "el-GR" },
+  nestoras: { voice: "el-GR-NestorasNeural", lang: "" },
+};
+const azureChoiceOf = (a: { voice: string }) => Object.entries(AZURE_CHOICES).find(([, c]) => c.voice === a.voice)?.[0] ?? "ryan";
+
 // ───────── prepare Socrates ─────────
 const prepBtn = $<HTMLButtonElement>("prepareBtn");
 prepBtn.addEventListener("click", async () => {
@@ -250,7 +260,7 @@ function openSettings() {
   val("s-perf").value = settings.performance; val("s-voice").value = settings.voice.provider; val("s-speed").value = String(settings.voice.provider === "phonon" ? settings.voice.phonon.speed : settings.voice.kokoro.speed); val("s-phvoice").value = settings.voice.phonon.voice;
   val("s-older").value = String([0, 0.35, 0.65, 1].reduce((a, b) => (Math.abs(b - (settings.voice.older ?? 0)) < Math.abs(a - (settings.voice.older ?? 0)) ? b : a)));
   (document.getElementById("s-tremor") as HTMLInputElement).checked = (settings.voice.tremor ?? 0) > 0;
-  val("s-kvoice").value = settings.voice.kokoro.voice; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId; val("s-azvoice").value = settings.voice.azure.voice; val("s-azlang").value = settings.voice.azure.lang;
+  val("s-kvoice").value = settings.voice.kokoro.voice; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId; val("s-azvoice").value = azureChoiceOf(settings.voice.azure);
   val("s-subs").checked = settings.subtitles; val("s-mirror").checked = mirror();
   dlg.showModal();
 }
@@ -272,7 +282,7 @@ $("s-save").addEventListener("click", (e) => {
   s.voice.phonon.voice = val("s-phvoice").value;
   s.voice.kokoro.voice = val("s-kvoice").value.trim() || s.voice.kokoro.voice;
   s.voice.elevenlabs.voiceId = val("s-evoice").value.trim();
-  s.voice.azure.voice = val("s-azvoice").value.trim() || s.voice.azure.voice; s.voice.azure.lang = val("s-azlang").value.trim();
+  Object.assign(s.voice.azure, AZURE_CHOICES[val("s-azvoice").value] ?? AZURE_CHOICES.ryan);
   s.voice.piper.voiceId = val("s-pvoice").value.trim() || s.voice.piper.voiceId;
   s.subtitles = val("s-subs").checked;
   setSessionCode(val("s-code").value);
