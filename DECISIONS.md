@@ -295,3 +295,6 @@ The teacher asked for the Azure speed at âˆ’8%. The default is now 0.92 (rate âˆ
 
 ## D64. Optional Kokoro on the graphics chip (WebGPU)
 A new Settings choice, "Kokoro runs on", lets Kokoro use the graphics chip instead of the processor (default: processor). On the graphics chip Kokoro loads the full-precision model (fp32): I believe the 8-bit model is not reliable on WebGPU, and the download is larger. The worker proves the chip works by generating a short test line; if WebGPU is missing, errors, or produces silence, Kokoro reloads on the processor at q8 and says so. The audio cache key includes the device that actually loaded, and Prepare Socrates reports which chip Kokoro is using. Only verified here: the setting saves, the cache key and model choice switch, no page errors. Speed on a real graphics chip is untested; the teacher will try it on their laptop.
+
+## D65. Andrew is the default Azure voice
+The teacher judged Andrew (American, Greek accent added) the best Azure option. `en-US-AndrewMultilingualNeural` is now the default in `content/settings.json`, first in the drop-down, and the Worker's default; Ryan is the fallback if Azure refuses Andrew. A browser that already saved another Azure voice keeps it. Lines are recorded again when the voice changes.

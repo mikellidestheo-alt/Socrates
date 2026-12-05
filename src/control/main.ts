@@ -200,11 +200,11 @@ function esc(s: string) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 // Ryan and Andrew are multilingual voices asked to read English with a Greek accent (lang el-GR);
 // Nestoras is a Greek voice reading English, so it takes no accent language.
 const AZURE_CHOICES: Record<string, { voice: string; lang: string }> = {
-  ryan: { voice: "en-GB-RyanMultilingualNeural", lang: "el-GR" },
   andrew: { voice: "en-US-AndrewMultilingualNeural", lang: "el-GR" },
+  ryan: { voice: "en-GB-RyanMultilingualNeural", lang: "el-GR" },
   nestoras: { voice: "el-GR-NestorasNeural", lang: "" },
 };
-const azureChoiceOf = (a: { voice: string }) => Object.entries(AZURE_CHOICES).find(([, c]) => c.voice === a.voice)?.[0] ?? "ryan";
+const azureChoiceOf = (a: { voice: string }) => Object.entries(AZURE_CHOICES).find(([, c]) => c.voice === a.voice)?.[0] ?? "andrew";
 
 // ───────── prepare Socrates ─────────
 const prepBtn = $<HTMLButtonElement>("prepareBtn");
@@ -283,7 +283,7 @@ $("s-save").addEventListener("click", (e) => {
   s.voice.kokoro.voice = val("s-kvoice").value.trim() || s.voice.kokoro.voice;
   s.voice.kokoro.device = val("s-kdev").value === "webgpu" ? "webgpu" : "wasm";
   s.voice.elevenlabs.voiceId = val("s-evoice").value.trim();
-  Object.assign(s.voice.azure, AZURE_CHOICES[val("s-azvoice").value] ?? AZURE_CHOICES.ryan);
+  Object.assign(s.voice.azure, AZURE_CHOICES[val("s-azvoice").value] ?? AZURE_CHOICES.andrew);
   s.voice.piper.voiceId = val("s-pvoice").value.trim() || s.voice.piper.voiceId;
   s.subtitles = val("s-subs").checked;
   setSessionCode(val("s-code").value);

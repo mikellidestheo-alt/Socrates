@@ -8,8 +8,8 @@
  * punctuation and Azure's own silence controls (mstts:silence), not forced pitch curves.
  */
 
-export const DEFAULT_VOICE = "en-GB-RyanMultilingualNeural";
-export const FALLBACK_VOICE = "en-US-AndrewMultilingualNeural";
+export const DEFAULT_VOICE = "en-US-AndrewMultilingualNeural";
+export const FALLBACK_VOICE = "en-GB-RyanMultilingualNeural";
 export const DEFAULT_ACCENT = "el-GR";
 export const PAUSE = '<break time="350ms"/>';
 

@@ -378,7 +378,7 @@ async function handleTtsAzure(req: Request, env: Env, origin: string | null): Pr
     console.log(`azure refused the full SSML (http_${upstream.status}); trying it plain`);
     upstream = await call(voice, true);
   }
-  // Ryan's multilingual voice is not offered everywhere: fall back to Andrew's
+  // Andrew's multilingual voice is not offered everywhere: fall back to Ryan's
   if (refused(upstream) && voice === DEFAULT_VOICE) {
     console.log(`azure voice ${voice} refused (http_${upstream.status}); trying ${FALLBACK_VOICE}`);
     upstream = await call(FALLBACK_VOICE, true);
