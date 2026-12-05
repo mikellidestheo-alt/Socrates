@@ -50,5 +50,14 @@
     "Sparta": "spar-tee",
     "Archon": "ar-hon",
     "drachma": "drakh-mee"
+  },
+  "_azure": "Extra respellings used ONLY when the Azure (Greek-accent) voice is selected, laid over the list above. A Greek voice applies Greek spelling-to-sound rules to English, so small words can come out wrong. Add a word and its respelling here, press Prepare Socrates again, and listen. The respelling is how the word would be spelled so a Greek reader says it right.",
+  "azure": {
+    "as": "az",
+    "is": "iz",
+    "his": "hiz",
+    "was": "woz",
+    "has": "haz",
+    "does": "duz"
   }
 }
