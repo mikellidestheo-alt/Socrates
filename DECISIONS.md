@@ -292,3 +292,6 @@ D62 follow-up 2: the Azure voice and accent boxes became one drop-down (Ryan wit
 
 ## D63. Azure speed 8% slower
 The teacher asked for the Azure speed at −8%. The default is now 0.92 (rate −8%), still its own setting. Saved browsers still on the earlier defaults (0.9 or 0.95) move to it; the speed is part of the cache key, so lines are recorded again.
+
+## D64. Optional Kokoro on the graphics chip (WebGPU)
+A new Settings choice, "Kokoro runs on", lets Kokoro use the graphics chip instead of the processor (default: processor). On the graphics chip Kokoro loads the full-precision model (fp32): I believe the 8-bit model is not reliable on WebGPU, and the download is larger. The worker proves the chip works by generating a short test line; if WebGPU is missing, errors, or produces silence, Kokoro reloads on the processor at q8 and says so. The audio cache key includes the device that actually loaded, and Prepare Socrates reports which chip Kokoro is using. Only verified here: the setting saves, the cache key and model choice switch, no page errors. Speed on a real graphics chip is untested; the teacher will try it on their laptop.
