@@ -30,6 +30,9 @@ export function loadSettings(): Settings {
     const d = (defaults as unknown as Settings).voice.azure;
     az.voice = d.voice; az.lang = d.lang;
   }
+  // Azure's speed used to be copied from the Phonon/Kokoro speed box (0.9 = 10% slower); it now has its own
+  // default (0.95 = 5% slower, D62). Move browsers still on the old copied value.
+  if (az && az.speed === 0.9) az.speed = (defaults as unknown as Settings).voice.azure.speed;
   return s;
 }
 
