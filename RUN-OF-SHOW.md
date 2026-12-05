@@ -6,7 +6,7 @@ One page for you on the day. Plain steps; nothing here needs code.
 
 - [ ] Set-up finished (see `SETUP.md`); the control panel's Claude light is green.
 - [ ] Do a full rehearsal in the real room with the real PA and projector.
-- [ ] Decide who plays the prosecutors (Meletus, Anytus, Lycon) and the presiding official (Archon). Set their names in **Settings**.
+- [ ] Decide which students play the prosecutors and who plays the presiding official. Type their names in **Settings → The court** if you want them on your transcript. Socrates never says these names; he says "you" and "my accusers".
 - [ ] Brief the class: speak **one at a time**, close to the microphone, and **wait until Socrates has finished** before the next question.
 - [ ] Read `content/persona.md` and the eight speeches in `content/setpieces.md`. Edit anything you want different.
 - [ ] Run the evaluation (SETUP.md) and read the "Replies to look at first" list.
@@ -44,7 +44,7 @@ One page for you on the day. Plain steps; nothing here needs code.
 |---|---|
 | Opening | Court assembles. Use the *Opening defence* set speech if you want the full scene. |
 | Defence speech | Set speeches: oracle, old accusers, daimonion, gadfly. |
-| Cross-examination | Prosecutors question him; use **Socrates questions Meletus** to turn the tables. |
+| Cross-examination | Prosecutors question him; use **Socrates questions the prosecutor** to turn the tables. |
 | Questions from court / jury | The class asks. |
 | After guilty verdict: penalty | Set speech *Penalty*. Use the **Note to Socrates** box for the vote count, e.g. "The class voted twelve to eight to convict." |
 | After sentence: final words | Set speech *Final words*. |

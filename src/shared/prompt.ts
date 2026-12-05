@@ -39,8 +39,6 @@ export interface TurnInfo {
   length: ReplyLength;
   roles: Roles;
   prosecutorName?: string;
-  /** Just answer: do not name prosecutors, officials or the jury. */
-  plain?: boolean;
   moodOverride?: Mood | "";
   /** free text the teacher can attach, e.g. "The class voted twelve to eight to convict." */
   note?: string;
@@ -49,12 +47,11 @@ export interface TurnInfo {
 function speakerText(t: TurnInfo): string {
   switch (t.speaker) {
     case "prosecutor":
-      if (t.plain) return "a prosecutor";
-      return `a prosecutor (${t.prosecutorName || t.roles.prosecutors[0] || "the prosecutor"})`;
+      return "a prosecutor";
     case "juror":
       return "a member of the jury";
     case "presiding":
-      return t.plain ? "the presiding official" : `the presiding official (the ${t.roles.presidingTitle})`;
+      return "the presiding official";
     default:
       return "a member of the court";
   }
@@ -67,9 +64,7 @@ export function buildDirective(t: TurnInfo): string {
     "[Turn instructions]",
     `Phase: ${phase.instruction}`,
     `Speaker: ${speakerText(t)}.`,
-    t.plain
-      ? "Style: plain answer. Simply answer what was said, in character. Do not name any prosecutor, the presiding official or the jury, and do not address the court; speak directly to the person who spoke."
-      : `Court officials today: prosecutors ${t.roles.prosecutors.join(", ")}; presiding official: the ${t.roles.presidingTitle}. Address the jury as "${t.roles.juryAddress}".`,
+    `Names: never speak a prosecutor's name or any court title (not Meletus, Anytus, Lycon, Archon). Say "you" to the person speaking, or "my accusers" or "the prosecution" for the other side. You may still address the jury as "${t.roles.juryAddress}" when speaking to them.`,
     `Reply length: ${LENGTH_TEXT[t.length]}.`,
   ];
   if (t.inputType === "commentary") lines.push("Turn type: respond to what was said (it was testimony or a speech, not a question).");

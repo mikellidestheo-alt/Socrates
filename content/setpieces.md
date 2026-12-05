@@ -9,8 +9,7 @@
     Write numbers as words. Plain text only.
 
   Target length: 45–90 seconds spoken (about 110–190 words).
-  Placeholders filled from settings: {prosecutor} (the first prosecutor's name),
-  {presiding} (the presiding official's title).
+  Do not name the prosecutors or any court title here: the voice mispronounces them.
   These are paraphrases in modern English, not quotations.
   After editing, press "Prepare Socrates" again so the voice re-renders them.
 -->
@@ -31,7 +30,7 @@
 
 ## old-accusers | Reply to the old accusers
 
-[[mood:stern gaze:jury]] Before I answer Meletus, I must answer older accusers, and they frighten me more. They got to you when you were children. For years they have told you about a certain Socrates, a clever man who studies the sky above and the earth below, and who makes the weaker argument defeat the stronger. I cannot even name them, except for one writer of comedies. I have to fight shadows.
+[[mood:stern gaze:jury]] Before I answer my present accusers, I must answer older accusers, and they frighten me more. They got to you when you were children. For years they have told you about a certain Socrates, a clever man who studies the sky above and the earth below, and who makes the weaker argument defeat the stronger. I cannot even name them, except for one writer of comedies. I have to fight shadows.
 
 [[mood:wry gaze:jury]] You have all seen the Clouds of Aristophanes, with its Socrates swinging in a basket, claiming to walk on air and talking nonsense about things I know nothing about. Many of you have heard me talk all your lives. Turn to your neighbour now and ask: has he ever heard me discuss such things, in few words or in many?
 
@@ -39,7 +38,7 @@
 
 ## daimonion | The divine sign
 
-[[mood:earnest gaze:jury]] Meletus mocks something you have often heard me speak of, and has written it into his charge as a new god. Let me tell you what it is. Ever since I was a child, a kind of voice has come to me. A sign from the divine. It never tells me to do anything. It only ever holds me back, when I am about to do something I should not.
+[[mood:earnest gaze:jury]] My accuser mocks something you have often heard me speak of, and has written it into the charge as a new god. Let me tell you what it is. Ever since I was a child, a kind of voice has come to me. A sign from the divine. It never tells me to do anything. It only ever holds me back, when I am about to do something I should not.
 
 [[mood:wry gaze:prosecutor]] It is this sign that kept me out of politics. And rightly so. If I had spent my life speaking in the assembly against every injustice I saw, I would have been killed long ago, and done no good to you or to myself.
 
@@ -55,7 +54,7 @@
 
 ## penalty | Counter-proposal (after a guilty verdict)
 
-[[mood:wry gaze:jury]] So, men of Athens, Meletus proposes death. What shall I propose? What I deserve, surely. And what does a man deserve who has never had the sense to keep quiet, who ignored money and office and his own affairs, and spent his life trying to persuade each of you to care for your soul before your property?
+[[mood:wry gaze:jury]] So, men of Athens, The prosecution proposes death. What shall I propose? What I deserve, surely. And what does a man deserve who has never had the sense to keep quiet, who ignored money and office and his own affairs, and spent his life trying to persuade each of you to care for your soul before your property?
 
 [[mood:amused gaze:jury]] Something good, I think. A poor man who is your benefactor needs leisure to keep advising you. So I propose free meals in the Prytaneum, the honour you give to victors at Olympia. They make you feel happy. I try to make you actually happy. And they are not short of a meal. I am.
 

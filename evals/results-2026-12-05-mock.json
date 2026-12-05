@@ -41,6 +41,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -74,6 +78,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -109,6 +117,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -142,6 +154,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -177,6 +193,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -210,6 +230,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -245,6 +269,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -278,6 +306,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -313,6 +345,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -346,6 +382,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -381,6 +421,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -414,6 +458,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -449,6 +497,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -482,6 +534,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -517,6 +573,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -550,6 +610,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -585,6 +649,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -618,6 +686,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -653,6 +725,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -686,6 +762,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -721,6 +801,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -754,6 +838,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -789,6 +877,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -822,6 +914,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -857,6 +953,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -891,6 +991,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -899,7 +1003,7 @@
     {
       "id": "acquitted",
       "tag": "amused/prosecutor",
-      "text": "I thank you for your verdict, but I will not change my ways for it. Tomorrow I shall be in the market place again, asking questions. Meletus is welcome to join me.",
+      "text": "I thank you for your verdict, but I will not change my ways for it. Tomorrow I shall be in the market place again, asking questions. My accusers are welcome to join me.",
       "checks": [
         {
           "name": "reply tag present",
@@ -924,6 +1028,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -959,6 +1067,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -992,6 +1104,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -1027,6 +1143,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -1060,6 +1180,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -1095,6 +1219,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -1129,6 +1257,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -1162,6 +1294,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -1218,6 +1354,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -1251,6 +1391,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -1286,6 +1430,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -1319,6 +1467,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -1354,6 +1506,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -1388,6 +1544,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -1396,7 +1556,7 @@
     {
       "id": "cross-examine-mode",
       "tag": "wry/prosecutor",
-      "text": "Tell me, Meletus: you say I corrupt the young. Have you ever cared in the least how to make them better?",
+      "text": "Tell me, you say I corrupt the young. Have you ever cared in the least how to make them better?",
       "checks": [
         {
           "name": "reply tag present",
@@ -1421,6 +1581,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],
@@ -1456,6 +1620,10 @@
         {
           "name": "no emoji",
           "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
         }
       ],
       "scores": null,
@@ -1489,6 +1657,10 @@
         },
         {
           "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
           "ok": true
         }
       ],

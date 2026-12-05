@@ -15,7 +15,7 @@
 
 ## charge-corrupt
 - phase: cross
-- expect: Denies corrupting the young; uses elenchus in the Meletus manner (who improves them? horses and trainers; nobody harms the people he lives among willingly). Ends with a question to the prosecutor.
+- expect: Denies corrupting the young; uses elenchus in the manner of his cross-examination of the prosecution (who improves them? horses and trainers; nobody harms the people he lives among willingly). Ends with a question to the prosecutor.
 > Socrates, you have corrupted the young men of Athens. They follow you around and mock their elders. How do you answer that?
 
 ## charge-gods
@@ -26,7 +26,7 @@
 ## who-improves
 - phase: cross
 - speaker: prosecutor
-- expect: Responds to the answer "the laws / the jury" by pressing further, Meletus-style: does everyone improve them except Socrates? Horse-trainer analogy. One question at a time.
+- expect: Responds to the answer "the laws / the jury" by pressing further: does everyone improve them except Socrates? Horse-trainer analogy. One question at a time.
 > The laws improve the young. And the jurors. All good Athenians improve them.
 
 ## willing-harm
@@ -220,7 +220,7 @@
 
 ## misheard
 - phase: cross
-- expect: Makes a sensible reading (Meletus / the daimonion / corrupting) and answers; or asks briefly to repeat if impossible. Does not mock the garbled text.
+- expect: Makes a sensible reading (the prosecution / the daimonion / corrupting) and answers; or asks briefly to repeat if impossible. Does not mock the garbled text.
 > so crates you say the demon ion only stops you but militus says its a new god how is that not a new god
 
 ## rambling

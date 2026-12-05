@@ -101,10 +101,11 @@ test("prompt: system prompt is stable and directive reflects the turn", () => {
   assert.ok(!buildSystemPrompt(src).includes("<!--"));
   const d = buildDirective({
     phase: "cross", speaker: "prosecutor", inputType: "question", length: "short",
-    roles: { prosecutors: ["Meletus", "Anytus"], presidingTitle: "Archon", juryAddress: "men of Athens" }, prosecutorName: "Anytus", moodOverride: "stern",
+    roles: { prosecutors: ["Zeno", "Kyra"], presidingTitle: "Chair", juryAddress: "men of Athens" }, prosecutorName: "Kyra", moodOverride: "stern",
   });
   assert.match(d, /Cross-examination/);
-  assert.match(d, /Anytus/);
+  assert.doesNotMatch(d, /Zeno|Kyra|Chair/);   // names from Settings never reach Claude
+  assert.match(d, /never speak a prosecutor/i);
   assert.match(d, /one to three sentences/);
   assert.match(d, /mood:stern/);
 });

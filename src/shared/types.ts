@@ -76,8 +76,6 @@ export interface Settings {
   };
   /** "fast": a recent computer. "budget": an older laptop; shorter answers, a spoken holding line, a lighter voice setting. */
   performance: "fast" | "budget";
-  /** true: Socrates just answers, without naming the prosecutors, court officials or jury. */
-  plainAnswers: boolean;
   subtitles: boolean;
   stage: { quality: string; dust: boolean; parallax: boolean; lampFlicker: number; vignette: number; backdropBlur: number };
 }
