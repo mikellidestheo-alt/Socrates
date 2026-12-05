@@ -182,3 +182,6 @@ The voice mispronounced Meletus, Anytus, Lycon and Archon, and the names added o
 
 ## D41. Practice / Claude switch in the header
 A two-button switch at the top of the control panel flips between practice (canned replies) and Claude. It is a browser setting (`useClaude`, default true) and does not erase the Worker address or session code, so switching back is one click. Practice mode is also forced when there is no Worker address; pressing Claude then explains what is missing instead of switching.
+
+## D42. The Worker address is fixed per site
+`loadSettings()` always takes `workerUrl` from `content/settings.json` when it is set, ignoring any value a browser saved earlier; the Settings box is read-only and greyed out. The teacher only types the session code. To move the Worker, edit `workerUrl` in `content/settings.json`.
