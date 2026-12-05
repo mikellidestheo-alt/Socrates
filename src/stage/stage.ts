@@ -123,6 +123,8 @@ export class Stage {
   private lastFrameAt = performance.now();
 
   stop() { cancelAnimationFrame(this.raf); }
+  /** preview windows slow themselves down while the projector is showing the real picture */
+  setMaxFps(n: number) { this.opts.maxFps = n; }
 
   private mouth = new Float32Array(5);
   private tick(dt: number) {

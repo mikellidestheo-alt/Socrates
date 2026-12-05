@@ -391,7 +391,7 @@ async function boot() {
   if (llm.practice) orch.notice("info", "Practice mode: replies are canned. Add the Worker address in Settings to use Claude.");
   // If the voice was prepared before, load it quietly now so the first reply is not delayed.
   if (warm.last && tts.active.kind === "pcm") void tts.init(() => {}).then(render).catch(() => {});
-  setInterval(render, 1000);
+  setInterval(() => { render(); preview?.setMaxFps(link.projectorAlive ? 8 : 30); }, 1000);
   if (!rehearsal) heard.focus();
 }
 void boot();

@@ -1,5 +1,5 @@
 {
-  "_help": "Respellings sent to the voice instead of the real word. Subtitles always keep the real spelling. Matching ignores capital letters and also catches possessives (Meletus's). Test any change on the Voices page (Pronunciation test). Spell it the way an English reader would say it; use spaces or hyphens between syllables.",
+  "_help": "Respellings sent to the voice instead of the real word. Subtitles always keep the real spelling. Matching ignores capital letters and also catches possessives (Meletus's). Test any change on the Voice audition page (its sample line is respelled using this file). Spell it the way an English reader would say it; use spaces or hyphens between syllables.",
   "words": {
     "Socrates": "Sock-ra-teez",
     "Meletus": "Mel-it-us",
