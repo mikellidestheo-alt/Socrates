@@ -6,9 +6,9 @@
   "workerUrl": "https://socrates-trial.mikellidestheo.workers.dev",
   "_workerUrl": "Paste your Cloudflare Worker address here after deploying it (see SETUP.md), e.g. https://socrates.yourname.workers.dev . Leave empty to run in mock mode (canned replies, no key needed).",
 
-  "model": "claude-sonnet-5-5",
-  "modelOptions": ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"],
-  "_model": "Sonnet 5.5 is the default: best balance of quality and speed. Haiku 5.5 is fastest and cheapest. Opus 5.5 is the most capable but slower.",
+  "model": "claude-haiku-5-5",
+  "modelOptions": ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
+  "_model": "Haiku 5.5 is the default for a first set-up: fastest and cheapest. Sonnet 5.5 is a stronger all-rounder if answers need more depth. Opus 5.5 is the most capable but slower. A browser that already saved its own choice keeps it until changed in Settings.",
   "effort": "low",
   "thinking": "off",
   "_thinking": "'off' = no extended thinking (fastest). 'adaptive' lets the model think briefly when it wants to. Live replies should stay 'off'.",

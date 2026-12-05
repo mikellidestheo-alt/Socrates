@@ -188,3 +188,6 @@ A two-button switch at the top of the control panel flips between practice (cann
 
 ## D43. Easy words for the voice
 The synthetic voice sounds robotic on hard Greek words. The persona now tells Socrates to use plain English where there is a natural way round (a friend of mine, the market place, the town hall, the divine sign, silver coins), keeping Athens, Athenians, Sparta and Delphi. The set speeches and practice replies were reworded to match, and the evals gained a check for a list of hard words (with an exception when the speaker asked about that very person or term). Press *Prepare Socrates* again after merging so the speeches are re-recorded.
+
+## D44. Haiku is the default model
+Chosen by the teacher for speed and cost. `content/settings.json` now defaults to `claude-haiku-5-5`; Sonnet 5.5 and Opus 5.5 stay in the Settings list. A browser that already saved Settings keeps its saved model until it is changed there. The Worker already builds valid Haiku requests (thinking disabled, no server-side fallback).
