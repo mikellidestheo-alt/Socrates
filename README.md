@@ -43,6 +43,6 @@ Secrets are never committed. Keys live in environment variables, `.dev.vars` (ig
 ## Credits and licences
 
 - Translations of Plato (Benjamin Jowett), Xenophon (H. G. Dakyns) and Diogenes Laertius (C. D. Yonge) are in the public domain; fetched from Project Gutenberg by `tools/fetch_sources.py`.
-- Voices: [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0) and [Piper](https://github.com/rhasspy/piper) voices through `@diffusionstudio/vits-web`; model licences are shown on their pages. ONNX Runtime Web (MIT).
+- Voices: [Phonon 31M](https://huggingface.co/gradium/phonon-31m-en) by Gradium (Apache-2.0) through [blixt/phonon](https://github.com/blixt/phonon) (Apache-2.0); [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0) and [Piper](https://github.com/rhasspy/piper) voices through `@diffusionstudio/vits-web`; model licences are shown on their pages. ONNX Runtime Web (MIT).
 - Typeface: Cormorant Garamond (SIL Open Font Licence).
 - Portraits supplied by the teacher.

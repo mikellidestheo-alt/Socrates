@@ -138,9 +138,13 @@ export class Orchestrator {
       kind: "user", phase: this.phase, text: inputType === "cross-examine" ? "(Socrates questions the prosecutor)" : text,
       speaker: this.speaker, speakerName, heard: opts.fromSpeech && heard !== text ? heard : undefined, inputType,
     });
-    const ex: Exchange = { userText: text, heard, speaker: this.speaker, speakerName, inputType, length: this.length, userTurnId: turn.id, userContent: userTurnText(text, inputType) };
+    const ex: Exchange = { userText: text, heard, speaker: this.speaker, speakerName, inputType, length: this.effectiveLength(), userTurnId: turn.id, userContent: userTurnText(text, inputType) };
     await this.generate(ex, 1, forceReview);
   }
+
+  /** Budget mode keeps answers short: the wait is proportional to the length. */
+  get budget() { return this.settings.performance === "budget" && this.d.tts.active.kind === "pcm"; }
+  private effectiveLength(): ReplyLength { return this.budget ? "short" : this.length; }
 
   async crossExamine() { await this.submit("", { inputType: "cross-examine" }); }
 
@@ -162,18 +166,23 @@ export class Orchestrator {
     const messages: ChatTurn[] = [...this.d.session.history, { role: "user", content: ex.userContent }, { role: "system", content: buildDirective(this.info(ex)) }];
     const call: ChatCall = { system: content.systemPrompt, messages, model: s.model, maxTokens: s.maxTokens[ex.length], effort: s.effort, thinking: s.thinking };
     const tTurn = performance.now();
+    this.tAudioStart = tTurn;
     this.metricsPending = { at: Date.now(), mode: this.mode, provider: llm.id, model: s.model };
 
     const draft: Draft = { text: "", tag: { ...DEFAULT_TAG, gaze: this.gazeForSpeaker() }, streaming: true, turnId: 0, ex, presynth: { ready: 0, total: 0 }, heldForReview: reviewFirst };
     this.draft = draft;
     const sentences: string[] = [];
-    const splitter = new SentenceSplitter();
+    const splitter = this.budget ? new SentenceSplitter({ firstChunkMax: 60, minLen: 12 }) : new SentenceSplitter();
     let raw = "", emitted = 0, tagResolved = false, firstTokenAt = 0, firstSentenceAt = 0, stop = false, timedOut = false;
     const ft = window.setTimeout(() => { if (!firstTokenAt) { timedOut = true; ac.abort(); } }, s.firstTokenTimeoutMs);
     if (!reviewFirst && !this.pipeline.active) this.pipeline.begin();
     if (!reviewFirst && attempt === 1) {
       // Slow-model insurance: if nothing arrives within the timeout the holding line covers the silence.
     }
+
+    // Budget mode: choose a holding line that is already recorded, so it starts at once.
+    const coverIdx = this.budget && !reviewFirst && attempt === 1 ? await this.cachedHolding() : -1;
+    if (myGen !== this.genId) return;
 
     const onSentence = (sentence: string) => {
       const clean = stripTags(sentence);
@@ -194,6 +203,8 @@ export class Orchestrator {
         draft.tag = { ...head.tag, mood: this.moodOverride || head.tag.mood };
         if (draft.tag.safeguard) { stop = true; ac.abort(); return; }
         this.d.link.send({ t: "look", mood: draft.tag.mood, gaze: draft.tag.gaze });
+        // Slow computer: a recorded line covers the time the answer takes to make (never for a safeguarding stop).
+        if (coverIdx >= 0) { this.pipeline.eager = true; this.holdingLine("holding", coverIdx); this.setState("speaking"); }
       }
       const body = head.rest;
       const delta = body.slice(emitted);
@@ -354,6 +365,22 @@ export class Orchestrator {
   }
   private lastQuickText = "";
 
+  /** index of a holding line whose audio is already in the cache, or -1 */
+  private async cachedHolding(): Promise<number> {
+    const g = content.fallbacks.find((x) => x.id === "holding");
+    if (!g) return -1;
+    const vars = { prosecutor: this.prosecutorName, presiding: this.roles.presidingTitle };
+    const ok: number[] = [];
+    for (let i = 0; i < g.lines.length; i++) {
+      let all = true;
+      for (const s of splitSentences(fillPlaceholders(g.lines[i].text, vars))) if (!(await this.d.tts.isCached(s))) { all = false; break; }
+      if (all) ok.push(i);
+    }
+    const pick = ok.filter((i) => i !== this.lastHolding);
+    const pool = pick.length ? pick : ok;
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : -1;
+  }
+
   private holdingLine(group: string, index?: number) {
     const g = content.fallbacks.find((x) => x.id === group);
     if (!g || !g.lines.length) return;
@@ -366,7 +393,7 @@ export class Orchestrator {
     const tag = line.tag ? parseHead(line.tag + " x").tag : DEFAULT_TAG;
     this.lastQuickText = text;
     this.d.link.send({ t: "look", mood: tag.mood, gaze: tag.gaze });
-    this.pipeline.add(text, tag);
+    for (const s of splitSentences(text)) this.pipeline.add(s, tag);   // same units "Prepare Socrates" recorded
   }
 
   // ───────── safeguarding ─────────

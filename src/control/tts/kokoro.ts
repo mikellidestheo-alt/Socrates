@@ -18,7 +18,12 @@ export class KokoroProvider implements PcmProvider {
 
   constructor(cfg: KokoroConfig) { this.cfg = cfg; }
 
-  setConfig(cfg: Partial<KokoroConfig>) { this.cfg = { ...this.cfg, ...cfg }; }
+  setConfig(cfg: Partial<KokoroConfig>) {
+    const before = this.worker ? this.chosenDtype() : null;
+    this.cfg = { ...this.cfg, ...cfg };
+    // a loaded model of a different quality has to be unloaded
+    if (before && before !== this.chosenDtype()) this.dispose();
+  }
   cacheKey() { return `kokoro:${this.cfg.voice}:${this.cfg.speed}:${this.chosenDtype()}`; }
   chosenDtype(): "q8" | "q4" | "fp32" {
     if (this.cfg.dtype !== "auto") return this.cfg.dtype;

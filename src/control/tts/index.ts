@@ -7,7 +7,14 @@ import { BrowserProvider } from "./browser.ts";
 import { ElevenLabsProvider, type WorkerLink } from "./elevenlabs.ts";
 import { KokoroProvider } from "./kokoro.ts";
 import { PiperProvider } from "./piper.ts";
+import { PhononProvider } from "./phonon.ts";
 import type { LiveProvider, PcmProvider, ProgressInfo } from "./types.ts";
+
+/** Budget mode uses the lighter q4 model unless a quality was chosen explicitly. */
+function kokoroCfg(s: Settings) {
+  const k = s.voice.kokoro;
+  return s.performance === "budget" && k.dtype === "auto" ? { ...k, dtype: "q4" as const } : k;
+}
 
 export interface Prepared { pcm: Float32Array; sampleRate: number; track: VisemeTrack; cached: boolean; ms: number }
 
@@ -17,6 +24,7 @@ export class TtsEngine {
   readonly kokoro: KokoroProvider;
   readonly eleven: ElevenLabsProvider;
   readonly piper: PiperProvider;
+  readonly phonon: PhononProvider;
   readonly browser: BrowserProvider;
   private settings: Settings;
   private pron: PronunciationMap;
@@ -24,17 +32,19 @@ export class TtsEngine {
   constructor(settings: Settings, pron: PronunciationMap, link: WorkerLink) {
     this.settings = settings;
     this.pron = pron;
-    this.kokoro = new KokoroProvider(settings.voice.kokoro);
+    this.kokoro = new KokoroProvider(kokoroCfg(settings));
     this.eleven = new ElevenLabsProvider(settings.voice.elevenlabs, link);
     this.piper = new PiperProvider(settings.voice.piper);
+    this.phonon = new PhononProvider(settings.voice.phonon);
     this.browser = new BrowserProvider(settings.voice.browser);
   }
 
   update(settings: Settings) {
     this.settings = settings;
-    this.kokoro.setConfig(settings.voice.kokoro);
+    this.kokoro.setConfig(kokoroCfg(settings));
     this.eleven.setConfig(settings.voice.elevenlabs);
     this.piper.setConfig(settings.voice.piper);
+    this.phonon.setConfig(settings.voice.phonon);
     this.browser.setConfig(settings.voice.browser);
   }
 
@@ -42,6 +52,7 @@ export class TtsEngine {
     switch (this.settings.voice.provider) {
       case "elevenlabs": return this.eleven;
       case "piper": return this.piper;
+      case "phonon": return this.phonon;
       case "browser": return this.browser;
       default: return this.kokoro;
     }

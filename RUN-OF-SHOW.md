@@ -67,7 +67,7 @@ One page for you on the day. Plain steps; nothing here needs code.
 |---|---|
 | Claude is slow or down | Socrates says a holding line by himself in Auto mode. In Approve mode, press a **Quick line**, or type the reply into the review box yourself and press **Speak**. |
 | Internet drops | Quick lines and set speeches still work (they are recorded). Typing replies yourself still works. |
-| Voice too slow | Switch to Approve mode, or **Settings → Voice engine → Piper**. |
+| Voice too slow | **Settings → How fast is this computer? → Budget** (then Prepare Socrates again), or Approve mode, or **Voice engine → Piper**. |
 | Mic not working | Type the question in the box. |
 | Projector window lost | **Open projector window** again, click **Begin**. |
 | Wrong name heard ("Melitus") | It is corrected automatically for the main names; fix the text before sending if not. |

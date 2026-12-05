@@ -1,9 +1,12 @@
 import "./voices.css";
 import { KokoroProvider } from "../control/tts/kokoro.ts";
+import { PhononProvider } from "../control/tts/phonon.ts";
+import { ensureIsolation } from "../ui/coi.ts";
 import { loadSettings, saveSettings } from "../shared/settings.ts";
 import { applyPronunciations } from "../shared/pronounce.ts";
 import pron from "../../content/pronunciations.json";
 
+void ensureIsolation();
 const settings = loadSettings();
 const kokoro = new KokoroProvider({ ...settings.voice.kokoro });
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -35,6 +38,7 @@ async function load(dtype?: "q8" | "q4") {
     setStatus(`Voice ready (${li.dtype}, ${li.device}, ${li.threads} thread${li.threads === 1 ? "" : "s"}), loaded in ${(li.loadMs / 1000).toFixed(1)} s.`);
     $<HTMLButtonElement>("benchBtn").disabled = false;
     document.querySelectorAll<HTMLButtonElement>("#grid button.play").forEach((b) => (b.disabled = false));
+    $<HTMLButtonElement>("georgeBtn").disabled = false;
   } catch (e) {
     setStatus("Could not load the voice: " + (e as Error).message);
     $<HTMLButtonElement>("loadBtn").disabled = false;
@@ -110,4 +114,73 @@ $("benchBtn").addEventListener("click", async () => {
   localStorage.setItem("socrates.kokoro.bench", JSON.stringify({ ...results, chosen: best, at: new Date().toISOString() }));
   bench.textContent += `\nRecommendation saved for "Automatic": ${best}.`;
   setStatus("Speed test finished.");
+});
+
+// ───────── Phonon ─────────
+// Ordered by closeness to Kokoro's bm_george (pitch, pitch range and tone colour, measured on the same sentences; DECISIONS D36).
+const PHONON_VOICES: Array<[string, string]> = [
+  ["Hugh", "British · closest to George: soft, sincere"], ["Spencer", "British · close: lower, slow and patient"], ["Teddy", "British · similar tone, a little higher"],
+  ["Toby", "British · bright, quick"], ["Alfie", "British · punchy, lively"], ["Edwin", "British · firm, tidy"],
+  ["Trevor", "American · resonant, low"], ["Miles", "American · resonant, wide range"], ["Preston", "American · deepest"],
+];
+const phonon = new PhononProvider({ ...settings.voice.phonon });
+const phStatus = $("phStatus");
+async function phPlay(voice: string, speed: number, btn: HTMLButtonElement) {
+  phonon.setConfig({ ...settings.voice.phonon, voice, speed });
+  const text = applyPronunciations(sample.value, (pron as { words: Record<string, string> }).words);
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "…";
+  try {
+    const r = await phonon.synth(text);
+    playPcm(r.pcm, r.sampleRate);
+    phStatus.textContent = `${voice} at ${speed}: ${phonon.lastAudioSeconds.toFixed(1)} s of speech made in ${(phonon.lastSynthMs / 1000).toFixed(1)} s (${(phonon.lastAudioSeconds / (phonon.lastSynthMs / 1000)).toFixed(1)}× real time).`;
+  } catch (e) { phStatus.textContent = "Error: " + (e as Error).message; }
+  btn.disabled = false; btn.textContent = old;
+}
+function playPcm(pcm: Float32Array, sr: number) {
+  ctx ??= new AudioContext(); void ctx.resume();
+  current?.stop();
+  const buf = ctx.createBuffer(1, pcm.length, sr);
+  buf.copyToChannel(pcm as Float32Array<ArrayBuffer>, 0);
+  current = ctx.createBufferSource(); current.buffer = buf; current.connect(ctx.destination); current.start();
+}
+function phPick(voice: string, speed: number) {
+  const s = loadSettings();
+  s.voice.provider = "phonon"; s.voice.phonon.voice = voice; s.voice.phonon.speed = speed;
+  saveSettings(s);
+  $("phChosen").textContent = `Saved for this browser: Phonon ${voice} at speed ${speed}. Press “Prepare Socrates” in the control panel to record the set speeches in this voice.`;
+  document.querySelectorAll("#phGrid tr").forEach((r) => r.classList.toggle("picked", (r as HTMLElement).dataset.voice === voice));
+}
+const phBody = document.querySelector("#phGrid tbody")!;
+for (const [name, note] of PHONON_VOICES) {
+  const tr = document.createElement("tr"); tr.dataset.voice = name;
+  if (settings.voice.provider === "phonon" && settings.voice.phonon.voice === name) tr.classList.add("picked");
+  tr.innerHTML = `<td class="name">${name}<small>${note}</small></td>`;
+  for (const sp of [0.85, 0.9, 1.0]) {
+    const td = document.createElement("td");
+    const b = document.createElement("button"); b.className = "btn small play ph"; b.textContent = "▶ Play"; b.disabled = true;
+    b.addEventListener("click", () => phPlay(name, sp, b));
+    td.append(b); tr.append(td);
+  }
+  const td = document.createElement("td");
+  const use = document.createElement("button"); use.className = "btn small"; use.textContent = "Use this";
+  td.append(use); tr.append(td); phBody.append(tr);
+  let lastSpeed = settings.voice.phonon.speed || 0.9;
+  tr.querySelectorAll<HTMLButtonElement>("button.ph").forEach((b, i) => b.addEventListener("click", () => (lastSpeed = [0.85, 0.9, 1.0][i])));
+  use.addEventListener("click", () => phPick(name, lastSpeed));
+}
+$("phLoad").addEventListener("click", async () => {
+  const b = $<HTMLButtonElement>("phLoad"); b.disabled = true;
+  try {
+    await phonon.init((p) => (phStatus.textContent = p.status + (p.pct !== undefined ? ` ${Math.round(p.pct)}%` : "")));
+    const li = phonon.loadInfo!;
+    phStatus.textContent = `Phonon ready (${li.backend}${li.threads ? `, ${li.threads} threads` : ""}), loaded in ${(li.loadMs / 1000).toFixed(1)} s.`;
+    document.querySelectorAll<HTMLButtonElement>("button.ph").forEach((x) => (x.disabled = false));
+  } catch (e) { phStatus.textContent = "Could not load Phonon: " + (e as Error).message; b.disabled = false; }
+});
+$("georgeBtn").addEventListener("click", async () => {
+  const b = $<HTMLButtonElement>("georgeBtn"); b.disabled = true;
+  kokoro.setConfig({ voice: "bm_george", speed: 0.9 });
+  try { const r = await kokoro.synth(applyPronunciations(sample.value, (pron as { words: Record<string, string> }).words)); playPcm(r.pcm, r.sampleRate); }
+  catch (e) { phStatus.textContent = "Load the Kokoro model below first. " + (e as Error).message; }
+  b.disabled = false;
 });

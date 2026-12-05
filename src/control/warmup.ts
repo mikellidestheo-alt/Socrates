@@ -12,7 +12,7 @@ export interface WarmStatus {
   pct: number;
   lines: string[];
   /** set when this computer is too slow for the chosen voice */
-  advice?: "piper" | "elevenlabs";
+  advice?: "phonon" | "elevenlabs";
 }
 
 export interface WarmSummary { at: string; rendered: number; skipped: number; rtf: number | null; provider: string; claude: string }
@@ -70,16 +70,17 @@ export class Warmup {
           const dur = p.pcm.length / p.sampleRate;
           if (dur > 0.5 && !p.cached) { rtfSum += p.ms / 1000 / dur; rtfN++; }
           // Slow computer: find out after three sentences instead of making the teacher wait half an hour.
-          if (rtfN === 3 && rtfSum / rtfN > 1.5 && (this.tts.activeId === "kokoro" || this.tts.activeId === "piper")) {
-            st.advice = this.tts.activeId === "kokoro" ? "piper" : "elevenlabs";
-            st.lines.push(`This computer makes speech at ${(rtfSum / rtfN).toFixed(1)}× its own length. That is too slow for ${this.tts.activeId === "kokoro" ? "Kokoro" : "Piper"}.`);
+          if (rtfN === 3 && rtfSum / rtfN > 1.5 && ["kokoro", "piper", "phonon"].includes(this.tts.activeId) && !(this.getSettings().performance === "budget" && this.tts.activeId === "kokoro")) {
+            st.advice = this.tts.activeId === "phonon" ? "elevenlabs" : "phonon";
+            const name = { kokoro: "Kokoro", piper: "Piper", phonon: "Phonon" }[this.tts.activeId as "kokoro"];
+            st.lines.push(`This computer makes speech at ${(rtfSum / rtfN).toFixed(1)}× its own length. That is too slow for ${name}.`);
             this.stopRequested = true;
           }
         }
         st.lines.push(`Recorded ${rendered} sentences${skipped ? ` (${skipped} were already ready)` : ""}.`);
         if (rtfN) {
           const rtf = rtfSum / rtfN;
-          st.lines.push(`Voice speed: speech takes ${rtf.toFixed(2)}× its own length to make${rtf > 1 ? ". Live answers will start after a pause. Use Approve mode, or switch to Piper or ElevenLabs for faster answers." : ". That is fast enough for live answers."}`);
+          st.lines.push(`Voice speed: speech takes ${rtf.toFixed(2)}× its own length to make${rtf > 1 ? ". Live answers will start after a pause. Use Approve mode, or switch to Phonon or ElevenLabs for faster answers." : ". That is fast enough for live answers."}`);
         }
       }
 

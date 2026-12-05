@@ -67,12 +67,15 @@ export interface Settings {
   defaultMode: "approve" | "auto";
   speech: { provider: "webspeech" | "whisper"; lang: string };
   voice: {
-    provider: "kokoro" | "piper" | "browser" | "elevenlabs";
+    provider: "phonon" | "kokoro" | "piper" | "browser" | "elevenlabs";
+    phonon: { voice: string; speed: number; backend?: "auto" | "webgpu" | "cpu" };
     piper: { voiceId: string };
     kokoro: { voice: string; speed: number; dtype: "auto" | "q8" | "q4" | "fp32" };
     browser: { voiceNameContains: string[]; rate: number; pitch: number };
     elevenlabs: { voiceId: string; modelId: string; stability: number; similarityBoost: number; speed: number };
   };
+  /** "fast": a recent computer. "budget": an older laptop; shorter answers, a spoken holding line, a lighter voice setting. */
+  performance: "fast" | "budget";
   subtitles: boolean;
   stage: { quality: string; dust: boolean; parallax: boolean; lampFlicker: number; vignette: number; backdropBlur: number };
 }

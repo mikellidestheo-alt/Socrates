@@ -22,12 +22,12 @@ A fresh session can resume from here: read this file, then PLAN.md and DECISIONS
 1. **Theo:** merge the PR; Settings → Pages → Source: GitHub Actions; follow SETUP.md steps 2–4 (Anthropic key, Cloudflare Worker, Worker address in `content/settings.json`).
 2. **Run the live evaluation** (Action or `npm run eval`) and read "Replies to look at first". Not run yet: no key in the build environment.
 3. **Real-laptop test** (Lenovo L14 Gen 1, Linux Mint, Chrome): frame rate, voice speed (press "Prepare Socrates"), microphone in the real room.
-4. Choose the voice on the audition page (default `bm_george` is provisional; nobody has listened to it yet) or decide on ElevenLabs.
+4. Listen to the Phonon voices on the audition page (default Hugh at 0.9, measured closest to Kokoro George; Spencer and Teddy next) and pick one.
 5. Optional: Opus red-team review of persona and evaluation transcripts.
 
 ## Known limitations
 
-- Free voices may be too slow for live answers on a weak laptop (D28). Approve mode, Piper and ElevenLabs are the mitigations.
+- Phonon (D36) replaced Kokoro as the default because Kokoro was too slow on the L14. Phonon has not yet been timed on the L14 itself.
 - `talk_smile` source image is weak (Checkpoint 1 note); regenerate if the smiling speech looks off.
 - Piper's runtime and voice files come from public hosts on first load (D27).
 - In-browser Whisper not built (D34).

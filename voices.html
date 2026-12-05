@@ -13,6 +13,19 @@
     <h1>Voice audition</h1>
     <p class="muted">Pick Socrates's voice. Everything here runs in this browser; nothing is sent anywhere except the one-off model download.</p>
   </header>
+  <section class="panel">
+    <label for="sample">Sample line</label>
+    <textarea id="sample" rows="3">Tell me, Meletus, who is it that makes the young better? You say the laws. But I asked for a man, not a book of rules.</textarea>
+  </section>
+  <section class="panel" id="phononPanel">
+    <h2>Phonon <span class="chip">recommended: fast on any laptop</span></h2>
+    <p class="muted">Phonon 31M by Gradium (Apache 2.0). About 44 MB the first time, kept in this browser afterwards. The voices are listed closest to Kokoro’s George first (measured on pitch, steadiness and tone colour).</p>
+    <div class="row"><button id="phLoad" class="btn primary">Load Phonon</button><button id="georgeBtn" class="btn" disabled title="Plays Kokoro's George for comparison (needs the Kokoro model below)">▶ Kokoro George, for comparison</button></div>
+    <div id="phStatus" class="status muted" role="status"></div>
+    <table id="phGrid"><thead><tr><th>Voice</th><th>Speed 0.85</th><th>Speed 0.90</th><th>Speed 1.00</th><th></th></tr></thead><tbody></tbody></table>
+    <p id="phChosen" class="muted"></p>
+  </section>
+  <h2 class="sub">Kokoro <span class="chip">natural, but slow on a school laptop</span></h2>
   <section class="panel" id="load">
     <div class="row">
       <button id="loadBtn" class="btn primary">Load voice model</button>
@@ -24,10 +37,6 @@
     <div id="status" class="status muted" role="status">The model is about 90 MB the first time and is kept in this browser afterwards.</div>
     <div class="bar" hidden><div id="barFill"></div></div>
     <pre id="bench" class="bench" hidden></pre>
-  </section>
-  <section class="panel">
-    <label for="sample">Sample line</label>
-    <textarea id="sample" rows="3">Tell me, Meletus, who is it that makes the young better? You say the laws. But I asked for a man, not a book of rules.</textarea>
   </section>
   <section class="panel">
     <table id="grid"><thead><tr><th>Voice</th><th>Speed 0.85</th><th>Speed 0.90</th><th>Speed 1.00</th><th></th></tr></thead><tbody></tbody></table>
