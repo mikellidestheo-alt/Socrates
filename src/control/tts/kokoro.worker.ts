@@ -23,17 +23,32 @@ ctx.onmessage = async (e) => {
       wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1;
       const t0 = performance.now();
       let files = 0;
-      tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
-        dtype: m.dtype,
-        device: m.device,
-        progress_callback: (p: { status: string; file?: string; progress?: number }) => {
-          if (p.status === "progress" && typeof p.progress === "number") ctx.postMessage({ type: "progress", status: `Downloading voice model (${p.file?.split("/").pop() ?? ""})`, pct: p.progress });
-          else if (p.status === "initiate") files++;
-        },
-      });
-      device = m.device;
-      dtypeUsed = m.dtype;
-      ctx.postMessage({ type: "ready", device, dtype: dtypeUsed, loadMs: Math.round(performance.now() - t0), files, threads: wasm.numThreads });
+      const load = (dtype: "q8" | "q4" | "fp32" | "fp16" | "q4f16", dev: "wasm" | "webgpu") =>
+        KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
+          dtype,
+          device: dev,
+          progress_callback: (p: { status: string; file?: string; progress?: number }) => {
+            if (p.status === "progress" && typeof p.progress === "number") ctx.postMessage({ type: "progress", status: `Downloading voice model (${p.file?.split("/").pop() ?? ""})`, pct: p.progress });
+            else if (p.status === "initiate") files++;
+          },
+        });
+      let note = "";
+      try {
+        tts = await load(m.dtype, m.device);
+        device = m.device; dtypeUsed = m.dtype;
+        if (m.device === "webgpu") {
+          // prove the graphics chip really produces audio before relying on it
+          const probe = await tts.generate("Test.", { voice: "bm_george" as never, speed: 1 });
+          if (!(probe.audio as Float32Array).some((v) => Math.abs(v) > 1e-4)) throw new Error("WebGPU produced silence");
+        }
+      } catch (err) {
+        if (m.device !== "webgpu") throw err;
+        // the graphics chip did not work in this browser: use the processor instead
+        note = `The graphics chip could not be used (${String((err as Error)?.message ?? err).slice(0, 80)}); using the processor.`;
+        tts = await load("q8", "wasm");
+        device = "wasm"; dtypeUsed = "q8";
+      }
+      ctx.postMessage({ type: "ready", device, dtype: dtypeUsed, loadMs: Math.round(performance.now() - t0), files, threads: wasm.numThreads, note });
     } else if (m.type === "synth") {
       if (!tts) throw new Error("Kokoro is not loaded");
       const t0 = performance.now();

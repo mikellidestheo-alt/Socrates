@@ -76,7 +76,7 @@ export interface Settings {
     tremor: number;
     phonon: { voice: string; speed: number; backend?: "auto" | "webgpu" | "cpu" };
     piper: { voiceId: string };
-    kokoro: { voice: string; speed: number; dtype: "auto" | "q8" | "q4" | "fp32" };
+    kokoro: { voice: string; speed: number; dtype: "auto" | "q8" | "q4" | "fp32"; /** "webgpu": the graphics chip, experimental (D64) */ device?: "wasm" | "webgpu" };
     browser: { voiceNameContains: string[]; rate: number; pitch: number };
     azure: { voice: string; lang: string; speed: number };
     elevenlabs: { voiceId: string; modelId: string; stability: number; similarityBoost: number; speed: number };

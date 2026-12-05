@@ -53,6 +53,10 @@ export class Warmup {
       push();
       await this.tts.init((p) => { st.text = p.status; st.pct = Math.round((p.pct ?? 0) * 0.3); push(); });
       st.lines.push(this.tts.active.kind === "pcm" ? `Voice loaded: ${this.tts.active.label}.` : "Browser voice: nothing to load.");
+      if (this.tts.activeId === "kokoro" && this.tts.kokoro.loadInfo) {
+        const li = this.tts.kokoro.loadInfo;
+        st.lines.push(`Kokoro is running on the ${li.device === "webgpu" ? "graphics chip (WebGPU)" : "processor"}, ${li.dtype}, loaded in ${(li.loadMs / 1000).toFixed(1)} s.${li.note ? " " + li.note : ""}`);
+      }
 
       if (this.tts.active.kind === "pcm") {
         st.phase = "render";

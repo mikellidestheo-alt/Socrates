@@ -51,7 +51,9 @@
       "voice": "bm_george",
       "speed": 0.9,
       "dtype": "auto",
-      "_dtype": "'auto' picks q8 or q4 after a quick speed test on this computer."
+      "_dtype": "'auto' picks q8 or q4 after a quick speed test on this computer.",
+      "device": "wasm",
+      "_device": "'wasm' runs on the processor (the default). 'webgpu' runs on the graphics chip at full precision (fp32, a larger download); it is experimental and falls back to the processor if the browser cannot use it."
     },
     "browser": { "voiceNameContains": ["Google UK English Male", "Daniel", "George", "Male"], "rate": 0.9, "pitch": 0.85 },
     "azure": {

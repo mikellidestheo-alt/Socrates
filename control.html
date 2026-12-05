@@ -164,6 +164,8 @@
       </div>
       <div class="two">
         <div><label for="s-kvoice">Kokoro voice name</label><input id="s-kvoice" type="text" /></div>
+        <div><label for="s-kdev">Kokoro runs on</label><select id="s-kdev"><option value="wasm">The processor (default)</option><option value="webgpu">The graphics chip (WebGPU, experimental)</option></select>
+          <small class="muted">The graphics chip uses the larger full-precision model (a bigger first download). If the browser cannot use it, Kokoro falls back to the processor. Press Prepare Socrates after changing.</small></div>
         <div><label for="s-evoice">ElevenLabs voice ID</label><input id="s-evoice" type="text" autocomplete="off" /></div>
       </div>
       <div class="two">
