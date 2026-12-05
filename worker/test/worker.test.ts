@@ -232,13 +232,17 @@ test("azure tts falls back to Ryan when Andrew is refused", async () => {
   }
 });
 
-test("short words: runs grouped, entities and contractions untouched, no nesting", () => {
-  const out = accentWithShortWordsInEnglish("It&apos;s up to me &lt;b&gt; and I am", "el-GR", "en-GB");
-  assert.ok(out.includes('<lang xml:lang="en-GB">up to me</lang>'), out);
-  assert.ok(out.includes("It&apos;s") && out.includes("&lt;b&gt;"), out);
-  assert.ok(out.includes('<lang xml:lang="en-GB">I am</lang>'), out);
-  assert.ok(!/<lang[^>]*>[^<]*<lang/.test(out.replace(/<\/lang>/g, "")) || !out.includes("<lang xml:lang=\"el-GR\"><lang"), out);
+test("short words: only the spelled-out ones are cut out, so there are few language switches", () => {
+  const out = accentWithShortWordsInEnglish("It&apos;s up to me by and as I am", "el-GR", "en-GB");
+  assert.ok(out.includes('<lang xml:lang="en-GB">by</lang>') && out.includes('<lang xml:lang="en-GB">as</lang>'), out);
+  assert.ok(out.includes("It&apos;s up to me") && !out.includes(">up<") && !out.includes(">I<"), out);
+  assert.equal(accentWithShortWordsInEnglish("by as", "el-GR", "en-GB"), '<lang xml:lang="en-GB">by as</lang>');
+  assert.equal(accentWithShortWordsInEnglish("As wise as Socrates.", "el-GR", "en-GB"), '<lang xml:lang="en-GB">As</lang><lang xml:lang="el-GR"> wise </lang><lang xml:lang="en-GB">as</lang><lang xml:lang="el-GR"> Socrates.</lang>');
+  // the line the teacher reported: no short word on the list, so one single accent segment
+  const line = "So I propose free meals at the town hall, the honour you give to the victors of the games.";
+  assert.equal(accentWithShortWordsInEnglish(line, "el-GR", "en-GB"), `<lang xml:lang="el-GR">${line}</lang>`);
   assert.equal(accentWithShortWordsInEnglish("Wisdom.", "el-GR", "en-GB"), '<lang xml:lang="el-GR">Wisdom.</lang>');
+  assert.equal(accentWithShortWordsInEnglish("A bypass, also assess.", "el-GR", "en-GB"), '<lang xml:lang="el-GR">A bypass, also assess.</lang>');
 });
 
 test("intonation: Azure silence controls and deliberate beats", () => {
@@ -267,15 +271,6 @@ test("azure tts retries without silence controls if Azure refuses them", async (
   } finally {
     globalThis.fetch = real;
   }
-});
-
-test("short words: runs grouped, entities and contractions untouched, no nesting", () => {
-  const out = accentWithShortWordsInEnglish("It&apos;s up to me &lt;b&gt; and I am", "el-GR", "en-GB");
-  assert.ok(out.includes('<lang xml:lang="en-GB">up to me</lang>'), out);
-  assert.ok(out.includes("It&apos;s") && out.includes("&lt;b&gt;"), out);
-  assert.ok(out.includes('<lang xml:lang="en-GB">I am</lang>'), out);
-  assert.ok(!/<lang[^>]*>[^<]*<lang/.test(out.replace(/<\/lang>/g, "")) || !out.includes("<lang xml:lang=\"el-GR\"><lang"), out);
-  assert.equal(accentWithShortWordsInEnglish("Wisdom.", "el-GR", "en-GB"), '<lang xml:lang="el-GR">Wisdom.</lang>');
 });
 
 test("speed 0.92 is a rate of -8%", () => {

@@ -54,13 +54,20 @@ export function addPauses(escaped: string): string {
 }
 
 /**
- * Inside a Greek-accent block, a free-standing word of one or two Latin letters ("by", "as", "I") is read
- * as an abbreviation, letter by letter. Runs of such words are given back to the voice's own English, so the
- * result is sibling <lang> elements, never nested ones. Input is escaped text with our <break/> tags; entity
+ * The short words reported as spelled out letter by letter inside the Greek-accent block. Only these are cut
+ * out: every cut is a switch between two language segments, and too many switches put gaps between words
+ * (D66). If another word is spelled out, add it here.
+ */
+export const SPELLED_OUT = ["by", "as"];
+
+/**
+ * Inside a Greek-accent block, the words in SPELLED_OUT are read as abbreviations, letter by letter. Runs of
+ * them are given back to the voice's own English, so the result is sibling <lang> elements, never nested ones. Input is escaped text with our <break/> tags; entity
  * names (&lt;) and contractions (it&apos;s) are left alone.
  */
 export function accentWithShortWordsInEnglish(escaped: string, accent: string, english: string): string {
-  const short = /(?<![\w&;])[A-Za-z]{1,2}(?:\s+[A-Za-z]{1,2})*(?![\w;&])/g;
+  const w = SPELLED_OUT.join("|");
+  const short = new RegExp(`(?<![\\w&;])(?:${w})(?:\\s+(?:${w}))*(?![\\w;&])`, "gi");
   const parts: string[] = [];
   let last = 0;
   for (const m of escaped.matchAll(short)) {
