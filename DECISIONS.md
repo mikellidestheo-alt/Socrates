@@ -271,3 +271,5 @@ The teacher specified the Azure voice in detail. `worker/src/ssml.ts` (`buildSoc
 - **Audio format:** kept as raw 24 kHz 16-bit PCM, not MP3: the projector plays PCM and the lip-sync analyses it directly, so nothing else in playback changes.
 - Saved browser settings still on the first set-up (Nestoras, no accent language) move to the new default; the audio cache key changed (`azure2`), so lines are recorded afresh. The "Deeper, older voice" setting still applies on top, so with both on the voice is lower still.
 - Tested with mocked Azure replies only; the real voice has not been heard in this environment.
+
+D59 follow-up: in the Greek-accent block the voice spelled out two-letter words ("by", "as") letter by letter, as if they were abbreviations. Runs of one- and two-letter words are now given to the voice's own English (`<lang xml:lang="en-GB">`) as sibling `<lang>` elements, while the rest keeps `el-GR`. Escaped entities and contractions (it's, don't) are left whole. Cache key `azure3`, so lines are recorded again.

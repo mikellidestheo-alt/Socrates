@@ -26,8 +26,8 @@ export class AzureProvider implements PcmProvider {
   private link: WorkerLink;
   constructor(cfg: AzureConfig, link: WorkerLink) { this.cfg = cfg; this.link = link; }
   setConfig(cfg: AzureConfig) { this.cfg = cfg; }
-  // "azure2": SSML with pitch, accent and pauses (D59); older recordings are not reused
-  cacheKey() { return `azure2:${this.cfg.voice}:${this.cfg.lang}:${this.cfg.speed}`; }
+  // "azure3": SSML with pitch, accent, pauses and English short words (D59); older recordings are not reused
+  cacheKey() { return `azure3:${this.cfg.voice}:${this.cfg.lang}:${this.cfg.speed}`; }
 
   async init(onProgress: (p: ProgressInfo) => void) {
     onProgress({ status: "Checking Azure Speech…" });
