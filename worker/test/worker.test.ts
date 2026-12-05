@@ -193,12 +193,12 @@ test("azure tts sends the key to Azure and returns the audio", async () => {
   }
 });
 
-test("Socrates SSML: Ryan multilingual, Greek accent, slower, natural pitch", () => {
+test("Socrates SSML: Andrew multilingual, Greek accent, slower, natural pitch", () => {
   const x = buildSocratesSsml("Know thyself.");
-  assert.ok(x.includes('<voice name="en-GB-RyanMultilingualNeural">'));
+  assert.ok(x.includes('<voice name="en-US-AndrewMultilingualNeural">'));
   assert.ok(x.includes('<prosody rate="-10%"><lang xml:lang="el-GR">Know thyself.</lang></prosody>'));
   const y = buildSocratesSsml("Judged by men as wise.");
-  assert.ok(y.includes('<lang xml:lang="el-GR">Judged </lang><lang xml:lang="en-GB">by</lang><lang xml:lang="el-GR"> men </lang><lang xml:lang="en-GB">as</lang><lang xml:lang="el-GR"> wise.</lang>'), y);
+  assert.ok(y.includes('<lang xml:lang="el-GR">Judged </lang><lang xml:lang="en-US">by</lang><lang xml:lang="el-GR"> men </lang><lang xml:lang="en-US">as</lang><lang xml:lang="el-GR"> wise.</lang>'), y);
   assert.ok(x.startsWith("<speak ") && x.endsWith("</speak>"));
 });
 
@@ -213,37 +213,41 @@ test("Socrates SSML: live text is cleaned, escaped and paced", () => {
   assert.equal(stripForSpeech("*nods slowly*"), "");
 });
 
-test("azure tts falls back to Andrew when Ryan is refused", async () => {
+test("azure tts falls back to Ryan when Andrew is refused", async () => {
   const e = env({ AZURE_SPEECH_KEY: "k", AZURE_SPEECH_REGION: "northeurope" });
   const real = globalThis.fetch;
   const voices: string[] = [];
   globalThis.fetch = (async (_url: string, init: RequestInit) => {
     const v = /voice name="([^"]+)"/.exec(String(init.body))![1];
     voices.push(v);
-    return v === "en-GB-RyanMultilingualNeural" ? new Response("no", { status: 400 }) : new Response(new Uint8Array([0, 0]), { status: 200 });
+    return v === "en-US-AndrewMultilingualNeural" ? new Response("no", { status: 400 }) : new Response(new Uint8Array([0, 0]), { status: 200 });
   }) as typeof fetch;
   try {
     const res = await worker.fetch(azureReq({ text: "Hello there." }), e);
     assert.equal(res.status, 200);
-    // Ryan with the full SSML, Ryan plain (in case Azure refused the silence controls), then Andrew
-    assert.deepEqual(voices, ["en-GB-RyanMultilingualNeural", "en-GB-RyanMultilingualNeural", "en-US-AndrewMultilingualNeural"]);
+    // Andrew with the full SSML, Andrew plain (in case Azure refused the silence controls), then Ryan
+    assert.deepEqual(voices, ["en-US-AndrewMultilingualNeural", "en-US-AndrewMultilingualNeural", "en-GB-RyanMultilingualNeural"]);
   } finally {
     globalThis.fetch = real;
   }
 });
 
-test("short words: runs grouped, entities and contractions untouched, no nesting", () => {
-  const out = accentWithShortWordsInEnglish("It&apos;s up to me &lt;b&gt; and I am", "el-GR", "en-GB");
-  assert.ok(out.includes('<lang xml:lang="en-GB">up to me</lang>'), out);
-  assert.ok(out.includes("It&apos;s") && out.includes("&lt;b&gt;"), out);
-  assert.ok(out.includes('<lang xml:lang="en-GB">I am</lang>'), out);
-  assert.ok(!/<lang[^>]*>[^<]*<lang/.test(out.replace(/<\/lang>/g, "")) || !out.includes("<lang xml:lang=\"el-GR\"><lang"), out);
+test("short words: only the spelled-out ones are cut out, so there are few language switches", () => {
+  const out = accentWithShortWordsInEnglish("It&apos;s up to me by and as I am", "el-GR", "en-GB");
+  assert.ok(out.includes('<lang xml:lang="en-GB">by</lang>') && out.includes('<lang xml:lang="en-GB">as</lang>'), out);
+  assert.ok(out.includes("It&apos;s up to me") && !out.includes(">up<") && !out.includes(">I<"), out);
+  assert.equal(accentWithShortWordsInEnglish("by as", "el-GR", "en-GB"), '<lang xml:lang="en-GB">by as</lang>');
+  assert.equal(accentWithShortWordsInEnglish("As wise as Socrates.", "el-GR", "en-GB"), '<lang xml:lang="en-GB">As</lang><lang xml:lang="el-GR"> wise </lang><lang xml:lang="en-GB">as</lang><lang xml:lang="el-GR"> Socrates.</lang>');
+  // the line the teacher reported: no short word on the list, so one single accent segment
+  const line = "So I propose free meals at the town hall, the honour you give to the victors of the games.";
+  assert.equal(accentWithShortWordsInEnglish(line, "el-GR", "en-GB"), `<lang xml:lang="el-GR">${line}</lang>`);
   assert.equal(accentWithShortWordsInEnglish("Wisdom.", "el-GR", "en-GB"), '<lang xml:lang="el-GR">Wisdom.</lang>');
+  assert.equal(accentWithShortWordsInEnglish("A bypass, also assess.", "el-GR", "en-GB"), '<lang xml:lang="el-GR">A bypass, also assess.</lang>');
 });
 
 test("intonation: Azure silence controls and deliberate beats", () => {
   const x = buildSocratesSsml("Tell me, Meletus: who improves the young?");
-  assert.ok(x.includes('<voice name="en-GB-RyanMultilingualNeural"><mstts:silence type="Leading-exact" value="40ms"/>'), x);
+  assert.ok(x.includes('<voice name="en-US-AndrewMultilingualNeural"><mstts:silence type="Leading-exact" value="40ms"/>'), x);
   assert.ok(x.includes('<mstts:silence type="Comma-exact" value="170ms"/>') && x.includes('<mstts:silence type="Tailing-exact" value="280ms"/>'));
   assert.equal(addDeliberatePauses("Tell me, Meletus: who?"), 'Tell me, <break time="150ms"/> Meletus: <break time="200ms"/> who?');
   assert.equal(addDeliberatePauses("But tell me, friend."), 'But tell me, <break time="150ms"/> friend.');
@@ -263,22 +267,17 @@ test("azure tts retries without silence controls if Azure refuses them", async (
     const res = await worker.fetch(azureReq({ text: "Tell me, friend." }), e);
     assert.equal(res.status, 200);
     assert.equal(bodies.length, 2);
-    assert.ok(bodies[1].includes("RyanMultilingual") && !bodies[1].includes("mstts:silence") && !bodies[1].includes('break time="150ms"'));
+    assert.ok(bodies[1].includes("AndrewMultilingual") && !bodies[1].includes("mstts:silence") && !bodies[1].includes('break time="150ms"'));
   } finally {
     globalThis.fetch = real;
   }
 });
 
-test("short words: runs grouped, entities and contractions untouched, no nesting", () => {
-  const out = accentWithShortWordsInEnglish("It&apos;s up to me &lt;b&gt; and I am", "el-GR", "en-GB");
-  assert.ok(out.includes('<lang xml:lang="en-GB">up to me</lang>'), out);
-  assert.ok(out.includes("It&apos;s") && out.includes("&lt;b&gt;"), out);
-  assert.ok(out.includes('<lang xml:lang="en-GB">I am</lang>'), out);
-  assert.ok(!/<lang[^>]*>[^<]*<lang/.test(out.replace(/<\/lang>/g, "")) || !out.includes("<lang xml:lang=\"el-GR\"><lang"), out);
-  assert.equal(accentWithShortWordsInEnglish("Wisdom.", "el-GR", "en-GB"), '<lang xml:lang="el-GR">Wisdom.</lang>');
-});
-
 test("speed 0.92 is a rate of -8%", () => {
   assert.ok(buildSocratesSsml("Hello there.", { speed: 0.92 }).includes('<prosody rate="-8%">'));
   assert.ok(buildSocratesSsml("Hello there.", { speed: 0.95 }).includes('<prosody rate="-5%">'));
+});
+
+test("speed 0.94 is a rate of -6%", () => {
+  assert.ok(buildSocratesSsml("Hello there.", { speed: 0.94 }).includes('<prosody rate="-6%">'));
 });

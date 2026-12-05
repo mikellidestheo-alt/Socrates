@@ -295,3 +295,11 @@ The teacher asked for the Azure speed at −8%. The default is now 0.92 (rate �
 
 ## D64. Optional Kokoro on the graphics chip (WebGPU)
 A new Settings choice, "Kokoro runs on", lets Kokoro use the graphics chip instead of the processor (default: processor). On the graphics chip Kokoro loads the full-precision model (fp32): I believe the 8-bit model is not reliable on WebGPU, and the download is larger. The worker proves the chip works by generating a short test line; if WebGPU is missing, errors, or produces silence, Kokoro reloads on the processor at q8 and says so. The audio cache key includes the device that actually loaded, and Prepare Socrates reports which chip Kokoro is using. Only verified here: the setting saves, the cache key and model choice switch, no page errors. Speed on a real graphics chip is untested; the teacher will try it on their laptop.
+
+## D65. Andrew is the default Azure voice
+The teacher judged Andrew (American, Greek accent added) the best Azure option. `en-US-AndrewMultilingualNeural` is now the default in `content/settings.json`, first in the drop-down, and the Worker's default; Ryan is the fallback if Azure refuses Andrew. A browser that already saved another Azure voice keeps it. Lines are recorded again when the voice changes.
+
+## D66. Azure speed 6% slower
+Andrew's words sometimes had long gaps between them at 8% slower, so the teacher asked for −6%. The default is now 0.94; browsers still on 0.9, 0.95 or 0.92 move to it. Lines are recorded again.
+
+D66 follow-up: the teacher heard gaps between ordinary words in a set speech ("So I propose free meals at the town hall…"). Cutting every one- and two-letter word out into its own English `<lang>` segment (D59 follow-up) made many language switches, and each switch probably adds a gap. Only the words reported as spelled out are now cut out (`SPELLED_OUT` in `worker/src/ssml.ts`: "by", "as"); everything else stays in one Greek-accent segment. If another short word is spelled out, add it to that list. Cache key `azure6`, so lines are recorded again.
