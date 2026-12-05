@@ -79,8 +79,9 @@ export class TtsEngine {
 
   /** Respelled text for the engine (subtitles keep the real spelling). */
   respell(text: string) {
-    // the Greek-accent voice reads English by Greek rules, so a few small words need their own spellings
-    const map = this.settings.voice.provider === "azure" ? { ...this.pron, ...this.pronAzure } : this.pron;
+    // The Greek-accent voice gets the plain spelling (the shared respellings are written for English voices);
+    // only the optional Azure-only list applies to it (empty by default).
+    const map = this.settings.voice.provider === "azure" ? this.pronAzure : this.pron;
     return applyPronunciations(text, map);
   }
 
