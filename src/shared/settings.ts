@@ -19,7 +19,11 @@ function merge<T>(base: T, over: unknown): T {
 export function loadSettings(): Settings {
   let local: unknown = undefined;
   try { local = JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { /* ignore */ }
-  return merge(defaults as unknown as Settings, local);
+  const s = merge(defaults as unknown as Settings, local);
+  // The Worker address is part of the site, not a personal choice: always use the site's own value,
+  // so a browser that saved a blank (or old) address earlier cannot fall back to practice mode.
+  if ((defaults as unknown as Settings).workerUrl) s.workerUrl = (defaults as unknown as Settings).workerUrl;
+  return s;
 }
 
 export function saveSettings(s: Settings) {

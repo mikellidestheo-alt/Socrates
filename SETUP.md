@@ -54,7 +54,7 @@ The Worker only accepts requests from `https://mikellidestheo-alt.github.io` (se
 
 ## 4. Tell the website where the Worker is
 
-> **Already done for this site:** `content/settings.json` contains `https://socrates-trial.mikellidestheo.workers.dev`. You only need step 4 below (the session code). If the control panel still says *practice*, open **Settings**, paste the address into **Worker address** and **Save**: a browser that saved its settings before the address was added keeps its own (blank) copy until you do.
+> **Already done for this site:** `content/settings.json` contains `https://socrates-trial.mikellidestheo.workers.dev` and every browser uses it automatically (the Worker address box in Settings is greyed out). You only need to type the **session code** (step 4.4). If you ever move the Worker, change `workerUrl` in `content/settings.json`.
 
 1. On GitHub open `content/settings.json`, click the pencil (**Edit**).
 2. Change `"workerUrl": ""` to `"workerUrl": "https://socrates-trial.something.workers.dev"` (your address, with the quotes).
