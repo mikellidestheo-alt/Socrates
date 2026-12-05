@@ -298,3 +298,6 @@ A new Settings choice, "Kokoro runs on", lets Kokoro use the graphics chip inste
 
 ## D65. Andrew is the default Azure voice
 The teacher judged Andrew (American, Greek accent added) the best Azure option. `en-US-AndrewMultilingualNeural` is now the default in `content/settings.json`, first in the drop-down, and the Worker's default; Ryan is the fallback if Azure refuses Andrew. A browser that already saved another Azure voice keeps it. Lines are recorded again when the voice changes.
+
+## D66. Azure speed 6% slower
+Andrew's words sometimes had long gaps between them at 8% slower, so the teacher asked for −6%. The default is now 0.94; browsers still on 0.9, 0.95 or 0.92 move to it. Lines are recorded again.
