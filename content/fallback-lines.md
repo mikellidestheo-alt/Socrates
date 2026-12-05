@@ -4,7 +4,7 @@
   Used automatically when the network is slow or fails, and available as
   quick buttons on the control panel. One line per bullet. Keep each line short
   (under about eight seconds spoken). Optional tag at the start of a line:
-  [[mood:... gaze:...]]. Placeholders: {prosecutor}, {presiding}.
+  [[mood:... gaze:...]]. Do not use names or titles in these lines.
 
   After editing, press "Prepare Socrates" again so the voice re-renders them.
 -->
@@ -18,9 +18,9 @@
 - [[mood:wry gaze:prosecutor]] You ask me that as if the answer were obvious. Is it, do you think?
 - [[mood:earnest gaze:jury]] I would rather answer slowly and truly than quickly and badly.
 - [[mood:amused gaze:jury]] The water-clock is running, I know. But even the water-clock can wait for a careful answer.
-- [[mood:wry gaze:prosecutor]] A fine question, {prosecutor}. But let me ask you one first.
+- [[mood:wry gaze:prosecutor]] A fine question. But let me ask you one first.
 - [[mood:neutral gaze:down]] Hm. That is not a small thing you ask.
-- [[mood:earnest gaze:presiding]] With your permission, {presiding}, I will take a moment over this.
+- [[mood:earnest gaze:presiding]] With the court's permission, I will take a moment over this.
 
 ## not-caught | I did not catch that
 
@@ -31,4 +31,4 @@
 ## recover | After a longer interruption
 
 - [[mood:wry gaze:jury]] Where were we? Ah yes. I was being accused of corrupting the young.
-- [[mood:neutral gaze:prosecutor]] Now, {prosecutor}, let us go back to your question. Ask it again, and I will answer it.
+- [[mood:neutral gaze:prosecutor]] Now, let us go back to your question. Ask it again, and I will answer it.

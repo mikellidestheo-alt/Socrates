@@ -58,8 +58,6 @@
     }
   },
 
-  "plainAnswers": false,
-  "_plainAnswers": "false = Socrates plays the trial and may name the prosecutors, the presiding official and the jury. true = he just answers the question put to him, without naming them. Can also be changed in the control panel Settings.",
   "performance": "fast",
   "_performance": "'fast' for a recent computer (a MacBook, a 2022 or newer laptop). 'budget' for an older laptop: replies are kept short, Socrates speaks a recorded holding line while the answer is made, and the Kokoro voice uses its lighter (q4) setting. Can also be changed in the control panel Settings.",
 

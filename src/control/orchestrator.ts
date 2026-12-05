@@ -149,7 +149,7 @@ export class Orchestrator {
   async crossExamine() { await this.submit("", { inputType: "cross-examine" }); }
 
   private info(ex: Exchange): TurnInfo {
-    return { phase: this.phase, speaker: ex.speaker, inputType: ex.inputType, length: ex.length, roles: this.roles, prosecutorName: ex.speaker === "prosecutor" ? ex.speakerName : this.prosecutorName, plain: this.settings.plainAnswers, moodOverride: this.moodOverride, note: this.note };
+    return { phase: this.phase, speaker: ex.speaker, inputType: ex.inputType, length: ex.length, roles: this.roles, prosecutorName: ex.speaker === "prosecutor" ? ex.speakerName : this.prosecutorName, moodOverride: this.moodOverride, note: this.note };
   }
 
   // ───────── generation ─────────
@@ -372,7 +372,6 @@ export class Orchestrator {
     const vars = { prosecutor: this.prosecutorName, presiding: this.roles.presidingTitle };
     const ok: number[] = [];
     for (let i = 0; i < g.lines.length; i++) {
-      if (!this.namesOk(g.lines[i].text)) continue;
       let all = true;
       for (const s of splitSentences(fillPlaceholders(g.lines[i].text, vars))) if (!(await this.d.tts.isCached(s))) { all = false; break; }
       if (all) ok.push(i);
@@ -382,16 +381,11 @@ export class Orchestrator {
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : -1;
   }
 
-  /** In plain-answer mode, skip lines that address a prosecutor or the presiding official by name. */
-  private namesOk(text: string) { return !this.settings.plainAnswers || !/\{(prosecutor|presiding)\}/.test(text); }
-
   private holdingLine(group: string, index?: number) {
     const g = content.fallbacks.find((x) => x.id === group);
     if (!g || !g.lines.length) return;
     if (!this.pipeline.active) this.pipeline.begin();
-    // Automatic picks avoid lines that name someone when plain answers are on.
-    const allowed = g.lines.map((_, k) => k).filter((k) => this.namesOk(g.lines[k].text));
-    const pool = allowed.length ? allowed : g.lines.map((_, k) => k);
+    const pool = g.lines.map((_, k) => k);
     let i = index ?? pool[Math.floor(Math.random() * pool.length)];
     if (index === undefined && pool.length > 1 && i === this.lastHolding) i = pool[(pool.indexOf(i) + 1) % pool.length];
     this.lastHolding = i;

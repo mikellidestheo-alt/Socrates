@@ -176,3 +176,6 @@ Risks: blixt/phonon is a young community project pinned by its Git commit in pac
 - After a successful *Prepare Socrates* the card folds down to one line ("Prepare again") so the court controls sit higher on a 1366×768 laptop.
 - Projector *Begin* screen explains that a click anywhere starts sound and full screen.
 - Launcher links to the set-up guide and lesson-day checklist on GitHub. SETUP.md records the Cloudflare details learned during set-up (empty build command, runtime vs build secrets, `/health` check, *Unknown route* is normal, browser-saved settings).
+
+## D40. Socrates never speaks names or court titles
+The voice mispronounced Meletus, Anytus, Lycon and Archon, and the names added only flavour. The *Plain answers* option is removed and its behaviour is now permanent: the per-turn instructions always forbid spoken names and titles ("you", "my accusers", "the prosecution"); persona, set speeches, quick lines and practice replies no longer use them. The roles stay (who is speaking, Question the prosecutor, gaze, transcript); the prosecutor fields in Settings are now screen labels only. The evals gained a check that no reply contains the names.

@@ -15,18 +15,11 @@ test("word times spread over the characters of each word", () => {
 });
 
 import { buildDirective } from "../src/shared/prompt.ts";
-test("plain answers: the directive leaves out court officials", () => {
-  const roles = { prosecutors: ["Meletus"], presidingTitle: "Archon", juryAddress: "men of Athens" } as never;
-  const base = { phase: "free", speaker: "other", inputType: "question", length: "short", roles } as never;
-  const normal = buildDirective(base);
-  const plain = buildDirective({ ...(base as object), plain: true } as never);
-  assert.match(normal, /Court officials today/);
-  assert.doesNotMatch(plain, /Court officials today|Meletus/);
-  assert.match(plain, /plain answer/);
-});
-
-test("plain answers: no prosecutor or official names in the speaker line", () => {
-  const roles = { prosecutors: ["Meletus"], presidingTitle: "Archon", juryAddress: "men of Athens" } as never;
-  const d = buildDirective({ phase: "free", speaker: "prosecutor", inputType: "question", length: "short", roles, prosecutorName: "Meletus", plain: true } as never);
-  assert.doesNotMatch(d, /Meletus|Archon/);
+test("directive never contains prosecutor or official names", () => {
+  const roles = { prosecutors: ["Zeno", "Kyra"], presidingTitle: "Chair", juryAddress: "men of Athens" } as never;
+  for (const speaker of ["prosecutor", "presiding", "juror", "other"]) {
+    const d = buildDirective({ phase: "free", speaker, inputType: "question", length: "short", roles, prosecutorName: "Kyra" } as never);
+    assert.doesNotMatch(d, /Zeno|Kyra|Chair/);
+    assert.match(d, /never speak a prosecutor/i);
+  }
 });

@@ -72,7 +72,7 @@ Open the control panel and press **Prepare Socrates**. It downloads the voice (a
 - Do this on the laptop that will run the trial, in the same Chrome profile, with the internet on. After that, recorded lines are replayed from the browser's storage.
 - Choose between voices on the **Voice audition** page (card on the launcher). You can change voice, speed and engine in **Settings**.
 - **Names said wrongly?** On the **Voice audition** page, press **Load Phonon**, then use the **Names** section: hear each name as written and as respelled, change the spelling until it sounds right, **Save**. Then press **Prepare Socrates** again. Spellings saved there apply to that browser; send good ones to be copied into `content/pronunciations.json` to make them the default everywhere.
-- **Plain answers** (Settings → The court): Socrates just answers what was said, without naming the prosecutors, the presiding official or the jury. Untick it for the full trial.
+- **Names:** Socrates never says a prosecutor's name or a court title (the voice mispronounces them). The prosecutor fields in **Settings → The court** are labels on your screen and transcript only.
 
 **Voice engines, honestly:**
 

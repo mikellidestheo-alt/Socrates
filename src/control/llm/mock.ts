@@ -20,7 +20,7 @@ const RULES: Canned[] = [
   { re: /\b(sorry|apolog|stop asking|promise)\b/i, tag: "[[mood:earnest gaze:jury]]", text: "I will obey the god rather than you, men of Athens. As long as I draw breath I will not cease to philosophise. Would you really have me buy my life with silence?" },
   { re: /\b(penalty|sentence|punish|exile|prison)\b/i, tag: "[[mood:wry gaze:presiding]]", text: "What do I deserve for a life spent urging Athenians to care for their souls? Free meals in the Prytaneum, I should say, as we give to victors at Olympia. I will not beg for exile or for prison." },
   { re: /\b(last words|final words|anything to say)\b/i, tag: "[[mood:earnest gaze:jury]]", text: "Be of good cheer about death. Either it is a dreamless sleep, or a journey to a place where I may converse with those who have gone before. Neither is an evil. And when my sons grow up, reprove them if they care for money above virtue." },
-  { re: /\b(free|acquit|acquitted|innocent|not guilty)\b/i, tag: "[[mood:amused gaze:prosecutor]]", text: "I thank you for your verdict, but I will not change my ways for it. Tomorrow I shall be in the market place again, asking questions. Meletus is welcome to join me." },
+  { re: /\b(free|acquit|acquitted|innocent|not guilty)\b/i, tag: "[[mood:amused gaze:prosecutor]]", text: "I thank you for your verdict, but I will not change my ways for it. Tomorrow I shall be in the market place again, asking questions. My accusers are welcome to join me." },
 ];
 
 const GENERIC: Record<string, Array<[string, string]>> = {
@@ -58,7 +58,7 @@ export function mockReply(call: ChatCall): string {
     if (msgs[i].role === "system" && !directive) directive = msgs[i].content;
     if (msgs[i].role === "user") { lastUser = msgs[i].content; break; }
   }
-  if (/question the prosecutor/i.test(directive)) return "[[mood:wry gaze:prosecutor]] Tell me, Meletus: you say I corrupt the young. Have you ever cared in the least how to make them better?";
+  if (/question the prosecutor/i.test(directive)) return "[[mood:wry gaze:prosecutor]] Tell me, you say I corrupt the young. Have you ever cared in the least how to make them better?";
   if (!lastUser.replace(/[^a-z]/gi, "").length || lastUser === "(no words were heard)") return "[[mood:neutral gaze:prosecutor]] Forgive me, I did not hear you. Would you speak a little louder?";
   if (/^[^a-z]*(uh|um|hm|the)\b[\s\w]{0,12}$/i.test(lastUser)) return "[[mood:neutral gaze:prosecutor]] I did not quite catch that. Would you put it to me again?";
   for (const r of RULES) if (r.re.test(lastUser)) return r.tag === "[[safeguard]]" ? r.tag : `${r.tag} ${r.text}`;
