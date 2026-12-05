@@ -26,6 +26,7 @@ export class Stage {
   renderMode: "full" | "original" = "full";
   /** why the better pictures could not start, for the teacher to report */
   renderNotes: string[] = [];
+  private framesDrawn = 0; private faceConfirmed = false; private faceCrashed = false;
   private a!: Animator;
   private player: Player;
   private subs: Subtitles | null;
@@ -71,6 +72,11 @@ export class Stage {
     const full = this.assets;
     try {
       if (/[?&]originalface\b/.test(location.search)) throw new Error("skipped by the address");
+      if (/[?&]newface\b/.test(location.search)) faceGuard.reset();
+      // If the new face crashed this computer's graphics before, do not risk it again: a crash
+      // makes Chrome switch WebGL off for the rest of the session (DECISIONS.md D49).
+      if (!faceGuard.mayTry()) throw new Error("it stopped the graphics on this computer before (add ?newface to the address to try again)");
+      faceGuard.starting();
       this.r = new StageRenderer(this.opts.canvas, full);
       this.renderMode = "full";
     } catch (e) {
@@ -78,6 +84,7 @@ export class Stage {
       this.assets = legacyAssets(full);
       this.r = new StageRenderer(this.opts.canvas, this.assets, true);   // throws on to the caller if even this fails
       this.renderMode = "original";
+      faceGuard.notRunning();
     }
     this.a = new Animator(this.assets.manifest);
     this.applyConfig(this.opts.settings, this.opts.mirrorGaze, this.opts.audio);
@@ -170,6 +177,14 @@ export class Stage {
       lampFlicker: s.lampFlicker,
     });
     this.r.draw(frame);
+    if (this.renderMode === "full" && !this.faceCrashed) {
+      if (this.r.lost) {
+        // the graphics dropped out while drawing the new face: remember, and come back with the original bust
+        faceGuard.crashed();
+        this.faceCrashed = true;
+        setTimeout(() => location.reload(), 300);
+      } else if (!this.faceConfirmed && ++this.framesDrawn > 150) { faceGuard.ok(); this.faceConfirmed = true; }
+    }
   }
 
   private watchdog(now: number) {
@@ -206,3 +221,19 @@ function legacyAssets(a: LoadedAssets): LoadedAssets {
     flows: keep.map((i) => a.flows[i]),
   };
 }
+
+/**
+ * Remembers, per browser, whether the new face ran safely. Two starts in a row that never reached
+ * 150 drawn frames, or a lost graphics context while drawing it, mark it unsafe on this computer.
+ */
+const FACE_KEY = "socrates.face.v2";
+const faceGuard = {
+  read(): string { try { return localStorage.getItem(FACE_KEY) ?? ""; } catch { return ""; } },
+  write(v: string) { try { if (v) localStorage.setItem(FACE_KEY, v); else localStorage.removeItem(FACE_KEY); } catch { /* private mode */ } },
+  mayTry() { const v = this.read(); return v !== "unsafe" && v !== "trying2"; },
+  starting() { const v = this.read(); if (v !== "ok") this.write(v === "trying1" ? "trying2" : "trying1"); },
+  ok() { this.write("ok"); },
+  crashed() { this.write("unsafe"); },
+  notRunning() { const v = this.read(); if (v === "trying2") this.write("unsafe"); },
+  reset() { this.write(""); },
+};
