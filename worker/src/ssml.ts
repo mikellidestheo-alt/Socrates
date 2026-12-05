@@ -4,7 +4,8 @@
  * Used for every Azure request, so pre-written set speeches and live replies from Claude get the same
  * treatment: markdown and stage directions removed, text XML-escaped, ellipses and em-dashes turned into
  * short pauses, and the whole line read by a multilingual voice inside <lang xml:lang="el-GR"> so the
- * English carries a Greek accent.
+ * English carries a Greek accent. Intonation is shaped the way Azure's neural voices respond best: through
+ * punctuation and Azure's own silence controls (mstts:silence), not forced pitch curves.
  */
 
 export const DEFAULT_VOICE = "en-GB-RyanMultilingualNeural";
@@ -20,6 +21,8 @@ export interface SsmlOptions {
   speed?: number;
   /** pitch change, e.g. "-8%" */
   pitch?: string;
+  /** leave out the intonation extras (silence controls and beats): the safe form if Azure refuses them */
+  plain?: boolean;
 }
 
 /** Removes markdown and stage directions so the voice never reads symbols or actions aloud. */
@@ -74,6 +77,23 @@ export function accentWithShortWordsInEnglish(escaped: string, accent: string, e
   return parts.join("");
 }
 
+/**
+ * Azure's own silence controls (mstts:silence) shape the rhythm: a short breath at commas, a longer one at
+ * semicolons and colons, and a modest tail so the separately spoken sentences run on like one speech.
+ * Values are milliseconds.
+ */
+export const SILENCES = { "Leading-exact": 40, "Tailing-exact": 280, "Comma-exact": 170, "Semicolon-exact": 300 } as const;
+
+/** Phrases Socrates opens a thought with; a slightly longer beat after them sounds deliberate, not read out. */
+const OPENERS = /^((?:But |And |Now |So |Well |Come |Then )?(?:tell me|well|now|so|come|then|and yet|very well|consider|look|surely|indeed|you see|my friend|good juror|honourable prosecutor|your honour)),\s+/i;
+
+/** A short beat after an opening phrase ("Tell me, …") and at a colon. Input is escaped text. */
+export function addDeliberatePauses(escaped: string): string {
+  return escaped
+    .replace(OPENERS, '$1, <break time="150ms"/> ')
+    .replace(/:\s+(?=\S)/g, ': <break time="200ms"/> ');
+}
+
 export function rateFromSpeed(speed = 0.9): string {
   const pct = Math.round((Math.min(1.3, Math.max(0.6, speed)) - 1) * 100);
   return `${pct >= 0 ? "+" : ""}${pct}%`;
@@ -84,10 +104,12 @@ export function buildSocratesSsml(text: string, opts: SsmlOptions = {}): string 
   const voice = opts.voice || DEFAULT_VOICE;
   const multilingual = /Multilingual/i.test(voice);
   const lang = opts.lang !== undefined ? opts.lang : multilingual ? DEFAULT_ACCENT : "";
-  const body = addPauses(xmlEscape(stripForSpeech(text)));
+  const paced = addPauses(xmlEscape(stripForSpeech(text)));
+  const body = opts.plain ? paced : addDeliberatePauses(paced);
   const docLang = voice.split("-").slice(0, 2).join("-");
+  const silences = opts.plain ? "" : Object.entries(SILENCES).map(([t, ms]) => `<mstts:silence type="${t}" value="${ms}ms"/>`).join("");
   const english = docLang.startsWith("en-") ? docLang : "en-GB";
   const inner = !lang ? body : multilingual && !lang.startsWith("en-") ? accentWithShortWordsInEnglish(body, lang, english) : `<lang xml:lang="${lang}">${body}</lang>`;
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="${docLang}">`
-    + `<voice name="${voice}"><prosody rate="${rateFromSpeed(opts.speed)}" pitch="${opts.pitch ?? "-8%"}">${inner}</prosody></voice></speak>`;
+    + `<voice name="${voice}">${silences}<prosody rate="${rateFromSpeed(opts.speed)}" pitch="${opts.pitch ?? "-8%"}">${inner}</prosody></voice></speak>`;
 }

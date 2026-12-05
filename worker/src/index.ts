@@ -359,7 +359,7 @@ async function handleTtsAzure(req: Request, env: Env, origin: string | null): Pr
     return json(400, { error: { code: "bad_text", message: "Nothing left to say after removing stage directions." } }, origin);
   }
   const lang = typeof body.lang === "string" && body.lang ? body.lang : undefined;   // undefined: el-GR for multilingual voices
-  const call = (v: string) =>
+  const call = (v: string, plain = false) =>
     fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: "POST",
       headers: {
@@ -369,13 +369,19 @@ async function handleTtsAzure(req: Request, env: Env, origin: string | null): Pr
         "X-Microsoft-OutputFormat": "raw-24khz-16bit-mono-pcm",
         "User-Agent": "socrates-trial",
       },
-      body: buildSocratesSsml(body.text, { voice: v, lang, speed: Number(body.rate) || 0.9 }),
+      body: buildSocratesSsml(body.text, { voice: v, lang, speed: Number(body.rate) || 0.9, plain }),
     });
+  const refused = (r: Response) => !r.ok && r.status >= 400 && r.status < 500 && ![401, 403, 429].includes(r.status);
   let upstream = await call(voice);
+  // the intonation extras are Azure-specific; if this voice refuses them, say the line without them
+  if (refused(upstream)) {
+    console.log(`azure refused the full SSML (http_${upstream.status}); trying it plain`);
+    upstream = await call(voice, true);
+  }
   // Ryan's multilingual voice is not offered everywhere: fall back to Andrew's
-  if (!upstream.ok && voice === DEFAULT_VOICE && upstream.status >= 400 && upstream.status < 500 && ![401, 403, 429].includes(upstream.status)) {
+  if (refused(upstream) && voice === DEFAULT_VOICE) {
     console.log(`azure voice ${voice} refused (http_${upstream.status}); trying ${FALLBACK_VOICE}`);
-    upstream = await call(FALLBACK_VOICE);
+    upstream = await call(FALLBACK_VOICE, true);
   }
   if (!upstream.ok || !upstream.body) {
     console.log(`azure tts error: http_${upstream.status}`);
