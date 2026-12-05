@@ -277,3 +277,8 @@ test("short words: runs grouped, entities and contractions untouched, no nesting
   assert.ok(!/<lang[^>]*>[^<]*<lang/.test(out.replace(/<\/lang>/g, "")) || !out.includes("<lang xml:lang=\"el-GR\"><lang"), out);
   assert.equal(accentWithShortWordsInEnglish("Wisdom.", "el-GR", "en-GB"), '<lang xml:lang="el-GR">Wisdom.</lang>');
 });
+
+test("speed 0.92 is a rate of -8%", () => {
+  assert.ok(buildSocratesSsml("Hello there.", { speed: 0.92 }).includes('<prosody rate="-8%">'));
+  assert.ok(buildSocratesSsml("Hello there.", { speed: 0.95 }).includes('<prosody rate="-5%">'));
+});

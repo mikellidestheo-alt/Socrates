@@ -57,8 +57,8 @@
     "azure": {
       "voice": "en-GB-RyanMultilingualNeural",
       "lang": "el-GR",
-      "speed": 0.95,
-      "_azure": "Azure Speech free tier, through the Worker. 'voice': a multilingual voice reads the English with the accent of 'lang' (el-GR = Greek). Default en-GB-RyanMultilingualNeural; the Worker falls back to en-US-AndrewMultilingualNeural if Ryan is refused. The Worker uses 'speed' for the rate (0.95 = 5% slower; separate from the Phonon/Kokoro speed in Settings), removes markdown and stage directions, and pauses at ellipses and dashes (D59). For the older Greek voice set voice el-GR-NestorasNeural and lang blank."
+      "speed": 0.92,
+      "_azure": "Azure Speech free tier, through the Worker. 'voice': a multilingual voice reads the English with the accent of 'lang' (el-GR = Greek). Default en-GB-RyanMultilingualNeural; the Worker falls back to en-US-AndrewMultilingualNeural if Ryan is refused. The Worker uses 'speed' for the rate (0.92 = 8% slower; separate from the Phonon/Kokoro speed in Settings), removes markdown and stage directions, and pauses at ellipses and dashes (D59). For the older Greek voice set voice el-GR-NestorasNeural and lang blank."
     },
     "elevenlabs": {
       "voiceId": "",

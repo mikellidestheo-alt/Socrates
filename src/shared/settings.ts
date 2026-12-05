@@ -24,9 +24,9 @@ export function loadSettings(): Settings {
   // so a browser that saved a blank (or old) address earlier cannot fall back to practice mode.
   if ((defaults as unknown as Settings).workerUrl) s.workerUrl = (defaults as unknown as Settings).workerUrl;
   const az = s.voice?.azure;
-  // Azure's speed used to be copied from the Phonon/Kokoro speed box (0.9 = 10% slower); it now has its own
-  // default (0.95 = 5% slower, D62). Move browsers still on the old copied value.
-  if (az && az.speed === 0.9) az.speed = (defaults as unknown as Settings).voice.azure.speed;
+  // Azure's speed has no box of its own: it used to be copied from the Phonon/Kokoro speed box (0.9), then
+  // defaulted to 0.95 (D62); it is now 0.92 (8% slower, D63). Browsers still on an earlier default move on.
+  if (az && (az.speed === 0.9 || az.speed === 0.95)) az.speed = (defaults as unknown as Settings).voice.azure.speed;
   return s;
 }
 

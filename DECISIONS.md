@@ -289,3 +289,6 @@ The teacher asked to reverse the 8% lower pitch from D59. The `<prosody>` elemen
 D62 follow-up: the teacher asked for 5% slower, not 10%. Azure now has its own speed (default 0.95, rate −5%); the Phonon/Kokoro speed box no longer overwrites it, and browsers still on the old copied 0.9 move to 0.95. The speed is part of the cache key, so lines are recorded again.
 
 D62 follow-up 2: the Azure voice and accent boxes became one drop-down (Ryan with a Greek accent, Andrew with a Greek accent, Nestoras the Greek voice reading English) so the two Greek accents can be compared. Each choice sets the voice and accent language together (Nestoras takes no accent language). The load-time move from Nestoras to Ryan was removed so a deliberate Nestoras choice sticks. Switching voice changes the cache key, so lines are recorded again.
+
+## D63. Azure speed 8% slower
+The teacher asked for the Azure speed at −8%. The default is now 0.92 (rate −8%), still its own setting. Saved browsers still on the earlier defaults (0.9 or 0.95) move to it; the speed is part of the cache key, so lines are recorded again.

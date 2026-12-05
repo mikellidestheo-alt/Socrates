@@ -17,7 +17,7 @@ export interface SsmlOptions {
   voice?: string;
   /** accent language for multilingual voices; "" for none. Default el-GR for multilingual voices. */
   lang?: string;
-  /** speaking speed: 0.95 = rate -5% (the app default), 0.9 = -10% */
+  /** speaking speed: 0.92 = rate -8% (the app default), 0.9 = -10% */
   speed?: number;
   /** optional pitch change, e.g. "-8%"; none by default (the voice's natural pitch, D62) */
   pitch?: string;
