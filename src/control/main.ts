@@ -189,12 +189,18 @@ prepBtn.addEventListener("click", async () => {
   const res = await warm.run((s) => {
     ($("prepBar").firstElementChild as HTMLElement).style.width = `${s.pct}%`;
     $("prepText").textContent = s.text;
-    $("prepLines").innerHTML = s.lines.map((l) => `<li>✓ ${esc(l)}</li>`).join("");
+    $("prepLines").innerHTML = s.lines.map((l) => `<li>✓ ${esc(l)}</li>`).join("")
+      + (s.advice ? `<li><button id="switchVoice" class="btn small primary" data-to="${s.advice}">${s.advice === "piper" ? "Switch to the faster Piper voice and prepare again" : "Open Settings to choose ElevenLabs"}</button></li>` : "");
     render();
   });
   prepBtn.disabled = false; prepBtn.textContent = "Prepare Socrates";
   if (res) setTimeout(() => (bar.hidden = true), 1500);
   render();
+});
+$("prepLines").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("#switchVoice"); if (!b) return;
+  if (b.dataset.to === "piper") { const s = structuredClone(settings); s.voice.provider = "piper"; applySettings(s); prepBtn.click(); }
+  else openSettings();
 });
 $("openProjector").addEventListener("click", () => {
   const w = window.open(new URL("projector.html", location.href).href, "socrates-projector");
@@ -212,7 +218,7 @@ function openSettings() {
   val("s-model").value = settings.model;
   val("s-code").value = getSessionCode(); val("s-worker").value = settings.workerUrl;
   val("s-voice").value = settings.voice.provider; val("s-speed").value = String(settings.voice.kokoro.speed);
-  val("s-kvoice").value = settings.voice.kokoro.voice; val("s-evoice").value = settings.voice.elevenlabs.voiceId;
+  val("s-kvoice").value = settings.voice.kokoro.voice; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId;
   val("s-subs").checked = settings.subtitles; val("s-mirror").checked = mirror();
   dlg.showModal();
 }
@@ -230,6 +236,7 @@ $("s-save").addEventListener("click", (e) => {
   s.voice.kokoro.speed = Math.min(1.3, Math.max(0.6, Number(val("s-speed").value) || 0.9));
   s.voice.kokoro.voice = val("s-kvoice").value.trim() || s.voice.kokoro.voice;
   s.voice.elevenlabs.voiceId = val("s-evoice").value.trim();
+  s.voice.piper.voiceId = val("s-pvoice").value.trim() || s.voice.piper.voiceId;
   s.subtitles = val("s-subs").checked;
   setSessionCode(val("s-code").value);
   localStorage.setItem(MIRROR_KEY, val("s-mirror").checked ? "1" : "0");

@@ -11,6 +11,8 @@ export interface WarmStatus {
   text: string;
   pct: number;
   lines: string[];
+  /** set when this computer is too slow for the chosen voice */
+  advice?: "piper" | "elevenlabs";
 }
 
 export interface WarmSummary { at: string; rendered: number; skipped: number; rtf: number | null; provider: string; claude: string }
@@ -57,7 +59,7 @@ export class Warmup {
         const list = this.sentences(s.roles.prosecutors[0] ?? "Meletus", s.roles.presidingTitle);
         const t0 = performance.now(); let made = 0;
         for (let i = 0; i < list.length; i++) {
-          if (this.stopRequested) { st.lines.push(`Stopped after ${i} of ${list.length}. Press the button again to carry on where it left off.`); break; }
+          if (this.stopRequested) { if (!st.advice) st.lines.push(`Stopped after ${i} of ${list.length}. Press the button again to carry on where it left off.`); break; }
           const eta = made >= 2 ? Math.round(((performance.now() - t0) / made) * (list.length - i) / 60000) : 0;
           st.text = `Recording the set speeches and quick lines… ${i + 1} of ${list.length}${eta ? `, about ${eta} min left` : ""}`;
           st.pct = 30 + Math.round((60 * i) / list.length);
@@ -67,6 +69,12 @@ export class Warmup {
           rendered++; made++;
           const dur = p.pcm.length / p.sampleRate;
           if (dur > 0.5 && !p.cached) { rtfSum += p.ms / 1000 / dur; rtfN++; }
+          // Slow computer: find out after three sentences instead of making the teacher wait half an hour.
+          if (rtfN === 3 && rtfSum / rtfN > 1.5 && (this.tts.activeId === "kokoro" || this.tts.activeId === "piper")) {
+            st.advice = this.tts.activeId === "kokoro" ? "piper" : "elevenlabs";
+            st.lines.push(`This computer makes speech at ${(rtfSum / rtfN).toFixed(1)}× its own length. That is too slow for ${this.tts.activeId === "kokoro" ? "Kokoro" : "Piper"}.`);
+            this.stopRequested = true;
+          }
         }
         st.lines.push(`Recorded ${rendered} sentences${skipped ? ` (${skipped} were already ready)` : ""}.`);
         if (rtfN) {
@@ -75,7 +83,7 @@ export class Warmup {
         }
       }
 
-      const stopped = this.stopRequested;
+      const stopped = this.stopRequested && !st.advice;
       st.phase = "claude"; st.text = "Warming up Claude…"; st.pct = 92; push();
       let claude = "Practice mode (no Claude)";
       if (!this.llm.practice) {
@@ -86,7 +94,7 @@ export class Warmup {
       const summary: WarmSummary = { at: new Date().toISOString(), rendered, skipped, rtf: rtfN ? rtfSum / rtfN : null, provider: this.tts.activeId, claude };
       this.last = summary;
       localStorage.setItem("socrates.warm", JSON.stringify(summary));
-      st.phase = "done"; st.text = stopped ? "Stopped. Quick lines and set speeches recorded so far are kept." : "Socrates is ready."; st.pct = 100; push();
+      st.phase = "done"; st.text = st.advice ? "Socrates needs a faster voice on this computer." : stopped ? "Stopped. Quick lines and set speeches recorded so far are kept." : "Socrates is ready."; st.pct = 100; push();
       return summary;
     } catch (e) {
       st.phase = "error"; st.text = `Could not finish: ${(e as Error).message}`; push();
