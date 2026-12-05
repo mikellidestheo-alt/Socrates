@@ -69,7 +69,7 @@ export interface Settings {
   defaultMode: "approve" | "auto";
   speech: { provider: "webspeech" | "whisper"; lang: string };
   voice: {
-    provider: "phonon" | "kokoro" | "piper" | "browser" | "elevenlabs";
+    provider: "phonon" | "kokoro" | "piper" | "browser" | "elevenlabs" | "azure";
     /** "Deeper, older voice": 0 off, 0.35 light, 0.65 medium, 1 strong (applied after synthesis; D53) */
     older: number;
     /** faint unsteadiness of pitch, 0 or 0.5 */
@@ -78,6 +78,7 @@ export interface Settings {
     piper: { voiceId: string };
     kokoro: { voice: string; speed: number; dtype: "auto" | "q8" | "q4" | "fp32" };
     browser: { voiceNameContains: string[]; rate: number; pitch: number };
+    azure: { voice: string; lang: string; speed: number };
     elevenlabs: { voiceId: string; modelId: string; stability: number; similarityBoost: number; speed: number };
   };
   /** "fast": a recent computer. "budget": an older laptop; shorter answers, a spoken holding line, a lighter voice setting. */

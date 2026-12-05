@@ -39,7 +39,7 @@
     "older": 0,
     "tremor": 0,
     "_older": "Deeper, older voice: 0 off, 0.35 light, 0.65 medium, 1 strong. Lowers the pitch while keeping the voice natural, warms the tone. 'tremor' 0.5 adds a faint unsteadiness. Applied as each sentence plays, so no need to prepare again.",
-    "_provider": "'phonon' (free, natural, fast on any laptop: the default), 'kokoro' (free, natural, slow on a weak laptop), 'piper' (free, fast, plainer), 'browser' (built-in voices, lowest quality), or 'elevenlabs' (paid; see SETUP.md).",
+    "_provider": "'phonon' (free, natural, fast on any laptop: the default), 'kokoro' (free, natural, slow on a weak laptop), 'piper' (free, fast, plainer), 'browser' (built-in voices, lowest quality), 'azure' (free tier, Greek accent; see SETUP.md), or 'elevenlabs' (paid; see SETUP.md).",
     "phonon": {
       "voice": "Hugh",
       "speed": 0.9,
@@ -54,6 +54,12 @@
       "_dtype": "'auto' picks q8 or q4 after a quick speed test on this computer."
     },
     "browser": { "voiceNameContains": ["Google UK English Male", "Daniel", "George", "Male"], "rate": 0.9, "pitch": 0.85 },
+    "azure": {
+      "voice": "el-GR-NestorasNeural",
+      "lang": "",
+      "speed": 0.9,
+      "_azure": "Azure Speech free tier, through the Worker. 'voice' is the Azure voice name; el-GR-NestorasNeural (male) or el-GR-AthinaNeural (female) reading English gives a Greek accent. 'lang' is optional: for a multilingual voice such as en-US-AndrewMultilingualNeural, set 'el-GR' to ask it to read in a Greek accent."
+    },
     "elevenlabs": {
       "voiceId": "",
       "modelId": "eleven_multilingual_v2",

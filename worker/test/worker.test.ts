@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { type Env } from "../src/index.ts";
+import worker, { azureSsml, type Env } from "../src/index.ts";
 
 const ORIGIN = "https://mikellidestheo-alt.github.io";
 
@@ -146,4 +146,48 @@ test("rate limit kicks in", async () => {
     await r.text();
   }
   assert.deepEqual(statuses, [200, 200, 429]);
+});
+
+const azureReq = (body: unknown) =>
+  new Request("https://w.example/tts-azure", {
+    method: "POST",
+    headers: { Origin: ORIGIN, "X-Session-Code": "agora", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+test("azure tts is disabled until key and region are set", async () => {
+  const res = await worker.fetch(azureReq({ text: "Hello", voice: "el-GR-NestorasNeural" }), env());
+  assert.equal(res.status, 404);
+});
+
+test("azure tts validates the voice and builds safe SSML", async () => {
+  const e = env({ AZURE_SPEECH_KEY: "k", AZURE_SPEECH_REGION: "northeurope" });
+  const bad = await worker.fetch(azureReq({ text: "Hello", voice: "x\"><evil" }), e);
+  assert.equal(bad.status, 400);
+  const ssml = azureSsml("A < B & \"C\"", "el-GR-NestorasNeural", undefined, 0.9);
+  assert.ok(ssml.includes("A &lt; B &amp; &quot;C&quot;"));
+  assert.ok(ssml.includes('rate="-10%"'));
+  assert.ok(ssml.includes('<voice name="el-GR-NestorasNeural">'));
+  assert.ok(azureSsml("Hi", "en-US-AndrewMultilingualNeural", "el-GR", 1).includes('<lang xml:lang="el-GR">Hi</lang>'));
+});
+
+test("azure tts sends the key to Azure and returns the audio", async () => {
+  const e = env({ AZURE_SPEECH_KEY: "secretkey", AZURE_SPEECH_REGION: "northeurope" });
+  const real = globalThis.fetch;
+  let seen: { url: string; key: string | null; fmt: string | null } | null = null;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    const h = new Headers(init.headers);
+    seen = { url: String(url), key: h.get("Ocp-Apim-Subscription-Key"), fmt: h.get("X-Microsoft-OutputFormat") };
+    return new Response(new Uint8Array([1, 0, 2, 0]), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const res = await worker.fetch(azureReq({ text: "Hello", voice: "el-GR-NestorasNeural", rate: 0.9 }), e);
+    assert.equal(res.status, 200);
+    assert.equal((await res.arrayBuffer()).byteLength, 4);
+    assert.equal(seen!.url, "https://northeurope.tts.speech.microsoft.com/cognitiveservices/v1");
+    assert.equal(seen!.key, "secretkey");
+    assert.equal(seen!.fmt, "raw-24khz-16bit-mono-pcm");
+  } finally {
+    globalThis.fetch = real;
+  }
 });
