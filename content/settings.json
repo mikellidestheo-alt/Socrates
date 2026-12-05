@@ -1,7 +1,7 @@
 {
   "_help": "Site-wide defaults. Edit in GitHub; the site redeploys automatically. Most of these can also be changed for one session from the control panel's Settings (those changes stay in that browser only). Never put secrets here: this file is public. The session code is typed into the control panel, not stored here.",
 
-  "workerUrl": "",
+  "workerUrl": "https://socrates-trial.mikellidestheo.workers.dev",
   "_workerUrl": "Paste your Cloudflare Worker address here after deploying it (see SETUP.md), e.g. https://socrates.yourname.workers.dev . Leave empty to run in mock mode (canned replies, no key needed).",
 
   "model": "claude-sonnet-5-5",
