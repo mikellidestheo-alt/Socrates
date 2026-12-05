@@ -129,3 +129,30 @@ final stop reason/usage; a small protocol is easier to mock and test.
 
 **D22. ElevenLabs PCM 24 kHz output.** Same sample rate as Kokoro, so one
 lip-sync and playback path serves both.
+
+## Phase 2 decisions (build)
+
+**D23. Face animation is region compositing with flow-morphed blending, not frame swapping.**
+The 17 portraits register to the base within 0.6 px, so the mouth region (prior centre 512,562, half-size 104×92) and the upper-face region (centre 522,340, half-size 142×76) are cut out as 320×420 face crops with soft masks. For each mouth layer the preprocessor computes a dense optical-flow field to the base (and back). The shader blends by moving *both* images half-way along the flow before mixing (`base` sampled at `p + w·G(p)`, layer at `p + (1−w)·F(p)`), which gives in-between mouth shapes instead of a cross-fade ghost. Flow is stored as two 8-bit RG/BA pairs (0 px = 128, ±31 px). Reason: a cross-fade of two mouths looks like double lips; morphing keeps one mouth that opens.
+
+**D24. Fourteen layers.** Mouth (with flows): eh, ah, fv, ee, oo, talk_smile, talk_stern, smile_wry. Upper face: brows_raised, brows_furrowed, eyes_half, eyes_closed, stern_up, wry_up. `talk_smile` is the weakest source image (see Checkpoint 1 note); the mouth shapes still work because the viseme weights are mixed from the others.
+
+**D25. Head turn is 2.5D.** The two turn portraits do not register, so they are not used as frames. A depth map drives a small parallax of the base image (±yaw/pitch), which is enough for "looks at prosecutor / jury / presiding". `mirrorGaze` flips left/right when the projector is on the other side.
+
+**D26. Multi-threaded WebAssembly on GitHub Pages via a service worker.** Pages cannot send the COOP/COEP headers that SharedArrayBuffer needs, so `public/coi-serviceworker.js` (loaded by `src/ui/coi.ts`) re-serves pages with them and reloads once. Vite dev/preview send the headers directly. Reason: Kokoro runs about 3× faster with 4 threads. `?nocoi` disables it for debugging.
+
+**D27. ONNX runtime files are copied into the site** (`tools/copy-ort.mjs` → `public/ort/`, gitignored, run by `predev`/`prebuild`) and the voice worker points at them. Reason: no dependence on a CDN for Kokoro at class time. Piper (via `@diffusionstudio/vits-web`) still fetches its runtime and voice files from public hosts the first time; after "Prepare Socrates" they are cached by the browser, but this is the least certain offline path (documented in SETUP.md).
+
+**D28. Piper added as the second free voice; Kokoro stays the default; the warm-up decides.** Measured in headless Chromium on a 4-core CPU with no GPU: Kokoro q8 makes speech at 2.3–2.9× its own length (0.29–0.74× real time in earlier tests with other thread counts and q4); Piper (`en_GB-alan-medium`) at 0.6–1.2×. A school laptop of the L14 class is likely close to this sandbox, so Kokoro may be too slow for live answers there. "Prepare Socrates" therefore measures the voice after three sentences, and if it exceeds 1.5× it stops and offers a one-click switch to Piper (or tells the teacher to consider ElevenLabs). Reason: the teacher finds out in seconds, on the real machine, instead of mid-trial. The default is not changed in the repository because the brief names Kokoro and the real laptop may handle it.
+
+**D29. Gapless speech by pre-roll.** Sentences are synthesised one at a time, in order. Playback starts as soon as the audio already made is long enough to cover the estimated time to make the rest (`readySec ≥ rtf × remaining`, rtf measured live; 30 s cap). If the voice is faster than real time it starts at once. Reason: a voice slower than real time would otherwise stutter between sentences; a longer initial pause is the lesser evil.
+
+**D30. Lip-sync is text-guided.** The mouth shape comes from the audio energy envelope plus vowel positions taken from the (respelled) text, with m/b/p closures and f/v bumps; ElevenLabs character timings replace the estimate when present. Reason: pure audio analysis cannot tell "ee" from "oo" reliably; text knows. Browser voices (no PCM) drive the mouth procedurally from boundary events.
+
+**D31. Control panel behaviour.** Release of push-to-talk sends immediately (a tick box lets the teacher check the words first). The panel starts in Approve mode. While the projector is live the in-panel preview drops to 8 fps so it does not compete with speech synthesis for the CPU. History is committed to the conversation only on a successful reply, so an aborted or discarded reply never confuses Claude. A real concern (model tag or local keywords) silences Socrates and shows a red banner until the teacher dismisses it.
+
+**D32. Evaluations.** `evals/run.ts` runs the 44 items through the *same* request builder the Worker uses, applies code checks (tag, length for the requested setting, plain speakable text, no AI/modern slips, no emoji, correct safeguard behaviour), and, live, has a separate grader call score six rubric dimensions 1–5 against each item's "expect" line. It stops at a budget (default US$5) and reports estimated cost. It also runs as a manual GitHub Action so the teacher can run it without a terminal.
+
+**D33. Worker deployment is dashboard-first.** Cloudflare "Import a repository" with root directory `worker` (Workers Builds). Secrets are set in the dashboard; no CLI is needed. `ALLOWED_ORIGINS` lives in `worker/wrangler.toml` (dashboard edits to plain variables are overwritten by the next deploy).
+
+**D34. Not built: in-browser Whisper.** The speech-provider setting exists but only Web Speech is implemented. Reason: Whisper in the browser on a weak laptop would add latency exactly where the budget is tightest; it was optional in the brief. Typed input covers the privacy case.
