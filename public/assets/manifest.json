@@ -1,0 +1,133 @@
+{
+ "version": 1,
+ "bust": {
+  "file": "bust.webp",
+  "depth": "depth.webp",
+  "size": [
+   1024,
+   1024
+  ],
+  "bbox": [
+   233,
+   81,
+   785,
+   959
+  ],
+  "pivot": [
+   512,
+   960
+  ]
+ },
+ "crop": {
+  "x": 360,
+  "y": 250,
+  "w": 320,
+  "h": 420
+ },
+ "flowLimit": 31.0,
+ "backdrop": {
+  "file": "backdrop.webp",
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "layers": [
+  {
+   "name": "mouth_eh",
+   "region": "mouth",
+   "file": "layers/mouth_eh.webp",
+   "flow": "layers/mouth_eh.flow.png"
+  },
+  {
+   "name": "mouth_ah",
+   "region": "mouth",
+   "file": "layers/mouth_ah.webp",
+   "flow": "layers/mouth_ah.flow.png"
+  },
+  {
+   "name": "mouth_fv",
+   "region": "mouth",
+   "file": "layers/mouth_fv.webp",
+   "flow": "layers/mouth_fv.flow.png"
+  },
+  {
+   "name": "mouth_ee",
+   "region": "mouth",
+   "file": "layers/mouth_ee.webp",
+   "flow": "layers/mouth_ee.flow.png"
+  },
+  {
+   "name": "mouth_oo",
+   "region": "mouth",
+   "file": "layers/mouth_oo.webp",
+   "flow": "layers/mouth_oo.flow.png"
+  },
+  {
+   "name": "mouth_smile",
+   "region": "mouth",
+   "file": "layers/mouth_smile.webp",
+   "flow": "layers/mouth_smile.flow.png"
+  },
+  {
+   "name": "mouth_stern",
+   "region": "mouth",
+   "file": "layers/mouth_stern.webp",
+   "flow": "layers/mouth_stern.flow.png"
+  },
+  {
+   "name": "mouth_wry",
+   "region": "mouth",
+   "file": "layers/mouth_wry.webp",
+   "flow": "layers/mouth_wry.flow.png"
+  },
+  {
+   "name": "brows_raised",
+   "region": "upper",
+   "file": "layers/brows_raised.webp"
+  },
+  {
+   "name": "brows_furrowed",
+   "region": "upper",
+   "file": "layers/brows_furrowed.webp"
+  },
+  {
+   "name": "eyes_half",
+   "region": "upper",
+   "file": "layers/eyes_half.webp"
+  },
+  {
+   "name": "eyes_closed",
+   "region": "upper",
+   "file": "layers/eyes_closed.webp"
+  },
+  {
+   "name": "stern_up",
+   "region": "upper",
+   "file": "layers/stern_up.webp"
+  },
+  {
+   "name": "wry_up",
+   "region": "upper",
+   "file": "layers/wry_up.webp"
+  }
+ ],
+ "anchors": {
+  "mouth": [
+   512,
+   562
+  ],
+  "eyeL": [
+   455,
+   348
+  ],
+  "eyeR": [
+   570,
+   348
+  ],
+  "brow": [
+   522,
+   320
+  ]
+ }
+}
