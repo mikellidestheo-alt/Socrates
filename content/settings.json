@@ -55,10 +55,10 @@
     },
     "browser": { "voiceNameContains": ["Google UK English Male", "Daniel", "George", "Male"], "rate": 0.9, "pitch": 0.85 },
     "azure": {
-      "voice": "el-GR-NestorasNeural",
-      "lang": "",
+      "voice": "en-GB-RyanMultilingualNeural",
+      "lang": "el-GR",
       "speed": 0.9,
-      "_azure": "Azure Speech free tier, through the Worker. 'voice' is the Azure voice name; el-GR-NestorasNeural (male) or el-GR-AthinaNeural (female) reading English gives a Greek accent. 'lang' is optional: for a multilingual voice such as en-US-AndrewMultilingualNeural, set 'el-GR' to ask it to read in a Greek accent."
+      "_azure": "Azure Speech free tier, through the Worker. 'voice': a multilingual voice reads the English with the accent of 'lang' (el-GR = Greek). Default en-GB-RyanMultilingualNeural; the Worker falls back to en-US-AndrewMultilingualNeural if Ryan is refused. The Worker also lowers the pitch 8%, uses 'speed' for the rate (0.9 = 10% slower), removes markdown and stage directions, and pauses at ellipses and dashes (D59). For the older Greek voice set voice el-GR-NestorasNeural and lang blank."
     },
     "elevenlabs": {
       "voiceId": "",

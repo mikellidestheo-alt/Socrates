@@ -23,6 +23,13 @@ export function loadSettings(): Settings {
   // The Worker address is part of the site, not a personal choice: always use the site's own value,
   // so a browser that saved a blank (or old) address earlier cannot fall back to practice mode.
   if ((defaults as unknown as Settings).workerUrl) s.workerUrl = (defaults as unknown as Settings).workerUrl;
+  // Browsers that saved the first Azure set-up (Greek voice reading English, no accent language) move to
+  // the multilingual voice with a Greek accent (D59). A different voice chosen on purpose is kept.
+  const az = s.voice?.azure;
+  if (az && az.voice === "el-GR-NestorasNeural" && !az.lang) {
+    const d = (defaults as unknown as Settings).voice.azure;
+    az.voice = d.voice; az.lang = d.lang;
+  }
   return s;
 }
 

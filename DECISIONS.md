@@ -261,3 +261,13 @@ The teacher wanted an English voice with a Greek accent. Phonon and Kokoro voice
 D58 follow-up: "Azure Speech 429" while preparing. Preparing sends one request per sentence, faster than the Worker's 30 a minute and Azure's free tier (about 20 a minute). The Azure provider now keeps to 17 requests a minute and, if told to slow down, waits and retries (up to 5 times); the Worker passes Azure's 429 through as a 429. Preparing the whole set takes several minutes once; the audio is cached afterwards. Live replies are a few sentences and are not slowed.
 
 D58 follow-up 2: the teacher found names (Socrates) and small words ("as") wrong on the Greek voice, which reads English by Greek rules, and asked for no phonetic instructions on it. With the Azure voice selected the shared respelling list is not applied at all: the voice gets the plain spelling. `content/pronunciations.json` has an `azure` list, empty by default, for a single word that may still need help. Phonon, Kokoro and the others are unchanged. Subtitles never change.
+
+## D59. Azure voice: multilingual Ryan with a Greek accent, cleaned and paced SSML
+The teacher specified the Azure voice in detail. `worker/src/ssml.ts` (`buildSocratesSsml`) now builds every Azure request, so set speeches and live replies are treated the same:
+- **Voice:** `en-GB-RyanMultilingualNeural`; if Azure refuses it (a 4xx other than 401/403/429), the Worker retries once with `en-US-AndrewMultilingualNeural`.
+- **Accent and delivery:** the text sits inside `<lang xml:lang="el-GR">` (multilingual voices only), within `<prosody rate="-10%" pitch="-8%">`. The rate follows the Speaking speed setting, so the default 0.9 gives −10%.
+- **Clean text:** markdown removed (bold kept as words; `*stage directions*`, `[bracketed directions]`, our `[[tags]]`, links, code, list markers dropped), then XML-escaped (`& < > " '`). A line that is only a stage direction plays as 0.3 s of silence and is not sent.
+- **Pacing:** `...`, `…`, `—` and `--` become `<break time="350ms"/>`.
+- **Audio format:** kept as raw 24 kHz 16-bit PCM, not MP3: the projector plays PCM and the lip-sync analyses it directly, so nothing else in playback changes.
+- Saved browser settings still on the first set-up (Nestoras, no accent language) move to the new default; the audio cache key changed (`azure2`), so lines are recorded afresh. The "Deeper, older voice" setting still applies on top, so with both on the voice is lower still.
+- Tested with mocked Azure replies only; the real voice has not been heard in this environment.

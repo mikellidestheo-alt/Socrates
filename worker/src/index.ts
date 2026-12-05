@@ -29,6 +29,7 @@ import {
   validateChatRequest,
   type ChatRequest,
 } from "./claude.ts";
+import { buildSocratesSsml, DEFAULT_VOICE, FALLBACK_VOICE, stripForSpeech } from "./ssml.ts";
 
 export interface Env {
   ANTHROPIC_API_KEY?: string;
@@ -326,16 +327,11 @@ async function handleTts(req: Request, env: Env, origin: string | null): Promise
 
 // ───────────────────────────── /tts-azure ─────────────────────────────
 
-interface AzureRequest { text: string; voice: string; lang?: string; rate?: number }
+interface AzureRequest { text: string; voice?: string; lang?: string; rate?: number }
 
-const xmlEscape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-/** The SSML sent to Azure. With `lang`, the voice is asked to read the text in that language (accent). */
+/** Kept for older callers and tests: the SSML for one line. */
 export function azureSsml(text: string, voice: string, lang: string | undefined, rate: number): string {
-  const pct = Math.round((Math.min(1.3, Math.max(0.6, rate)) - 1) * 100);
-  const inner = lang ? `<lang xml:lang="${lang}">${xmlEscape(text)}</lang>` : xmlEscape(text);
-  const voiceLang = voice.split("-").slice(0, 2).join("-");
-  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${voiceLang}"><voice name="${voice}"><prosody rate="${pct >= 0 ? "+" : ""}${pct}%">${inner}</prosody></voice></speak>`;
+  return buildSocratesSsml(text, { voice, lang: lang ?? "", speed: rate });
 }
 
 async function handleTtsAzure(req: Request, env: Env, origin: string | null): Promise<Response> {
@@ -352,23 +348,35 @@ async function handleTtsAzure(req: Request, env: Env, origin: string | null): Pr
   if (!body || typeof body.text !== "string" || !body.text.trim() || body.text.length > 1500) {
     return json(400, { error: { code: "bad_text", message: "text must be 1–1500 characters." } }, origin);
   }
-  if (typeof body.voice !== "string" || !/^[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9]{3,40}Neural$/.test(body.voice)) {
+  const voice = body.voice ?? DEFAULT_VOICE;
+  if (typeof voice !== "string" || !/^[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9]{3,40}Neural$/.test(voice)) {
     return json(400, { error: { code: "bad_voice", message: "voice is invalid." } }, origin);
   }
   if (body.lang !== undefined && body.lang !== "" && !/^[a-z]{2,3}-[A-Z]{2}$/.test(String(body.lang))) {
     return json(400, { error: { code: "bad_lang", message: "lang is invalid." } }, origin);
   }
-  const ssml = azureSsml(body.text, body.voice, body.lang || undefined, Number(body.rate) || 1);
-  const upstream = await fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
-    method: "POST",
-    headers: {
-      "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY,
-      "Content-Type": "application/ssml+xml",
-      "X-Microsoft-OutputFormat": "raw-24khz-16bit-mono-pcm",
-      "User-Agent": "socrates-trial",
-    },
-    body: ssml,
-  });
+  if (!stripForSpeech(body.text)) {
+    return json(400, { error: { code: "bad_text", message: "Nothing left to say after removing stage directions." } }, origin);
+  }
+  const lang = typeof body.lang === "string" && body.lang ? body.lang : undefined;   // undefined: el-GR for multilingual voices
+  const call = (v: string) =>
+    fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: "POST",
+      headers: {
+        "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY!,
+        "Content-Type": "application/ssml+xml",
+        // raw PCM: the projector plays it and the lip-sync analyses it directly
+        "X-Microsoft-OutputFormat": "raw-24khz-16bit-mono-pcm",
+        "User-Agent": "socrates-trial",
+      },
+      body: buildSocratesSsml(body.text, { voice: v, lang, speed: Number(body.rate) || 0.9 }),
+    });
+  let upstream = await call(voice);
+  // Ryan's multilingual voice is not offered everywhere: fall back to Andrew's
+  if (!upstream.ok && voice === DEFAULT_VOICE && upstream.status >= 400 && upstream.status < 500 && ![401, 403, 429].includes(upstream.status)) {
+    console.log(`azure voice ${voice} refused (http_${upstream.status}); trying ${FALLBACK_VOICE}`);
+    upstream = await call(FALLBACK_VOICE);
+  }
   if (!upstream.ok || !upstream.body) {
     console.log(`azure tts error: http_${upstream.status}`);
     if (upstream.status === 429) return json(429, { error: { code: "rate_limited", message: "Azure Speech is busy; try again shortly." } }, origin);
