@@ -238,3 +238,10 @@ The teacher asked for a timer and a vote count. A new card, "Court clock and vot
 - **Votes:** two rounds, Verdict (Guilty / Not guilty) and Penalty (Prosecution's penalty / Socrates's proposal), each with +1, −1 and undo. The summary says who wins and by how many; a verdict tie reads "Tied: in ancient Athens a tied vote acquitted"; a penalty tie says there is no majority and to vote again.
 - **Record in transcript** writes the result as an event line, then offers a button to go to the next stage (guilty → penalty, not guilty → acquittal, penalty → final words). "Clear this vote" asks first when more than three votes are counted.
 - **Persistence:** state is in localStorage `socrates.court.v1`, and the countdown is timestamp-based, so a refresh keeps it running. Control panel only: nothing is shown on the projector and nothing is sent to Claude.
+
+## D56. Greek-stress respellings for every voice
+The teacher heard names pronounced wrongly and asked for Greek stress throughout, "Socrates" included (so-KRAH-tees). The respelling list `content/pronunciations.json` is applied before any voice (Phonon, Kokoro, browser, ElevenLabs), so one list serves all.
+- Measured on Phonon Hugh (loudness peaks per syllable): the old "Sock-ra-teez" stressed the first syllable. "suh-krah-tees" gives a weak first syllable and a strong "krah". Rule used: stressed syllable spelled with a full vowel, earlier syllables short and weak (suh, ah, eh).
+- All 44 existing entries re-spelled this way; added Anytus, Meletus, Lycon, Leon, Homer, Odysseus, Sparta, Archon, drachma. English words (Athens, Greek, hemlock, sophist, Apology, Olympic) stay as they are.
+- Stress was measured on Phonon only; the other voices were not measured. Anything still wrong can be tuned on the Voice audition page and copied here.
+- Spellings edited on the audition page are saved in the browser (`socrates.pron.v1`) and override this file; clear them there to use the new list.
