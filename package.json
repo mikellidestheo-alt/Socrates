@@ -1,0 +1,28 @@
+{
+  "name": "socrates-on-trial",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A live, voice-driven marble Socrates for a school trial simulation.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types \"tests/*.test.ts\"",
+    "assets": "python3 tools/preprocess_assets.py",
+    "eval": "node --experimental-strip-types evals/run.ts",
+    "eval:mock": "node --experimental-strip-types evals/run.ts --mock"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "kokoro-js": "^1.2.1"
+  },
+  "devDependencies": {
+    "@types/dom-speech-recognition": "^0.0.12",
+    "@types/node": "^22.10.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

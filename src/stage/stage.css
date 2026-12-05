@@ -1,0 +1,26 @@
+@import "@fontsource/cormorant-garamond/500.css";
+@import "@fontsource/cormorant-garamond/500-italic.css";
+html, body { margin: 0; height: 100%; background: #0b0908; overflow: hidden; }
+body.projector { cursor: none; }
+body.projector.show-cursor { cursor: default; }
+#stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #0b0908; }
+#subtitle {
+  position: fixed; left: 50%; bottom: 3.4vh; transform: translateX(-50%);
+  width: min(78vw, 1500px); text-align: center;
+  font-family: "Cormorant Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+  font-weight: 500; font-size: clamp(22px, 3.1vh, 46px); line-height: 1.28; letter-spacing: 0.01em;
+  color: #f3e9d6; text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 18px rgba(0,0,0,.65);
+  opacity: 0; transition: opacity .35s ease; pointer-events: none;
+}
+#subtitle.on { opacity: 1; }
+#begin {
+  position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #0b0908; color: #b9a98c;
+  font: italic 500 clamp(22px, 3vh, 34px)/1 "Cormorant Garamond", Georgia, serif; letter-spacing: .12em; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; z-index: 5; transition: opacity .5s ease;
+}
+#begin:hover span { color: #f3e9d6; }
+#begin.gone { opacity: 0; pointer-events: none; }
+
+#scrim { position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; pointer-events: none; opacity: 0; transition: opacity .35s ease;
+  background: linear-gradient(to top, rgba(8,6,5,.82), rgba(8,6,5,.45) 55%, rgba(8,6,5,0)); }
+#scrim.on { opacity: 1; }
