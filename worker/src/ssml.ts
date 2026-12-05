@@ -50,6 +50,30 @@ export function addPauses(escaped: string): string {
     .trim();
 }
 
+/**
+ * Inside a Greek-accent block, a free-standing word of one or two Latin letters ("by", "as", "I") is read
+ * as an abbreviation, letter by letter. Runs of such words are given back to the voice's own English, so the
+ * result is sibling <lang> elements, never nested ones. Input is escaped text with our <break/> tags; entity
+ * names (&lt;) and contractions (it&apos;s) are left alone.
+ */
+export function accentWithShortWordsInEnglish(escaped: string, accent: string, english: string): string {
+  const short = /(?<![\w&;])[A-Za-z]{1,2}(?:\s+[A-Za-z]{1,2})*(?![\w;&])/g;
+  const parts: string[] = [];
+  let last = 0;
+  for (const m of escaped.matchAll(short)) {
+    const i = m.index ?? 0;
+    const before = escaped.slice(last, i);
+    if (before.trim()) parts.push(`<lang xml:lang="${accent}">${before}</lang>`);
+    else if (before) parts.push(before);
+    parts.push(`<lang xml:lang="${english}">${m[0]}</lang>`);
+    last = i + m[0].length;
+  }
+  const rest = escaped.slice(last);
+  if (rest.trim()) parts.push(`<lang xml:lang="${accent}">${rest}</lang>`);
+  else if (rest) parts.push(rest);
+  return parts.join("");
+}
+
 export function rateFromSpeed(speed = 0.9): string {
   const pct = Math.round((Math.min(1.3, Math.max(0.6, speed)) - 1) * 100);
   return `${pct >= 0 ? "+" : ""}${pct}%`;
@@ -61,8 +85,9 @@ export function buildSocratesSsml(text: string, opts: SsmlOptions = {}): string 
   const multilingual = /Multilingual/i.test(voice);
   const lang = opts.lang !== undefined ? opts.lang : multilingual ? DEFAULT_ACCENT : "";
   const body = addPauses(xmlEscape(stripForSpeech(text)));
-  const inner = lang ? `<lang xml:lang="${lang}">${body}</lang>` : body;
   const docLang = voice.split("-").slice(0, 2).join("-");
+  const english = docLang.startsWith("en-") ? docLang : "en-GB";
+  const inner = !lang ? body : multilingual && !lang.startsWith("en-") ? accentWithShortWordsInEnglish(body, lang, english) : `<lang xml:lang="${lang}">${body}</lang>`;
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="${docLang}">`
     + `<voice name="${voice}"><prosody rate="${rateFromSpeed(opts.speed)}" pitch="${opts.pitch ?? "-8%"}">${inner}</prosody></voice></speak>`;
 }
