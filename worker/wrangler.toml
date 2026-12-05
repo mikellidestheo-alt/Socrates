@@ -1,0 +1,29 @@
+# Cloudflare Worker for Socrates on Trial.
+# Deploy steps are in SETUP.md. Secrets are NOT in this file:
+#   ANTHROPIC_API_KEY, SESSION_CODE, (later) ELEVENLABS_API_KEY
+# are set in the Cloudflare dashboard (Worker → Settings → Variables and Secrets).
+
+name = "socrates-trial"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# The GitHub Pages site (and any other site) allowed to call this Worker.
+# localhost is always allowed for development.
+ALLOWED_ORIGINS = "https://mikellidestheo-alt.github.io"
+MAX_TOKENS_CAP = "1200"
+RATE_LIMIT_PER_MIN = "30"
+
+# Optional: Cloudflare's built-in rate limiter. The Worker already limits each
+# client to RATE_LIMIT_PER_MIN in memory; uncomment for a global limit.
+# [[ratelimits]]
+# name = "RATE_LIMITER"
+# namespace_id = "1001"
+#   [ratelimits.simple]
+#   limit = 60
+#   period = 60
+
+[observability]
+enabled = true
+head_sampling_rate = 1
