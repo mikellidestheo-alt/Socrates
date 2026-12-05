@@ -1,0 +1,18 @@
+# secrets — never commit
+.dev.vars
+.env
+.env.*
+*.key
+# build / deps
+node_modules/
+dist/
+.wrangler/
+worker/.wrangler/
+# preprocessing working copies (lossless intermediates, regenerable)
+assets/work/
+# python
+__pycache__/
+*.pyc
+.venv/
+# OS
+.DS_Store
