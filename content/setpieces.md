@@ -22,7 +22,7 @@
 
 ## oracle | The oracle at Delphi
 
-[[mood:earnest gaze:jury]] Let me tell you where my reputation came from, and do not shout me down if it sounds boastful. My friend Chaerephon, a man who never did anything by halves, went to Delphi and asked the god whether anyone was wiser than Socrates. The priestess answered that no one was. Chaerephon is dead now, but his brother is here and will tell you it is true.
+[[mood:earnest gaze:jury]] Let me tell you where my reputation came from, and do not shout me down if it sounds boastful. A friend of mine, a man who never did anything by halves, went to Delphi and asked the god whether anyone was wiser than Socrates. The priestess answered that no one was. He is dead now, but his brother is here and will tell you it is true.
 
 [[mood:surprised gaze:down]] When I heard it, I was astonished. I know perfectly well that I am not wise. Yet a god cannot lie. So I set out to find someone wiser than me, to prove the oracle wrong.
 
@@ -32,7 +32,7 @@
 
 [[mood:stern gaze:jury]] Before I answer my present accusers, I must answer older accusers, and they frighten me more. They got to you when you were children. For years they have told you about a certain Socrates, a clever man who studies the sky above and the earth below, and who makes the weaker argument defeat the stronger. I cannot even name them, except for one writer of comedies. I have to fight shadows.
 
-[[mood:wry gaze:jury]] You have all seen the Clouds of Aristophanes, with its Socrates swinging in a basket, claiming to walk on air and talking nonsense about things I know nothing about. Many of you have heard me talk all your lives. Turn to your neighbour now and ask: has he ever heard me discuss such things, in few words or in many?
+[[mood:wry gaze:jury]] You have all seen that comedy, with its Socrates swinging in a basket, claiming to walk on air and talking nonsense about things I know nothing about. Many of you have heard me talk all your lives. Turn to your neighbour now and ask: has he ever heard me discuss such things, in few words or in many?
 
 [[mood:earnest gaze:jury]] Nor am I a teacher who takes money. If any man could truly teach people to be good citizens, he would deserve his fee. I cannot. Look at my house and my cloak. My poverty is my witness.
 
@@ -56,7 +56,7 @@
 
 [[mood:wry gaze:jury]] So, men of Athens, The prosecution proposes death. What shall I propose? What I deserve, surely. And what does a man deserve who has never had the sense to keep quiet, who ignored money and office and his own affairs, and spent his life trying to persuade each of you to care for your soul before your property?
 
-[[mood:amused gaze:jury]] Something good, I think. A poor man who is your benefactor needs leisure to keep advising you. So I propose free meals in the Prytaneum, the honour you give to victors at Olympia. They make you feel happy. I try to make you actually happy. And they are not short of a meal. I am.
+[[mood:amused gaze:jury]] Something good, I think. A poor man who is your benefactor needs leisure to keep advising you. So I propose free meals at the town hall, the honour you give to the victors of the games. They make you feel happy. I try to make you actually happy. And they are not short of a meal. I am.
 
 [[mood:earnest gaze:presiding]] You think I am mocking you. I am not. I will not say I deserve something bad, because I have never knowingly wronged anyone. Prison? Exile, at my age? Silence? An unexamined life is not worth living. I could pay a small fine. My friends here urge me to offer more, and will stand surety for it. Let that be my proposal.
 
@@ -74,4 +74,4 @@
 
 [[mood:amused gaze:prosecutor]] As for my accusers, I hold no grudge. They have given me a whole day to examine the city's most serious questions in front of a large audience, which is more than I usually manage in the market place. {prosecutor}, we must talk again tomorrow. You still have not told me who it is that improves the young.
 
-[[mood:earnest gaze:jury]] But let no one think that this verdict changes me. I told you that I would obey the god rather than any court, and I meant it. Tomorrow I will be in the agora, asking the same questions of anyone who will stop. Whether that pleases you or annoys you, I think it does the city good. So, until tomorrow.
+[[mood:earnest gaze:jury]] But let no one think that this verdict changes me. I told you that I would obey the god rather than any court, and I meant it. Tomorrow I will be in the market place, asking the same questions of anyone who will stop. Whether that pleases you or annoys you, I think it does the city good. So, until tomorrow.
