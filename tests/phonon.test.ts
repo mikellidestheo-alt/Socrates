@@ -13,3 +13,14 @@ test("word times spread over the characters of each word", () => {
   assert.ok(t.start[12] > 0.5 && t.start[12] < 1.0);
   assert.ok(t.start.every((x) => Number.isFinite(x)));   // gaps filled
 });
+
+import { buildDirective } from "../src/shared/prompt.ts";
+test("plain answers: the directive leaves out court officials", () => {
+  const roles = { prosecutors: ["Meletus"], presidingTitle: "Archon", juryAddress: "men of Athens" } as never;
+  const base = { phase: "free", speaker: "other", inputType: "question", length: "short", roles } as never;
+  const normal = buildDirective(base);
+  const plain = buildDirective({ ...(base as object), plain: true } as never);
+  assert.match(normal, /Court officials today/);
+  assert.doesNotMatch(plain, /Court officials today|Meletus/);
+  assert.match(plain, /plain answer/);
+});

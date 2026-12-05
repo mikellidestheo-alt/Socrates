@@ -4,6 +4,7 @@ import { content } from "../shared/content.ts";
 import { loadSettings, saveSettings, resetSettings } from "../shared/settings.ts";
 import { MOODS, PHASES, type Mood, type PhaseId, type Settings, type SpeakerKind } from "../shared/types.ts";
 import { fillPlaceholders } from "../shared/parse.ts";
+import { loadPronunciations } from "../shared/pronounce.ts";
 import { Stage } from "../stage/stage.ts";
 import { Session, type Turn } from "./session.ts";
 import { StageLink } from "./stagelink.ts";
@@ -27,7 +28,7 @@ const mirror = () => localStorage.getItem(MIRROR_KEY) === "1";
 // ───────── core objects ─────────
 const link = new StageLink();
 const llm = new LlmSelector(getSettings);
-const tts = new TtsEngine(settings, content.pronunciations, { url: () => llm.url(), code: () => getSessionCode() || "dev" });
+const tts = new TtsEngine(settings, loadPronunciations(content.pronunciations), { url: () => llm.url(), code: () => getSessionCode() || "dev" });
 const session = new Session(() => renderLog());
 const orch = new Orchestrator({ settings: getSettings, session, tts, link, llm: () => llm.provider() });
 const warm = new Warmup(tts, llm, getSettings);
@@ -220,6 +221,7 @@ function openSettings() {
   $<HTMLSelectElement>("s-model").innerHTML = settings.modelOptions.map((m) => `<option>${esc(m)}</option>`).join("");
   val("s-model").value = settings.model;
   val("s-code").value = getSessionCode(); val("s-worker").value = settings.workerUrl;
+  $<HTMLInputElement>("s-plain").checked = !!settings.plainAnswers;
   val("s-perf").value = settings.performance; val("s-voice").value = settings.voice.provider; val("s-speed").value = String(settings.voice.provider === "phonon" ? settings.voice.phonon.speed : settings.voice.kokoro.speed); val("s-phvoice").value = settings.voice.phonon.voice;
   val("s-kvoice").value = settings.voice.kokoro.voice; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId;
   val("s-subs").checked = settings.subtitles; val("s-mirror").checked = mirror();
@@ -235,6 +237,7 @@ $("s-save").addEventListener("click", (e) => {
   s.roles.juryAddress = val("s-jury").value.trim() || "men of Athens";
   s.model = val("s-model").value;
   s.workerUrl = val("s-worker").value.trim();
+  s.plainAnswers = $<HTMLInputElement>("s-plain").checked;
   s.performance = val("s-perf").value as Settings["performance"];
   s.voice.provider = val("s-voice").value as Settings["voice"]["provider"];
   const speed = Math.min(1.3, Math.max(0.77, Number(val("s-speed").value) || 0.9));

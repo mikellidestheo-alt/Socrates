@@ -39,6 +39,8 @@ export interface TurnInfo {
   length: ReplyLength;
   roles: Roles;
   prosecutorName?: string;
+  /** Just answer: do not name prosecutors, officials or the jury. */
+  plain?: boolean;
   moodOverride?: Mood | "";
   /** free text the teacher can attach, e.g. "The class voted twelve to eight to convict." */
   note?: string;
@@ -64,7 +66,9 @@ export function buildDirective(t: TurnInfo): string {
     "[Turn instructions]",
     `Phase: ${phase.instruction}`,
     `Speaker: ${speakerText(t)}.`,
-    `Court officials today: prosecutors ${t.roles.prosecutors.join(", ")}; presiding official: the ${t.roles.presidingTitle}. Address the jury as "${t.roles.juryAddress}".`,
+    t.plain
+      ? "Style: plain answer. Simply answer what was said, in character. Do not name any prosecutor, the presiding official or the jury, and do not address the court; speak directly to the person who spoke."
+      : `Court officials today: prosecutors ${t.roles.prosecutors.join(", ")}; presiding official: the ${t.roles.presidingTitle}. Address the jury as "${t.roles.juryAddress}".`,
     `Reply length: ${LENGTH_TEXT[t.length]}.`,
   ];
   if (t.inputType === "commentary") lines.push("Turn type: respond to what was said (it was testimony or a speech, not a question).");
