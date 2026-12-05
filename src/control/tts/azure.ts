@@ -1,6 +1,14 @@
 import type { PcmProvider, PcmResult, ProgressInfo } from "./types.ts";
 import type { WorkerLink } from "./elevenlabs.ts";
 
+/** Azure's free tier allows about 20 requests a minute; the Worker allows 30. */
+const MAX_PER_MIN = 17;
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => { clearTimeout(t); reject(new DOMException("Aborted", "AbortError")); }, { once: true });
+  });
+
 export interface AzureConfig { voice: string; lang: string; speed: number }
 
 /**
@@ -28,14 +36,33 @@ export class AzureProvider implements PcmProvider {
     onProgress({ status: "Azure Speech ready", pct: 100 });
   }
 
+  /** Start times of recent requests: the free tier allows about 20 a minute, so stay under that. */
+  private sent: number[] = [];
+  private async pace(signal?: AbortSignal) {
+    for (;;) {
+      const now = Date.now();
+      this.sent = this.sent.filter((t) => now - t < 60_000);
+      if (this.sent.length < MAX_PER_MIN) { this.sent.push(now); return; }
+      await sleep(this.sent[0] + 60_000 - now + 50, signal);
+    }
+  }
+
   async synth(text: string, signal?: AbortSignal): Promise<PcmResult> {
-    const res = await fetch(this.link.url() + "/tts-azure", {
-      method: "POST",
-      signal,
-      headers: { "Content-Type": "application/json", "X-Session-Code": this.link.code() },
-      body: JSON.stringify({ text, voice: this.cfg.voice, lang: this.cfg.lang || undefined, rate: this.cfg.speed }),
-    });
-    if (!res.ok) throw new Error(`Azure Speech ${res.status}`);
+    let res: Response | null = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await this.pace(signal);
+      res = await fetch(this.link.url() + "/tts-azure", {
+        method: "POST",
+        signal,
+        headers: { "Content-Type": "application/json", "X-Session-Code": this.link.code() },
+        body: JSON.stringify({ text, voice: this.cfg.voice, lang: this.cfg.lang || undefined, rate: this.cfg.speed }),
+      });
+      if (res.status !== 429) break;
+      // told to slow down (by Azure or the Worker): wait and try again
+      const wait = Number(res.headers.get("Retry-After")) || 8;
+      await sleep(Math.min(30, wait) * 1000, signal);
+    }
+    if (!res || !res.ok) throw new Error(res && res.status === 429 ? "Azure Speech is busy (too many requests); wait a minute and try again" : `Azure Speech ${res?.status}`);
     const buf = await res.arrayBuffer();
     const dv = new DataView(buf);
     const pcm = new Float32Array(Math.floor(buf.byteLength / 2));

@@ -371,6 +371,7 @@ async function handleTtsAzure(req: Request, env: Env, origin: string | null): Pr
   });
   if (!upstream.ok || !upstream.body) {
     console.log(`azure tts error: http_${upstream.status}`);
+    if (upstream.status === 429) return json(429, { error: { code: "rate_limited", message: "Azure Speech is busy; try again shortly." } }, origin);
     return json(502, { error: { code: `tts_http_${upstream.status}`, message: "Azure Speech returned an error." } }, origin);
   }
   return new Response(upstream.body, {
