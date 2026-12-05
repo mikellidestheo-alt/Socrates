@@ -50,7 +50,7 @@ async function startPreview() {
     link.configure(settings.stage, mirror());
     link.send({ t: "subtitles", on: settings.subtitles });
     (window as unknown as { __preview: Stage }).__preview = preview;
-    if (preview.renderMode !== "full") orch.notice("info", `The preview is using the ${preview.renderMode} picture on this computer (${preview.renderNotes.join(" | ")}).`);
+    if (preview.renderMode !== "full") orch.notice("info", `The preview is using the original bust on this computer (${preview.renderNotes.join(" | ")}).`);
   } catch (e) {
     console.error("[preview]", e);
     orch.notice("warn", "The small preview could not start on this computer: " + (e instanceof Error ? e.message : String(e)));

@@ -25,7 +25,7 @@ async function main() {
     // shown only on the Begin screen (before the class sees anything), so the teacher can report it
     const d = document.createElement("small");
     d.className = "diag";
-    d.textContent = `Picture: ${stage.renderMode} mode. ` + stage.renderNotes.join(" | ");
+    d.textContent = "Showing the original bust. " + stage.renderNotes.join(" | ");
     begin.appendChild(d);
   }
   bus.on((m) => stage.apply(m as ToStage));

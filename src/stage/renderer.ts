@@ -75,6 +75,90 @@ void main() {
   gl_Position = vec4(p.xy, 0.0, 1.0);
 }`;
 
+/** The face shader exactly as it was before the second image set (used by the original-bust fallback). */
+const FS_BUST_ORIGINAL = `#version 300 es
+precision highp float;
+precision highp sampler2DArray;
+in vec2 v_uv;
+out vec4 o;
+uniform sampler2D u_bust;
+uniform sampler2D u_depth;
+uniform sampler2DArray u_layers;
+uniform sampler2DArray u_flows;
+uniform vec4 u_crop;          // x,y,w,h in bust px
+uniform float u_flowLimit;
+uniform float u_w[16];
+uniform int u_nMouth;         // layers [0, nMouth) are flowed mouth layers
+uniform int u_nLayers;
+uniform float u_yaw, u_pitch, u_flicker, u_lampX;
+uniform float u_rimBoost;
+
+vec2 decode(vec2 v) { return (v - 0.5) * 2.0 * u_flowLimit; }
+
+void main() {
+  vec2 uv = v_uv;
+  // ---- 2.5D head turn: shift by depth ----
+  float d = texture(u_depth, uv).r;
+  vec2 par = vec2(u_yaw * 0.022, -u_pitch * 0.016) * (d - 0.42);
+  vec2 uvp = uv - par;
+  vec2 pxp = uvp * 1024.0;
+  vec2 cuv = (pxp - u_crop.xy) / u_crop.zw;
+  bool inCrop = cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0;
+
+  // ---- mouth: morph-blend. base is warped toward each active viseme, layers toward base ----
+  vec2 disp = vec2(0.0);
+  float tot = 0.0;
+  vec3 acc = vec3(0.0);
+  if (inCrop) {
+    for (int i = 0; i < 16; i++) {
+      if (i >= u_nMouth) break;
+      float w = u_w[i];
+      if (w < 0.003) continue;
+      float m = texture(u_layers, vec3(cuv, float(i))).a;
+      if (m < 0.002) continue;
+      vec4 fl = texture(u_flows, vec3(cuv, float(i)));
+      vec2 F = decode(fl.rg);   // base -> layer
+      vec2 G = decode(fl.ba);   // layer -> base
+      disp += w * m * G;
+      vec2 lc = cuv + (1.0 - w) * F * m / u_crop.zw;
+      acc += w * m * texture(u_layers, vec3(lc, float(i))).rgb;
+      tot += w * m;
+    }
+  }
+  vec4 b = texture(u_bust, uvp + disp / 1024.0);
+  vec3 col = b.rgb;
+  if (tot > 1.0) { acc /= tot; tot = 1.0; }
+  col = col * (1.0 - tot) + acc;
+
+  // ---- upper face layers: brows, frown, eyes (eyes last) ----
+  if (inCrop) {
+    for (int i = 0; i < 16; i++) {
+      if (i < u_nMouth) continue;
+      if (i >= u_nLayers) break;
+      float w = u_w[i];
+      if (w < 0.003) continue;
+      vec4 L = texture(u_layers, vec3(cuv, float(i)));
+      col = mix(col, L.rgb, clamp(w * L.a, 0.0, 1.0));
+    }
+  }
+
+  // ---- oil-lamp lighting using normals from the synthetic depth ----
+  vec2 e = vec2(1.5 / 1024.0);
+  float dx = texture(u_depth, uvp + vec2(e.x, 0.0)).r - texture(u_depth, uvp - vec2(e.x, 0.0)).r;
+  float dy = texture(u_depth, uvp + vec2(0.0, e.y)).r - texture(u_depth, uvp - vec2(0.0, e.y)).r;
+  vec3 n = normalize(vec3(-dx * 9.0, dy * 9.0, 1.0));
+  vec3 L = normalize(vec3(-0.55 + 0.25 * u_lampX + u_yaw * 0.25, 0.55 + u_pitch * 0.10, 0.62));
+  vec3 L0 = normalize(vec3(-0.55, 0.55, 0.62));
+  float shade = mix(1.0, clamp(dot(n, L) / max(dot(vec3(0.0, 0.0, 1.0), L0), 0.2), 0.7, 1.35), 0.45);
+  col *= shade;
+  col *= vec3(1.07, 0.98, 0.86) * u_flicker * 0.98;
+  // cool rim on the shadow side of the silhouette
+  float rim = smoothstep(0.30, 0.0, d) * b.a;
+  col += vec3(0.10, 0.14, 0.20) * rim * u_rimBoost;
+  col = clamp(col, 0.0, 1.0);
+  o = vec4(col * b.a, b.a);   // premultiplied
+}`;
+
 const fsBust = (MAX_LAYERS: number) => `#version 300 es
 precision highp float;
 precision highp sampler2DArray;
@@ -233,7 +317,9 @@ export class StageRenderer {
 
   private maxLayers: number;
 
-  constructor(private canvas: HTMLCanvasElement, private assets: LoadedAssets, maxLayers = MAX_LAYERS) {
+  /** `original`: draw the original 14-layer bust with the original shader (fallback). */
+  constructor(private canvas: HTMLCanvasElement, private assets: LoadedAssets, original = false) {
+    const maxLayers = original ? 16 : MAX_LAYERS;
     this.maxLayers = maxLayers;
     if (assets.manifest.layers.length > maxLayers) throw new Error(`too many layers: ${assets.manifest.layers.length} > ${maxLayers}`);
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, premultipliedAlpha: false, powerPreference: "high-performance" });
@@ -242,7 +328,7 @@ export class StageRenderer {
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.lost = true; });
     canvas.addEventListener("webglcontextrestored", () => { this.lost = false; this.init(); });
     this.progBack = program(gl, VS_QUAD, FS_BACKDROP);
-    this.progBust = program(gl, VS_BUST, fsBust(maxLayers));
+    this.progBust = program(gl, VS_BUST, original ? FS_BUST_ORIGINAL : fsBust(maxLayers));
     this.progVig = program(gl, VS_VIG, FS_VIG);
     this.progDust = (() => {
       const p = gl.createProgram()!;

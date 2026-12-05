@@ -1,6 +1,5 @@
 import { loadAssets, type LoadedAssets } from "./assets.ts";
 import { StageRenderer } from "./renderer.ts";
-import { Canvas2DRenderer } from "./renderer2d.ts";
 import { Animator } from "./animator.ts";
 import { Player } from "./player.ts";
 import { Subtitles } from "./subtitles.ts";
@@ -22,9 +21,9 @@ export interface StageOptions {
 
 /** The projector scene: renderer + animator + audio player + subtitles. */
 export class Stage {
-  private r!: StageRenderer | Canvas2DRenderer;
-  /** which picture is running: full (all layers), basic (first image set), simple (no WebGL) */
-  renderMode: "full" | "basic" | "simple" = "full";
+  private r!: StageRenderer;
+  /** which face is running: full (all layers) or original (the bust as it was before the second image set) */
+  renderMode: "full" | "original" = "full";
   /** why the better pictures could not start, for the teacher to report */
   renderNotes: string[] = [];
   private a!: Animator;
@@ -62,8 +61,8 @@ export class Stage {
 
   async init() {
     this.assets = await loadAssets(this.opts.assetsUrl);
-    // Three ways to draw, best first; each failure is noted so the teacher can report it.
-    const q = location.search;
+    // The full face first; if this computer cannot draw it, the original bust exactly as it was
+    // before the second image set (same layers, same shader). Failures are noted for the teacher.
     const fail = (what: string, e: unknown) => {
       const msg = e instanceof Error ? e.message : String(e);
       console.error(`[stage] ${what} failed:`, e);
@@ -71,26 +70,14 @@ export class Stage {
     };
     const full = this.assets;
     try {
-      if (/[?&](basicface|flatface)\b/.test(q)) throw new Error("skipped by the address");
+      if (/[?&]originalface\b/.test(location.search)) throw new Error("skipped by the address");
       this.r = new StageRenderer(this.opts.canvas, full);
       this.renderMode = "full";
     } catch (e) {
-      fail("full face", e);
-      try {
-        if (/[?&]flatface\b/.test(q)) throw new Error("skipped by the address");
-        this.assets = legacyAssets(full);
-        this.r = new StageRenderer(this.opts.canvas, this.assets, 16);
-        this.renderMode = "basic";
-      } catch (e2) {
-        fail("basic face", e2);
-        // A canvas that has given out a WebGL context cannot draw in 2D: use a fresh one.
-        const fresh = this.opts.canvas.cloneNode(false) as HTMLCanvasElement;
-        this.opts.canvas.replaceWith(fresh);
-        this.opts.canvas = fresh;
-        this.assets = legacyAssets(full);
-        this.r = new Canvas2DRenderer(fresh, this.assets);
-        this.renderMode = "simple";
-      }
+      fail("new face", e);
+      this.assets = legacyAssets(full);
+      this.r = new StageRenderer(this.opts.canvas, this.assets, true);   // throws on to the caller if even this fails
+      this.renderMode = "original";
     }
     this.a = new Animator(this.assets.manifest);
     this.applyConfig(this.opts.settings, this.opts.mirrorGaze, this.opts.audio);
