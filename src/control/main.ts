@@ -7,6 +7,7 @@ import { fillPlaceholders } from "../shared/parse.ts";
 import { loadPronunciations } from "../shared/pronounce.ts";
 import { Stage } from "../stage/stage.ts";
 import { Session, type Turn } from "./session.ts";
+import { CourtClock } from "./courtclock.ts";
 import { StageLink } from "./stagelink.ts";
 import { TtsEngine } from "./tts/index.ts";
 import { LlmSelector, getSessionCode, setSessionCode } from "./llm/index.ts";
@@ -150,7 +151,14 @@ function fillSpeakers() {
 }
 phaseSel.value = orch.phase;
 $<HTMLSelectElement>("length").value = orch.length;
-phaseSel.addEventListener("change", () => orch.setPhase(phaseSel.value as PhaseId));
+const clock = new CourtClock({
+  root: $("courtclock"),
+  getPhase: () => orch.phase,
+  setStage: (p) => { orch.setPhase(p); phaseSel.value = p; clock.onStage(p); },
+  record: (text) => session.add({ kind: "event", phase: orch.phase, text }),
+});
+clock.onStage(orch.phase);
+phaseSel.addEventListener("change", () => { orch.setPhase(phaseSel.value as PhaseId); clock.onStage(phaseSel.value as PhaseId); });
 speakerSel.addEventListener("change", () => {
   const v = speakerSel.value;
   if (v.startsWith("p")) { orch.speaker = "prosecutor"; orch.prosecutorIndex = Number(v.slice(1)); } else orch.speaker = v as SpeakerKind;
