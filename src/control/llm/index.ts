@@ -25,7 +25,10 @@ export class LlmSelector {
     if (u) return u;
     return this.devProxy ? import.meta.env.BASE_URL.replace(/\/$/, "") + "/api" : "";
   }
-  get practice() { return !this.url(); }
+  /** Practice mode: no Worker address, or the teacher switched the header toggle to Practice. */
+  get practice() { return !this.getSettings().useClaude || !this.url(); }
+  /** true when a Worker address (or dev proxy) exists, so the switch can go to Claude. */
+  get canUseClaude() { return !!this.url(); }
   provider(): ChatProvider { return this.practice ? this.mock : this.worker; }
   get workerProvider() { return this.worker; }
 

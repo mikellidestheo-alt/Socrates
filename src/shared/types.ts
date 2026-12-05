@@ -55,6 +55,8 @@ export interface FallbackGroup {
 
 export interface Settings {
   workerUrl: string;
+  /** false = practice mode (canned replies) even when a Worker address is set. The header switch changes it. */
+  useClaude: boolean;
   model: string;
   modelOptions: string[];
   effort: "low" | "medium" | "high";

@@ -160,6 +160,13 @@ $<HTMLSelectElement>("length").addEventListener("change", (e) => { orch.length =
 moodSel.addEventListener("change", () => { orch.moodOverride = moodSel.value as Mood | ""; });
 $<HTMLInputElement>("note").addEventListener("input", (e) => { orch.note = (e.target as HTMLInputElement).value; });
 $("crossBtn").addEventListener("click", () => void orch.crossExamine());
+function setClaude(on: boolean) {
+  if (on && !llm.canUseClaude) { orch.notice("warn", "There is no Worker address yet. Open Settings, paste the Worker address and your session code, then press Claude again."); render(); return; }
+  const s = structuredClone(settings); s.useClaude = on; applySettings(s);
+  orch.notice("info", on ? "Claude is on: Socrates now writes real answers. Check the Claude light is green." : "Practice mode is on: replies are canned, free and need no internet. Press Claude to go live.");
+}
+$("modePractice").addEventListener("click", () => setClaude(false));
+$("modeClaude").addEventListener("click", () => setClaude(true));
 $("modeApprove").addEventListener("click", () => { orch.mode = "approve"; render(); });
 $("modeAuto").addEventListener("click", () => { orch.mode = "auto"; render(); });
 $<HTMLInputElement>("subsToggle").addEventListener("change", (e) => {
@@ -305,7 +312,7 @@ function setLight(id: string, s: "ok" | "warn" | "bad" | "info" | "", text: stri
   li.querySelector("span")!.textContent = text; li.title = title || text;
 }
 function lights() {
-  if (llm.practice) setLight("lt-claude", "info", "Claude · practice", "Replies are canned. Add the Worker address in Settings to use Claude.");
+  if (llm.practice) setLight("lt-claude", "info", "Claude · practice", settings.useClaude ? "Replies are canned. Add the Worker address in Settings to use Claude." : "Practice mode is on. Press Claude at the top to use the real AI.");
   else if (orch.llmHealth === "error") setLight("lt-claude", "bad", "Claude · problem", "The last request failed.");
   else if (orch.llmHealth === "slow") setLight("lt-claude", "warn", "Claude · slow");
   else setLight("lt-claude", claudeHealth.s === "ok" ? "ok" : claudeHealth.s === "bad" ? "bad" : "", claudeHealth.text);
@@ -340,6 +347,8 @@ function render() {
   $("talkState").textContent = orch.waitingForVoice && st === "speaking" ? "Preparing the voice…" : STATE_TEXT[st] ?? st;
   const ps = $("previewState"); ps.textContent = STATE_TEXT[st] ?? st; ps.dataset.s = st;
   ptt.setAttribute("aria-pressed", String(pttActive));
+  $("modePractice").setAttribute("aria-pressed", String(llm.practice));
+  $("modeClaude").setAttribute("aria-pressed", String(!llm.practice));
   $("modeApprove").setAttribute("aria-pressed", String(orch.mode === "approve"));
   $("modeAuto").setAttribute("aria-pressed", String(orch.mode === "auto"));
   $("modeAuto").dataset.warn = "true";
@@ -405,7 +414,7 @@ async function boot() {
   await llm.detectDevProxy();
   void checkClaude();
   void startPreview();
-  if (llm.practice) orch.notice("info", "Practice mode: replies are canned. Add the Worker address in Settings to use Claude.");
+  if (llm.practice) orch.notice("info", settings.useClaude ? "Practice mode: replies are canned. Add the Worker address in Settings to use Claude." : "Practice mode is on: replies are canned. Press Claude at the top to go live.");
   // If the voice was prepared before, load it quietly now so the first reply is not delayed.
   if (warm.last && tts.active.kind === "pcm") void tts.init(() => {}).then(render).catch(() => {});
   setInterval(() => { render(); preview?.setMaxFps(link.projectorAlive ? 8 : 30); }, 1000);
