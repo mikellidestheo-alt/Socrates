@@ -1,0 +1,150 @@
+{
+  "_help": "Fixes names that speech recognition commonly mishears. Each correct spelling lists known mishearings (matched ignoring capitals and punctuation). On top of these lists, the app also fixes near-misses automatically when a heard word is very close in sound and spelling to a name below (set 'fuzzy' to false to turn that off). Add new mishearings as you notice them in rehearsal. Fuzzy matching only ever applies to words that are not ordinary English words, so real words are never changed.",
+  "fuzzy": true,
+  "fuzzyMaxDistance": 2,
+  "fuzzyMinLength": 5,
+  "names": {
+    "Meletus": [
+      "Militus",
+      "Miletus",
+      "Melitus",
+      "Meletus's",
+      "Melletus",
+      "Mel it us",
+      "mellitus",
+      "melatus",
+      "Malitis"
+    ],
+    "Anytus": [
+      "Annie tus",
+      "Anitus",
+      "Anytus's",
+      "any truss",
+      "Annie toss",
+      "anitas",
+      "any thus"
+    ],
+    "Lycon": [
+      "Lie con",
+      "Lycan",
+      "Lykon",
+      "Lie kon"
+    ],
+    "Chaerephon": [
+      "Chairephon",
+      "Cherephon",
+      "Kerafon",
+      "Chair a phone",
+      "carry phone",
+      "Chaerephon's",
+      "Keraphon",
+      "Cherry phone"
+    ],
+    "Delphi": [
+      "Delfy",
+      "Del fi",
+      "Delphie",
+      "Delfi",
+      "Dolphy"
+    ],
+    "daimonion": [
+      "demon ion",
+      "dimonion",
+      "daemonion",
+      "diamonion",
+      "die moaning on",
+      "demonion",
+      "daemon",
+      "daimon"
+    ],
+    "Alopece": [
+      "Alopecia",
+      "Alo pece",
+      "Alopeke",
+      "a lot peace"
+    ],
+    "Aristophanes": [
+      "Aristophanies",
+      "Aristophenes",
+      "Aristofanes",
+      "Harry stop on ease",
+      "Aristophane"
+    ],
+    "Socrates": [
+      "Sock rates",
+      "Socrates's",
+      "Sokrates"
+    ],
+    "Xanthippe": [
+      "Zantippy",
+      "Xantippe",
+      "Xanthipe",
+      "Zanthippe",
+      "Santippe"
+    ],
+    "Critias": [
+      "Kritias",
+      "Critius",
+      "Creatias"
+    ],
+    "Alcibiades": [
+      "Alcibiadis",
+      "Alki bee Addis",
+      "Al Sibiades",
+      "Alcibiadies"
+    ],
+    "Prytaneum": [
+      "Pritaneum",
+      "Prytanium",
+      "Pretty an eum",
+      "Prytaneion"
+    ],
+    "Anaxagoras": [
+      "Anaxogoras",
+      "Anne Axe Agoras",
+      "Anaxegoras"
+    ],
+    "Potidaea": [
+      "Potidea",
+      "Potty dear",
+      "Potedaea"
+    ],
+    "Amphipolis": [
+      "Amphipolice",
+      "Amfipolis"
+    ],
+    "Delium": [
+      "Dillium"
+    ],
+    "Arginusae": [
+      "Arginusai",
+      "Arginussae",
+      "Argenussae",
+      "Argi news a"
+    ],
+    "Euthyphro": [
+      "Euthyfro",
+      "Youth if row",
+      "Euthafro"
+    ],
+    "Xenophon": [
+      "Zenophon",
+      "Xenofon",
+      "Zeno phone"
+    ],
+    "Phaenarete": [
+      "Phaenarite",
+      "Fanarete",
+      "Phenarete"
+    ],
+    "Sophroniscus": [
+      "Sofroniscus",
+      "Sophroniskos"
+    ],
+    "Leon of Salamis": [
+      "Leon of salami",
+      "Leon of Salami's",
+      "Leon of Salam is"
+    ]
+  }
+}

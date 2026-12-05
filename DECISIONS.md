@@ -1,0 +1,131 @@
+# Decisions log
+
+Each decision has a one-line reason. Newest at the bottom of each section.
+
+## Images
+
+**D1. Final image mapping (verified by eye, not by filename order).** Flow did
+*not* return the images in prompt order. Each file was inspected at full size
+and in close-up mouth/eye contact sheets, and checked for alignment against
+`base` (ECC affine; correlation shown).
+
+| Original file (assets/original/) | Mapped name (assets/mapped/) | What it shows | ECC vs base |
+|---|---|---|---|
+| 499766578_1796462901355181.jpg | base.jpg | front, mouth closed, neutral | — |
+| 141504231_1796462908222800.jpg | mouth_eh.jpg | lips parted, teeth just visible | 0.999 |
+| 555343030_1796462915186173.jpg | mouth_ah.jpg | mouth wide open | 0.988 |
+| 246429364_1796462922647186.jpg | mouth_fv.jpg | lower lip tucked under upper teeth | 0.997 |
+| 501287629_1796462928890662.jpg | mouth_ee.jpg | lips spread, cheeks raised | 0.995 |
+| 126763103_1796462935462615.jpg | talk_stern.jpg | narrowed eyes, lowered brows, mouth slightly open | 0.996 |
+| 430348776_1796462943151571.jpg | eyes_closed.jpg | eyes closed | 0.999 |
+| 250208176_1796462947964304.jpg | turn_right.jpg | ~30° head turn, face towards viewer's right | 0.855 ✗ |
+| 426741038_1796462953673692.jpg | brows_furrowed.jpg | brows drawn down and together | 0.995 |
+| 457394982_1796462958096109.jpg | turn_left.jpg | ~12° head turn, face towards viewer's left | 0.901 ✗ |
+| 815977137_1796462962194256.jpg | stern.jpg | deep frown, vertical furrows | 0.997 |
+| 599414000_1796462966874859.jpg | eyes_half.jpg | lids half lowered | 0.998 |
+| 761082405_1796462970992020.jpg | smile_wry.jpg | closed-mouth smile | 0.997 |
+| 434499211_1796462975289180.jpg | mouth_oo.jpg | lips pursed and rounded | 0.994 |
+| 526755548_1796462980310160.jpg | talk_smile.jpg | mouth open mid-speech, very slight smile | 0.993 |
+| 671722419_1796462984905526.jpg | brows_raised.jpg | brows high, forehead lines, eyes wide | 0.998 |
+| 277215905_1796462992666106.jpg | backdrop_court.jpg | colonnade interior, warm light | — |
+
+Reason: the hint list in the brief was explicitly "not a fact"; 9 of 17 differ
+from it.
+
+**D2. turn_left / turn_right named from the viewer's point of view** (turn_left
+= face points to the viewer's left). Reason: the renderer works in screen
+space; it's unambiguous for anyone looking at the projector.
+
+**D3. Head turns are not composited from the turn images.** They are a
+different pose (ECC 0.86 / 0.90, ~20 px vertical shift on the large one), so
+region blending would tear. Turns are made with a 2.5D parallax warp plus a
+lighting shift, as the brief allows. The turn images are kept for reference.
+
+**D4. `brows_furrowed` = the milder frown, `stern` = the deeper one.** Reason:
+"thinking" needs a concentrated, not angry, look; "stern" is the mood
+expression.
+
+**D5. `talk_smile` is a weak smile.** It is used as the "speaking, amused"
+base at partial weight, combined with `smile_wry` when the mood is wry/amused.
+Regeneration is optional (see Checkpoint 1 notes in PROGRESS.md).
+
+**D6. Ship at native 1024 px, no upscaling.** Reason: the bust appears at about
+1.1× on a 1080p projector, which looks fine; upscaling a JPEG adds no detail
+and only enlarges artefacts. The GPU does the final scaling.
+
+**D7. Lossless working copies.** Each JPEG is decoded once to float arrays in
+`assets/work/` (gitignored, regenerable); all registration and masking use
+those. Only the final export encodes (WebP).
+
+## Sources
+
+**D8. Diogenes Laertius from the C. D. Yonge translation (Gutenberg #57342).**
+Reason: it is the public-domain translation on Gutenberg; the Hicks Loeb
+translation is not there.
+
+**D9. Key passages are verbatim and machine-checked.** `tools/check_quotes.py`
+confirms every quotation in `content/sources/key-passages.md` exists in the
+source texts (85/85). Reason: "no fabricated quotes" must be enforceable, not
+just requested.
+
+**D10. Follow Plato where Plato and Xenophon disagree** (the divine sign only
+ever forbids). Reason: the brief specifies it, and Plato's Apology is the main
+source; the persona may acknowledge the difference if pressed.
+
+## Architecture
+
+**D11. Plain WebGL2, not PixiJS.** One custom compositing shader with a texture
+atlas and per-layer masks; PixiJS would add weight and an abstraction to work
+around.
+
+**D12. Audio plays in the window that draws the face.** One AudioContext
+clock drives both sound and visemes, so they cannot drift. The control panel
+synthesises and posts PCM to the stage window.
+
+**D13. Client builds the system prompt; the Worker guards the door.** Content
+must be editable in GitHub and redeploy with Pages, so prompts are built in the
+browser from `content/`. The Worker enforces the session code, origin, model
+allowlist, token cap, request-size limit and rate limit. The Anthropic Console
+monthly spend limit is the final backstop (in SETUP.md).
+
+**D14. Per-turn directives go in a mid-conversation `system` message**, not in
+the top-level system prompt. Reason: the large persona+sources prefix stays
+byte-identical for the whole session, so prompt caching keeps hitting; the
+conversation stays append-only.
+
+**D15. "No extended thinking" per model.** Sonnet 5.5 rejects
+`thinking: disabled`; its off setting is `{type: "between_tools"}` (valid at
+effort high or below), used with `effort: "low"`. Haiku 5.5 uses
+`{type: "disabled"}` + low. Opus 5.5 can't disable thinking, so it runs at low
+effort. No `temperature` (rejected on these models). Phase 2 evals compare
+`between_tools` with adaptive-at-low on Sonnet for quality vs time to first
+token.
+
+**D16. 1-hour cache TTL on the system prompt.** Trial sessions have pauses
+longer than five minutes (jury deliberation); a 1-hour entry survives them. The
+2× write happens once per session. "Prepare Socrates" pre-warms it with a
+`max_tokens: 0` request.
+
+**D17. Server-side refusal fallback on Sonnet/Opus** (`fallbacks: "default"`,
+beta `server-side-fallback-2026-07-01`), none on Haiku (not supported there).
+Any final `refusal` is treated like a network failure: holding line + flag.
+
+**D18. Safeguarding is model-flagged first, keyword-flagged second.** The
+persona tells Claude to output only `[[safeguard]]` for a real-harm concern;
+the app also runs a small local keyword check on the transcript. Both raise an
+alert on the control panel; neither speaks.
+
+**D19. Push-to-talk is ignored while Socrates is speaking.** The panel flashes
+"Socrates is speaking — Esc to stop". Reason: the brief forbids listening
+during speech (echo through the PA).
+
+**D20. Mock mode lives in the browser.** The Pages site works end to end with
+no key and no Worker (canned, phase-aware replies), so rehearsal and demos
+never depend on the network.
+
+**D21. Worker streams a compact SSE protocol** (`text`, `done`, `error`
+events), not raw Anthropic events. Reason: the browser needs only text and the
+final stop reason/usage; a small protocol is easier to mock and test.
+
+**D22. ElevenLabs PCM 24 kHz output.** Same sample rate as Kokoro, so one
+lip-sync and playback path serves both.

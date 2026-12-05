@@ -1,0 +1,65 @@
+{
+  "_help": "Site-wide defaults. Edit in GitHub; the site redeploys automatically. Most of these can also be changed for one session from the control panel's Settings (those changes stay in that browser only). Never put secrets here: this file is public. The session code is typed into the control panel, not stored here.",
+
+  "workerUrl": "",
+  "_workerUrl": "Paste your Cloudflare Worker address here after deploying it (see SETUP.md), e.g. https://socrates.yourname.workers.dev . Leave empty to run in mock mode (canned replies, no key needed).",
+
+  "model": "claude-sonnet-5-5",
+  "modelOptions": ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"],
+  "_model": "Sonnet 5.5 is the default: best balance of quality and speed. Haiku 5.5 is fastest and cheapest. Opus 5.5 is the most capable but slower.",
+  "effort": "low",
+  "thinking": "off",
+  "_thinking": "'off' = no extended thinking (fastest). 'adaptive' lets the model think briefly when it wants to. Live replies should stay 'off'.",
+
+  "replyLength": "normal",
+  "maxTokens": { "short": 300, "normal": 500, "long": 900 },
+  "firstTokenTimeoutMs": 8000,
+  "_firstTokenTimeoutMs": "If Claude has not started replying within this time, Socrates says a holding line and the request is retried once.",
+
+  "roles": {
+    "prosecutors": ["Meletus", "Anytus", "Lycon"],
+    "presidingTitle": "Archon",
+    "juryAddress": "men of Athens"
+  },
+
+  "defaultPhase": "opening",
+  "defaultMode": "approve",
+  "_defaultMode": "'approve' (teacher checks every reply before it is spoken) or 'auto'. The panel always starts in Approve mode for safety unless this is changed.",
+
+  "speech": {
+    "provider": "webspeech",
+    "lang": "en-GB",
+    "_provider": "'webspeech' uses Chrome's recognition (audio is sent to Google). 'whisper' runs in the browser (private, slower, needs a one-off download)."
+  },
+
+  "voice": {
+    "provider": "kokoro",
+    "_provider": "'kokoro' (free, runs in the browser), 'browser' (built-in voices, lowest quality), or 'elevenlabs' (paid; see SETUP.md).",
+    "kokoro": {
+      "voice": "bm_george",
+      "speed": 0.9,
+      "dtype": "auto",
+      "_dtype": "'auto' picks q8 or q4 after a quick speed test on this computer."
+    },
+    "browser": { "voiceNameContains": ["Google UK English Male", "Daniel", "George", "Male"], "rate": 0.9, "pitch": 0.85 },
+    "elevenlabs": {
+      "voiceId": "",
+      "modelId": "eleven_multilingual_v2",
+      "stability": 0.55,
+      "similarityBoost": 0.75,
+      "speed": 0.95
+    }
+  },
+
+  "subtitles": true,
+
+  "stage": {
+    "quality": "auto",
+    "dust": true,
+    "parallax": true,
+    "lampFlicker": 0.025,
+    "vignette": 0.55,
+    "backdropBlur": 1.0,
+    "_quality": "'auto' lowers render resolution slightly if the laptop struggles to keep 60 frames per second."
+  }
+}
