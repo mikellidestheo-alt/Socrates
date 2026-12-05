@@ -45,7 +45,7 @@ Without steps 2 and 3 the site still works in **practice mode** (canned replies)
    - Press **Save and Deploy**. If the build sits on *Initializing* for many minutes, cancel it and retry later; Cloudflare's build service is sometimes slow. A Worker that is already live keeps working.
 4. Open the Worker → **Settings**. Use the **top** section, **Runtime variables and secrets** (Production tab), not the *Build variables and secrets* further down: only the top one reaches the running Worker. Add two items, type **Secret**:
    - `ANTHROPIC_API_KEY` = the key from step 2. Copy the whole key, nothing before or after it.
-   - `SESSION_CODE` = a code word only you know, for example `olive-owl-42`. Anyone who finds the Worker address without the code gets nothing.
+   - `SESSION_CODE` = a code word only you know: three unrelated words and a number work well. Do not copy an example from anywhere, and never write it in a file on GitHub. Anyone who finds the Worker address without the code gets nothing.
    Then press **Deploy** so the Worker picks them up.
 5. Copy the Worker's address from the top of its page. It looks like `https://socrates-trial.something.workers.dev`.
 6. Check it: open that address followed by `/health`. You should see `"ok":true,"chat":true`. (`"chat":false` means the key is missing: see step 4.) Opening the bare address shows *Unknown route*: that is normal, the Worker has no page of its own. The app is always opened from the GitHub address.
