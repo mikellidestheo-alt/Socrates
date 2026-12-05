@@ -21,6 +21,10 @@
     <h2>Phonon <span class="chip">recommended: fast on any laptop</span></h2>
     <p class="muted">Phonon 31M by Gradium (Apache 2.0). About 44 MB the first time, kept in this browser afterwards. The voices are listed closest to Kokoro’s George first (measured on pitch, steadiness and tone colour).</p>
     <div class="row"><button id="phLoad" class="btn primary">Load Phonon</button><button id="georgeBtn" class="btn" disabled title="Plays Kokoro's George for comparison (needs the Kokoro model below)">▶ Kokoro George, for comparison</button></div>
+    <div class="olderRow"><label for="phOlder"><b>Deeper, older voice</b></label>
+      <select id="phOlder"><option value="0">Off</option><option value="0.35">Light</option><option value="0.65">Medium</option><option value="1">Strong</option></select>
+      <label class="olderTremor"><input id="phTremor" type="checkbox" /> faint tremor of age</label>
+      <span class="muted">Applies to every ▶ Play below, and is saved with “Use this”.</span></div>
     <div id="phStatus" class="status muted" role="status"></div>
     <table id="phGrid"><thead><tr><th>Voice</th><th>Speed 0.85</th><th>Speed 0.90</th><th>Speed 1.00</th><th></th></tr></thead><tbody></tbody></table>
     <p id="phChosen" class="muted"></p>

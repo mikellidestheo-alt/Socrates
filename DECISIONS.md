@@ -219,3 +219,12 @@ The teacher's recording showed the mouth gap still too light, with overlaps. Two
 
 ## D52. No smiles
 At the teacher's request the smile shapes are no longer used. "Wry" now shows as a one-sided raised brow, "amused" as slightly raised brows with one lifted a little more, and neither changes the mouth. The moods stay in the prompt and the tags; the smile layers stay in the assets but are never given weight.
+
+## D53. "Deeper, older voice"
+The teacher asked for an older, wiser-sounding Socrates. `src/control/tts/voicefx.ts` post-processes the synthesised speech:
+- **Pitch:** lowered by TD-PSOLA (YIN-style pitch tracking on an 8 kHz copy; marks on waveform peaks; Hann windows of two periods). This keeps each period's waveform, so the formants stay put: a deeper man, not a slowed recording. Duration is unchanged, so subtitles and word timings still fit.
+- **Warmth:** a low shelf at 220 Hz up and a high shelf at 3.8 kHz down.
+- **Tremor:** optional, about 9 cents at 5.2 Hz.
+- **Levels:** off / light / medium / strong (0 / 0.35 / 0.65 / 1, up to −2.4 semitones, +3.5 dB / −4.5 dB).
+
+Measured on Phonon Hugh, the median F0 goes 132 → 127 / 121 / 116 Hz, with the formant envelope peaks unmoved (checked on the reference clip: about 240 / 1300 / 2300 Hz before and after). It costs about 60 ms per 4 s of speech. The effect is applied in `TtsEngine.prepare` after the cache (the cache keeps the plain voice), before lip-sync analysis, so changing the setting needs no re-preparation. Controls: Settings (Deeper, older voice; faint tremor) and the Voice audition page (applies to ▶ Play and is saved with "Use this"). Default off.
