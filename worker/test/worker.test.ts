@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker, { azureSsml, type Env } from "../src/index.ts";
-import { accentWithShortWordsInEnglish, buildSocratesSsml, stripForSpeech } from "../src/ssml.ts";
+import { accentWithShortWordsInEnglish, addDeliberatePauses, buildSocratesSsml, stripForSpeech } from "../src/ssml.ts";
 
 const ORIGIN = "https://mikellidestheo-alt.github.io";
 
@@ -207,7 +207,7 @@ test("Socrates SSML: live text is cleaned, escaped and paced", () => {
   assert.equal(stripForSpeech(live), "Tell me, Meletus... who improves the young — the many <or> the one? It's simple & clear.");
   const x = buildSocratesSsml(live);
   const plain = x.replace(/<lang xml:lang="[^"]+">|<\/lang>/g, "");
-  assert.ok(plain.includes('Tell me, Meletus <break time="350ms"/> who improves the young <break time="350ms"/> the many &lt;or&gt; the one? It&apos;s simple &amp; clear.'), plain);
+  assert.ok(plain.includes('Tell me, <break time="150ms"/> Meletus <break time="350ms"/> who improves the young <break time="350ms"/> the many &lt;or&gt; the one? It&apos;s simple &amp; clear.'), plain);
   assert.ok(!x.includes("strokes") && !x.includes("*") && !x.includes("[pauses]"));
   assert.ok(buildSocratesSsml("Wait… what?").includes('Wait <break time="350ms"/> what?'));
   assert.equal(stripForSpeech("*nods slowly*"), "");
@@ -225,7 +225,45 @@ test("azure tts falls back to Andrew when Ryan is refused", async () => {
   try {
     const res = await worker.fetch(azureReq({ text: "Hello there." }), e);
     assert.equal(res.status, 200);
-    assert.deepEqual(voices, ["en-GB-RyanMultilingualNeural", "en-US-AndrewMultilingualNeural"]);
+    // Ryan with the full SSML, Ryan plain (in case Azure refused the silence controls), then Andrew
+    assert.deepEqual(voices, ["en-GB-RyanMultilingualNeural", "en-GB-RyanMultilingualNeural", "en-US-AndrewMultilingualNeural"]);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("short words: runs grouped, entities and contractions untouched, no nesting", () => {
+  const out = accentWithShortWordsInEnglish("It&apos;s up to me &lt;b&gt; and I am", "el-GR", "en-GB");
+  assert.ok(out.includes('<lang xml:lang="en-GB">up to me</lang>'), out);
+  assert.ok(out.includes("It&apos;s") && out.includes("&lt;b&gt;"), out);
+  assert.ok(out.includes('<lang xml:lang="en-GB">I am</lang>'), out);
+  assert.ok(!/<lang[^>]*>[^<]*<lang/.test(out.replace(/<\/lang>/g, "")) || !out.includes("<lang xml:lang=\"el-GR\"><lang"), out);
+  assert.equal(accentWithShortWordsInEnglish("Wisdom.", "el-GR", "en-GB"), '<lang xml:lang="el-GR">Wisdom.</lang>');
+});
+
+test("intonation: Azure silence controls and deliberate beats", () => {
+  const x = buildSocratesSsml("Tell me, Meletus: who improves the young?");
+  assert.ok(x.includes('<voice name="en-GB-RyanMultilingualNeural"><mstts:silence type="Leading-exact" value="40ms"/>'), x);
+  assert.ok(x.includes('<mstts:silence type="Comma-exact" value="170ms"/>') && x.includes('<mstts:silence type="Tailing-exact" value="280ms"/>'));
+  assert.equal(addDeliberatePauses("Tell me, Meletus: who?"), 'Tell me, <break time="150ms"/> Meletus: <break time="200ms"/> who?');
+  assert.equal(addDeliberatePauses("But tell me, friend."), 'But tell me, <break time="150ms"/> friend.');
+  assert.equal(addDeliberatePauses("Athens, my city."), "Athens, my city.");
+  assert.equal(addDeliberatePauses("At 3:30 we met."), "At 3:30 we met.");
+});
+
+test("azure tts retries without silence controls if Azure refuses them", async () => {
+  const e = env({ AZURE_SPEECH_KEY: "k", AZURE_SPEECH_REGION: "northeurope" });
+  const real = globalThis.fetch;
+  const bodies: string[] = [];
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    const b = String(init.body); bodies.push(b);
+    return b.includes("mstts:silence") ? new Response("bad", { status: 400 }) : new Response(new Uint8Array([0, 0]), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const res = await worker.fetch(azureReq({ text: "Tell me, friend." }), e);
+    assert.equal(res.status, 200);
+    assert.equal(bodies.length, 2);
+    assert.ok(bodies[1].includes("RyanMultilingual") && !bodies[1].includes("mstts:silence") && !bodies[1].includes('break time="150ms"'));
   } finally {
     globalThis.fetch = real;
   }

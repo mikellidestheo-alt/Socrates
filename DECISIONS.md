@@ -273,3 +273,12 @@ The teacher specified the Azure voice in detail. `worker/src/ssml.ts` (`buildSoc
 - Tested with mocked Azure replies only; the real voice has not been heard in this environment.
 
 D59 follow-up: in the Greek-accent block the voice spelled out two-letter words ("by", "as") letter by letter, as if they were abbreviations. Runs of one- and two-letter words are now given to the voice's own English (`<lang xml:lang="en-GB">`) as sibling `<lang>` elements, while the rest keeps `el-GR`. Escaped entities and contractions (it's, don't) are left whole. Cache key `azure3`, so lines are recorded again.
+
+## D60. More natural intonation on the Azure voice
+Azure's neural voices take their intonation from punctuation and from Azure's own silence controls; forcing pitch curves tends to sound robotic. `worker/src/ssml.ts` now:
+- adds `mstts:silence` to every line: 40 ms lead-in, 280 ms tail (the sentences are spoken one request at a time, so this lets them run on like one speech), 170 ms at commas and 300 ms at semicolons;
+- adds a 150 ms beat after an opening phrase ("Tell me,", "Well,", "Consider,", "My friend,", "Good juror,") and 200 ms after a colon, so his questioning sounds deliberate;
+- keeps the ellipsis and dash pauses (350 ms) and the −10% rate and −8% pitch.
+If Azure refuses the SSML with these extras (a 4xx), the Worker repeats the line once without them, then falls back to Andrew. Cache key `azure4`.
+Not done: per-mood delivery (wry, grave) and paragraph-level flow. Both would change how lines are prepared and cached and risk the free-tier limit; revisit if the delivery still sounds flat.
+Tested with mocked Azure replies only.
