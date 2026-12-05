@@ -1,10 +1,11 @@
 /**
- * "Deeper, older voice" (DECISIONS.md D53): post-processing of synthesised speech.
+ * "Deeper, older voice" (DECISIONS.md D53, D54): post-processing of synthesised speech.
  *
- *  - pitch lowered by TD-PSOLA (pitch-synchronous overlap-add). The waveform of each pitch period
- *    is kept, only the spacing between periods grows, so the vocal-tract resonances (formants) stay
- *    where they were: the voice sounds like a deeper man, not a slowed-down recording.
- *    Duration is unchanged, so subtitles and word timings still fit.
+ *  - pitch lowered by resampling (which lowers pitch and slows the speech) followed by WSOLA
+ *    time-compression back to the original length. WSOLA needs no pitch tracking, so it does not
+ *    roughen the voice the way pitch-synchronous methods do when a cycle is misjudged (D54).
+ *    The vocal resonances drop by the same small ratio (up to 13% at "strong"), which reads as a
+ *    larger, older man. Duration is unchanged, so subtitles and word timings still fit.
  *  - warmth: a gentle low-shelf boost and a softened top (RBJ biquads).
  *  - an optional faint tremor (slow pitch wobble), which suggests age.
  *
@@ -32,7 +33,7 @@ export function fxParams(amount: number, tremor = 0) {
 export function applyVoiceFx(pcm: Float32Array, sr: number, opts: VoiceFxOptions): Float32Array {
   const p = fxParams(opts.amount, opts.tremor ?? 0);
   if (p.semitones === 0 && p.tremorCents === 0) return pcm;
-  let out = psola(pcm, sr, Math.pow(2, p.semitones / 12), p.tremorCents);
+  let out = shiftDown(pcm, sr, Math.pow(2, p.semitones / 12), p.tremorCents);
   out = shelf(out, sr, 220, p.lowShelfDb, "low");
   out = shelf(out, sr, 3800, p.highShelfDb, "high");
   // keep the original loudness peak, never clip
@@ -103,60 +104,56 @@ function trackAt(x: Float32Array, sr: number): Track {
   return { hop, period: sm };
 }
 
-// ───────────── TD-PSOLA ─────────────
+// ───────────── resample + WSOLA ─────────────
 
-function psola(x: Float32Array, sr: number, ratio: number, tremorCents: number): Float32Array {
-  const { hop, period } = trackPitch(x, sr);
-  const N = x.length;
-  const UNV = Math.round(sr * 0.01);                         // pseudo-period for unvoiced stretches
-  const periodAt = (t: number) => { const f = Math.min(period.length - 1, Math.max(0, Math.round(t / hop))); return period[f]; };
-
-  // analysis marks: one per pitch period, each placed on the local waveform peak so that
-  // successive marks sit at the same point of the cycle
-  const marks: number[] = [];
-  const voiced: boolean[] = [];
+/** Lower the pitch by `ratio` (< 1) keeping the length; optional tremor (cents, 5.2 Hz). */
+function shiftDown(x: Float32Array, sr: number, ratio: number, tremorCents: number): Float32Array {
+  // 1. resample to a longer signal: everything (pitch and speed) slows by `ratio`; the tremor
+  //    varies the rate slightly over time
+  const len = Math.round(x.length / ratio);
+  const slow = new Float32Array(len);
+  const depth = tremorCents / 1200;
   let t = 0;
-  while (t < N) {
-    const P = periodAt(t);
-    if (P > 0) {
-      const lo = Math.max(0, Math.round(t - P * 0.3)), hi = Math.min(N - 1, Math.round(t + P * 0.3));
-      let bi = Math.round(t), bv = -Infinity;
-      for (let i = lo; i <= hi; i++) if (x[i] > bv) { bv = x[i]; bi = i; }
-      if (marks.length && bi <= marks[marks.length - 1]) bi = Math.round(t);
-      marks.push(bi); voiced.push(true);
-      t = bi + P;
-    } else {
-      marks.push(Math.round(t)); voiced.push(false);
-      t += UNV;
-    }
+  for (let i = 0; i < len; i++) {
+    const k = Math.floor(t), f = t - k;
+    const a = x[k - 1] ?? x[k] ?? 0, b = x[k] ?? 0, c = x[k + 1] ?? b, d = x[k + 2] ?? c;
+    slow[i] = b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+    t += ratio * (depth ? Math.pow(2, depth * Math.sin((2 * Math.PI * 5.2 * i) / sr)) : 1);
   }
-  if (!marks.length) return x;
+  // 2. WSOLA back to the original length (pitch stays lowered)
+  return wsola(slow, sr, x.length);
+}
 
-  const out = new Float32Array(N);
-  const wsum = new Float32Array(N);
-  // synthesis marks: voiced spacing is the period divided by the ratio (ratio < 1 = lower)
-  let ts = marks[0], k = 0, phase = 0;
-  while (ts < N) {
-    while (k + 1 < marks.length && Math.abs(marks[k + 1] - ts) <= Math.abs(marks[k] - ts)) k++;
-    const ta = marks[k];
-    const P = voiced[k] ? periodAt(ta) || UNV : UNV;
-    const half = Math.max(8, Math.round(P));
-    for (let i = -half; i <= half; i++) {
-      const si = ta + i, di = Math.round(ts) + i;
-      if (si < 0 || si >= N || di < 0 || di >= N) continue;
-      const w = 0.5 + 0.5 * Math.cos((Math.PI * i) / half);
-      out[di] += x[si] * w;
-      wsum[di] += w;
+/** Waveform-similarity overlap-add: time-scale `x` to `outLen` samples without changing pitch. */
+function wsola(x: Float32Array, sr: number, outLen: number): Float32Array {
+  const N = Math.round(sr * 0.04) & ~1, Hs = N / 2;
+  const Ha = (Hs * x.length) / outLen;
+  const tol = Math.round(sr * 0.01);
+  const win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
+  const y = new Float32Array(outLen + N), ws = new Float32Array(outLen + N);
+  let prev = 0;
+  for (let k = 0; k * Hs < outLen; k++) {
+    let start = Math.round(k * Ha);
+    if (k > 0) {
+      // choose the frame that best continues the previous one (its natural next Hs samples)
+      const nat = prev + Hs, nominal = start;
+      let best = -Infinity;
+      for (let dd = -tol; dd <= tol; dd += 2) {
+        const s0 = nominal + dd;
+        if (s0 < 0 || s0 + N > x.length || nat + N > x.length) continue;
+        let c = 0;
+        for (let i = 0; i < N; i += 4) c += x[s0 + i] * x[nat + i];
+        if (c > best) { best = c; start = s0; }
+      }
     }
-    let step = P;
-    if (voiced[k]) {
-      phase += P / sr;
-      const wobble = tremorCents ? Math.pow(2, (tremorCents / 1200) * Math.sin(2 * Math.PI * 5.2 * phase)) : 1;
-      step = P / (ratio * wobble);
-    }
-    ts += step;
+    start = Math.max(0, Math.min(x.length - N, start));
+    const o = k * Hs;
+    for (let i = 0; i < N; i++) { y[o + i] += x[start + i] * win[i]; ws[o + i] += win[i]; }
+    prev = start;
   }
-  for (let i = 0; i < N; i++) if (wsum[i] > 1e-3) out[i] /= Math.max(wsum[i], 0.5);
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) out[i] = ws[i] > 1e-3 ? y[i] / Math.max(ws[i], 0.5) : 0;
   return out;
 }
 
