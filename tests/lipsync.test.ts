@@ -30,7 +30,7 @@ test("track: mouth opens at energy bursts with text-guided shapes", () => {
   burst(pcm, sr, 1.00, 0.25, 140, 400);   // syllable 3
   const track = computeVisemeTrack(pcm, sr, { text: "see me too" }); // ee, ee, oo
   assert.equal(track.fps, 100);
-  const at = (t: number, ch: number) => track.data[Math.round(t * 100) * 6 + ch];
+  const at = (t: number, ch: number) => track.data[Math.round(t * 100) * track.channels + ch];
   const energyMid = at(0.225, 5);
   const energyGap = at(0.45, 5);
   assert.ok(energyMid > 150, `energy at burst ${energyMid}`);
@@ -45,7 +45,7 @@ test("track: without text falls back to spectral shape and stays quiet in silenc
   const pcm = new Float32Array(sr);
   burst(pcm, sr, 0.3, 0.3, 140, 400);
   const t = computeVisemeTrack(pcm, sr);
-  const total = (f: number) => [0, 1, 3, 4].reduce((a, c) => a + t.data[f * 6 + c], 0);
+  const total = (f: number) => [0, 1, 3, 4].reduce((a, c) => a + t.data[f * t.channels + c], 0);
   assert.ok(total(45) > 100);
   assert.ok(total(5) < 20);
   assert.ok(total(95) < 20);
@@ -58,5 +58,5 @@ test("track: exact character timings are used when supplied", () => {
   // text "no": 'o' at index 1; give it a time window around 0.45 s
   const start = [0.30, 0.40], end = [0.40, 0.60];
   const t = computeVisemeTrack(pcm, sr, { text: "no", charTimes: { start, end } });
-  assert.ok(t.data[50 * 6 + 4] > 40 || t.data[50 * 6 + 1] > 40);
+  assert.ok(t.data[50 * t.channels + 4] > 40 || t.data[50 * t.channels + 1] > 40);
 });

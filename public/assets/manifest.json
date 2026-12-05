@@ -82,6 +82,48 @@
    "flow": "layers/mouth_wry.flow.png"
   },
   {
+   "name": "mouth_rest",
+   "region": "mouth",
+   "file": "layers/mouth_rest.webp",
+   "flow": "layers/mouth_rest.flow.png"
+  },
+  {
+   "name": "mouth_mid",
+   "region": "mouth",
+   "file": "layers/mouth_mid.webp",
+   "flow": "layers/mouth_mid.flow.png"
+  },
+  {
+   "name": "mouth_osoft",
+   "region": "mouth",
+   "file": "layers/mouth_osoft.webp",
+   "flow": "layers/mouth_osoft.flow.png"
+  },
+  {
+   "name": "gaze_left",
+   "region": "eyes",
+   "file": "layers/gaze_left.webp",
+   "flow": "layers/gaze_left.flow.png"
+  },
+  {
+   "name": "gaze_right",
+   "region": "eyes",
+   "file": "layers/gaze_right.webp",
+   "flow": "layers/gaze_right.flow.png"
+  },
+  {
+   "name": "gaze_up",
+   "region": "eyes",
+   "file": "layers/gaze_up.webp",
+   "flow": "layers/gaze_up.flow.png"
+  },
+  {
+   "name": "gaze_down",
+   "region": "eyes",
+   "file": "layers/gaze_down.webp",
+   "flow": "layers/gaze_down.flow.png"
+  },
+  {
    "name": "brows_raised",
    "region": "upper",
    "file": "layers/brows_raised.webp"
@@ -90,6 +132,16 @@
    "name": "brows_furrowed",
    "region": "upper",
    "file": "layers/brows_furrowed.webp"
+  },
+  {
+   "name": "brow_left",
+   "region": "upper",
+   "file": "layers/brow_left.webp"
+  },
+  {
+   "name": "brow_right",
+   "region": "upper",
+   "file": "layers/brow_right.webp"
   },
   {
    "name": "eyes_half",

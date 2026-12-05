@@ -7,7 +7,9 @@
  *  - without text, the spectral centroid is used to pick a vowel shape instead
  *
  * Output is a raw track; the stage applies attack/release smoothing and look-ahead.
- * Channels: eh, ah, fv, ee, oo, energy (0..255), 100 frames per second.
+ * Channels: eh, ah, fv, ee, oo, energy, lips-closed (0..255), 100 frames per second.
+ * Lips-closed marks m/b/p closures, so the stage keeps the lips together there instead of
+ * showing its relaxed speaking gap.
  */
 import type { VisemeTrack } from "../shared/bus.ts";
 
@@ -183,7 +185,8 @@ function centroidShape(c: number): Shape {
 
 export function computeVisemeTrack(pcm: Float32Array, sampleRate: number, opts: LipsyncOptions = {}): VisemeTrack {
   const { env, centroid, frames } = analyse(pcm, sampleRate);
-  const data = new Uint8Array(frames * 6);
+  const CH = 7;
+  const data = new Uint8Array(frames * CH);
   const nuclei = opts.text ? nucleiFromText(opts.text) : [];
 
   // peak times (frames) and the nucleus assigned to each
@@ -239,13 +242,14 @@ export function computeVisemeTrack(pcm: Float32Array, sampleRate: number, opts: 
     if (!shape) shape = centroidShape(centroid[f]);
     const fv = fvBump[f] * Math.min(1, o * 1.4 + 0.15);
     const keep = 1 - fv;
-    const base = f * 6;
+    const base = f * CH;
     data[base + 0] = Math.round(255 * Math.min(1, o * shape[0] * keep));
     data[base + 1] = Math.round(255 * Math.min(1, o * shape[1] * keep));
     data[base + 2] = Math.round(255 * Math.min(1, fv));
     data[base + 3] = Math.round(255 * Math.min(1, o * shape[3] * keep));
     data[base + 4] = Math.round(255 * Math.min(0.42, o * shape[4] * keep));   // never a full pucker
     data[base + 5] = Math.round(255 * env[f]);
+    data[base + 6] = Math.round(255 * Math.min(1, Math.max(0, (1 - closure[f]) / 0.75)));
   }
-  return { fps: FPS, channels: 6, data };
+  return { fps: FPS, channels: CH, data };
 }
