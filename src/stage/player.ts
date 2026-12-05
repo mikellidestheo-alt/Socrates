@@ -129,7 +129,7 @@ export class Player {
     return this.items.length > 0;
   }
 
-  /** Mouth channels (eh, ah, fv, ee, oo) and energy at the heard time; null when silent. */
+  /** Mouth channels (eh, ah, fv, ee, oo, lips-closed) and energy at the heard time; null when silent. */
   mouthAt(item: QueuedItem | null, out: Float32Array): number {
     out.fill(0);
     if (!item || !item.track) return item ? 0.5 : 0;
@@ -140,6 +140,7 @@ export class Player {
     if (pos < 0 || pos >= n - 1) return 0;
     const i = Math.floor(pos), f = pos - i;
     for (let c = 0; c < 5; c++) out[c] = ((data[i * channels + c] * (1 - f) + data[(i + 1) * channels + c] * f) / 255);
+    if (channels >= 7 && out.length > 5) out[5] = (data[i * channels + 6] * (1 - f) + data[(i + 1) * channels + 6] * f) / 255;
     return (data[i * channels + 5] * (1 - f) + data[(i + 1) * channels + 5] * f) / 255;
   }
 }

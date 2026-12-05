@@ -1,7 +1,7 @@
 /** Loads the preprocessed avatar assets (see tools/preprocess_assets.py). */
 export interface LayerInfo {
   name: string;
-  region: "mouth" | "upper";
+  region: "mouth" | "eyes" | "upper";
   file: string;
   flow?: string;
 }

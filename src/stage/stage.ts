@@ -126,7 +126,7 @@ export class Stage {
   /** preview windows slow themselves down while the projector is showing the real picture */
   setMaxFps(n: number) { this.opts.maxFps = n; }
 
-  private mouth = new Float32Array(5);
+  private mouth = new Float32Array(6);
   private tick(dt: number) {
     const cv = this.opts.canvas;
     this.r.resize(cv.clientWidth || innerWidth, cv.clientHeight || innerHeight, window.devicePixelRatio || 1);

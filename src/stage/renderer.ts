@@ -23,7 +23,7 @@ export interface RenderOptions {
   parallax: boolean;
 }
 
-const MAX_LAYERS = 16;
+const MAX_LAYERS = 24;
 
 const VS_QUAD = `#version 300 es
 in vec2 a_pos;
@@ -86,7 +86,7 @@ uniform sampler2DArray u_flows;
 uniform vec4 u_crop;          // x,y,w,h in bust px
 uniform float u_flowLimit;
 uniform float u_w[${MAX_LAYERS}];
-uniform int u_nMouth;         // layers [0, nMouth) are flowed mouth layers
+uniform int u_nMouth;         // layers [0, nMouth) are flowed (morphed) layers: mouth shapes and eye directions
 uniform int u_nLayers;
 uniform float u_yaw, u_pitch, u_flicker, u_lampX;
 uniform float u_rimBoost;
@@ -300,7 +300,7 @@ export class StageRenderer {
     this.texLayers = this.texArray(a.layers, w, h, true);
     this.texFlows = this.texArray(a.flows, w, h, false);
     this.nLayers = a.manifest.layers.length;
-    this.nMouth = a.manifest.layers.filter((l) => l.region === "mouth").length;
+    this.nMouth = a.manifest.layers.filter((l) => !!l.flow).length;   // the preprocessor puts flowed layers first
   }
 
   /** CSS size -> backing size. */

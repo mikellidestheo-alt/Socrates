@@ -26,9 +26,9 @@ SRC = ROOT / "assets" / "mapped"
 WORK = ROOT / "assets" / "work"
 OUT = ROOT / "public" / "assets"
 
-MOUTH = ["mouth_eh", "mouth_ah", "mouth_fv", "mouth_ee", "mouth_oo"]
-EYES = ["eyes_half", "eyes_closed"]
-BROWS = ["brows_raised", "brows_furrowed"]
+MOUTH = ["mouth_eh", "mouth_ah", "mouth_fv", "mouth_ee", "mouth_oo", "mouth_rest_open", "mouth_mid", "mouth_o_soft"]
+EYES = ["eyes_half", "eyes_closed", "eyes_look_left", "eyes_look_right", "eyes_look_up", "eyes_look_down"]
+BROWS = ["brows_raised", "brows_furrowed", "brow_raise_left", "brow_raise_right"]
 MOODS = ["talk_stern", "talk_smile", "stern", "smile_wry"]
 EXPR = MOUTH + EYES + BROWS + MOODS          # images that register to base
 TURNS = ["turn_left", "turn_right"]          # do not register; not used for compositing
@@ -154,8 +154,15 @@ def defringe(base, alpha, bg_model_rgb=None):
 CROP = dict(x=360, y=250, w=320, h=420)          # face crop that holds every layer
 PRIOR_MOUTH = dict(cx=512, cy=562, hx=104, hy=92)
 PRIOR_UPPER = dict(cx=522, cy=340, hx=142, hy=76)
+# Measured from the second image set (DECISIONS.md D46).  Those edits re-drew the eyes in every
+# image, so each layer is limited to the one feature it was made for.
+PRIOR_EYES = [dict(cx=431, cy=346, hx=40, hy=28), dict(cx=592, cy=346, hx=38, hy=28)]
+PRIOR_BROW_L = dict(cx=440, cy=292, hx=62, hy=32)     # viewer's left brow
+PRIOR_BROW_R = dict(cx=595, cy=290, hx=58, hy=34)     # viewer's right brow
+PRIORS = {"mouth": PRIOR_MOUTH, "upper": PRIOR_UPPER, "eyes": PRIOR_EYES, "brow_l": PRIOR_BROW_L, "brow_r": PRIOR_BROW_R}
 
 # (output name, source image, region, dilate px, feather sigma, has flow)
+# Layers with flow are morphed (warped as well as blended) and must come first.
 LAYERS = [
     ("mouth_eh",   "mouth_eh",   "mouth", 12, 9, True),
     ("mouth_ah",   "mouth_ah",   "mouth", 12, 9, True),
@@ -165,8 +172,17 @@ LAYERS = [
     ("mouth_smile", "talk_smile", "mouth", 12, 9, True),
     ("mouth_stern", "talk_stern", "mouth", 12, 9, True),
     ("mouth_wry",  "smile_wry",  "mouth", 12, 9, True),
+    ("mouth_rest", "mouth_rest_open", "mouth", 12, 9, True),
+    ("mouth_mid",  "mouth_mid",  "mouth", 12, 9, True),
+    ("mouth_osoft", "mouth_o_soft", "mouth", 12, 9, True),
+    ("gaze_left",  "eyes_look_left",  "eyes", 6, 4, True),
+    ("gaze_right", "eyes_look_right", "eyes", 6, 4, True),
+    ("gaze_up",    "eyes_look_up",    "eyes", 6, 4, True),
+    ("gaze_down",  "eyes_look_down",  "eyes", 6, 4, True),
     ("brows_raised",    "brows_raised",    "upper", 14, 10, False),
     ("brows_furrowed",  "brows_furrowed",  "upper", 14, 10, False),
+    ("brow_left",   "brow_raise_left",  "brow_l", 10, 8, False),
+    ("brow_right",  "brow_raise_right", "brow_r", 10, 8, False),
     ("eyes_half",   "eyes_half",   "upper", 10, 7, False),
     ("eyes_closed", "eyes_closed", "upper", 10, 7, False),
     ("stern_up",    "stern",       "upper", 14, 10, False),
@@ -190,9 +206,16 @@ def hysteresis(d, hi, lo):
     return np.isin(lbl, keep)
 
 
+def region_prior(shape, region):
+    pr = PRIORS[region]
+    if isinstance(pr, list):
+        return np.maximum.reduce([prior_mask(shape, p) for p in pr])
+    return prior_mask(shape, pr)
+
+
 def layer_mask(diff, region, dil, sigma):
     shape = diff.shape
-    prior = prior_mask(shape, PRIOR_MOUTH if region == "mouth" else PRIOR_UPPER)
+    prior = region_prior(shape, region)
     m = hysteresis(diff, 11.0, 4.5) & (prior > 0.5)
     m = m.astype(np.uint8)
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
@@ -219,6 +242,27 @@ def colour_match(base, layer, mask):
     corr = np.where(den > 1e-3, num / np.maximum(den, 1e-3), 0.0)
     corr = np.clip(corr, -0.06, 0.06)
     return np.clip(layer - corr, 0, 1)
+
+
+# Iris centres in the base and how far the iris slides in the sideways-look images, measured by
+# hand on a 5-px grid.  DIS cannot follow a smooth stone iris that far (it gave a double pupil
+# half-way), so these two layers get an analytic flow: the iris slides inside the eye opening.
+IRIS = [(434, 353), (592, 353)]
+GAZE_SHIFT = {"gaze_left": (-9.5, 0.0), "gaze_right": (13.0, 0.0)}
+
+
+def iris_flow(shape, d, x0, y0):
+    """Flow fields (base->layer, layer->base) for an iris translated by d inside each eye opening."""
+    h, w = shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    wgt = np.zeros((h, w), np.float32)
+    for cx, cy in IRIS:
+        mx, my = cx - x0 + d[0] / 2, cy - y0 + d[1] / 2           # half-way point of the slide
+        rx, ry = 19 + abs(d[0]) / 2, 12 + abs(d[1]) / 2
+        r = np.sqrt(((xx - mx) / rx) ** 2 + ((yy - my) / ry) ** 2)
+        wgt = np.maximum(wgt, 1 - np.clip((r - 1.0) / 0.6, 0, 1) ** 2 * (3 - 2 * np.clip((r - 1.0) / 0.6, 0, 1)))
+    f = np.dstack([wgt * d[0], wgt * d[1]]).astype(np.float32)
+    return f, -f
 
 
 def dis_flow(a_rgb, b_rgb):
@@ -311,12 +355,15 @@ def main():
         m = layer_mask(d, region, dil, sig)
         lay = colour_match(base, aligned, m)
         save_webp(OUT / "layers" / f"{name}.webp", np.dstack([lay[sl], m[sl]]), quality=92)
-        entry = {"name": name, "region": region, "file": f"layers/{name}.webp"}
+        entry = {"name": name, "region": "upper" if region.startswith("brow") else region, "file": f"layers/{name}.webp"}
         if has_flow:
-            f = dis_flow(base[sl], lay[sl])        # base -> layer
-            g = dis_flow(lay[sl], base[sl])        # layer -> base
-            f = cv2.GaussianBlur(f, (0, 0), 2.0)
-            g = cv2.GaussianBlur(g, (0, 0), 2.0)
+            if name in GAZE_SHIFT:
+                f, g = iris_flow(m[sl].shape, GAZE_SHIFT[name], C["x"], C["y"])
+            else:
+                f = dis_flow(base[sl], lay[sl])        # base -> layer
+                g = dis_flow(lay[sl], base[sl])        # layer -> base
+                f = cv2.GaussianBlur(f, (0, 0), 2.0)
+                g = cv2.GaussianBlur(g, (0, 0), 2.0)
             fade = np.clip(m[sl] * 2.5, 0, 1)
             save_png(OUT / "layers" / f"{name}.flow.png", encode_flow(f, g, fade))
             entry["flow"] = f"layers/{name}.flow.png"
@@ -325,6 +372,8 @@ def main():
         report.append(f"{name}: ecc {cc:.4f}, mask coverage {100 * (m[sl] > 0.5).mean():.1f}% of crop")
         if args.debug:
             np.save(WORK / f"layer_{name}.npy", np.dstack([lay[sl], m[sl]]).astype(np.float32))
+    flowed = [i for i, l in enumerate(manifest_layers) if "flow" in l]
+    assert flowed == list(range(len(flowed))), "layers with flow must come first"
     ys, xs = np.where(alpha > 0.5)
     manifest = {
         "version": 1,
