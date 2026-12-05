@@ -57,7 +57,16 @@ export class Stage {
 
   async init() {
     this.assets = await loadAssets(this.opts.assetsUrl);
-    this.r = new StageRenderer(this.opts.canvas, this.assets);
+    try {
+      if (/[?&]basicface\b/.test(location.search)) throw new Error("basic face requested in the address");
+      this.r = new StageRenderer(this.opts.canvas, this.assets);
+    } catch (e) {
+      // A graphics driver that cannot take the full face set must still show Socrates:
+      // fall back to the original layers (still talking and blinking, without eye movements).
+      console.error("[stage] full renderer failed, using the basic face set:", e);
+      this.assets = legacyAssets(this.assets);
+      this.r = new StageRenderer(this.opts.canvas, this.assets, 16);
+    }
     this.a = new Animator(this.assets.manifest);
     this.applyConfig(this.opts.settings, this.opts.mirrorGaze, this.opts.audio);
   }
@@ -169,4 +178,19 @@ export class Stage {
     this.lastHeartbeat = now;
     this.opts.emit({ t: "ready", audio: this.player.audioReady, fps: Math.round(this.fps), scale: Math.round(this.r.scale * 100) / 100 });
   }
+}
+
+/** The face layers of the first image set (DECISIONS.md D46): the safe fallback. */
+const LEGACY_LAYERS = new Set([
+  "mouth_eh", "mouth_ah", "mouth_fv", "mouth_ee", "mouth_oo", "mouth_smile", "mouth_stern", "mouth_wry",
+  "brows_raised", "brows_furrowed", "eyes_half", "eyes_closed", "stern_up", "wry_up",
+]);
+function legacyAssets(a: LoadedAssets): LoadedAssets {
+  const keep = a.manifest.layers.map((l, i) => (LEGACY_LAYERS.has(l.name) ? i : -1)).filter((i) => i >= 0);
+  return {
+    ...a,
+    manifest: { ...a.manifest, layers: keep.map((i) => a.manifest.layers[i]) },
+    layers: keep.map((i) => a.layers[i]),
+    flows: keep.map((i) => a.flows[i]),
+  };
 }

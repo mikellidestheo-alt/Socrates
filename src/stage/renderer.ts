@@ -23,7 +23,8 @@ export interface RenderOptions {
   parallax: boolean;
 }
 
-const MAX_LAYERS = 24;
+/** Layer slots in the shader and texture arrays; the stage can ask for fewer (fallback). */
+export const MAX_LAYERS = 24;
 
 const VS_QUAD = `#version 300 es
 in vec2 a_pos;
@@ -74,7 +75,7 @@ void main() {
   gl_Position = vec4(p.xy, 0.0, 1.0);
 }`;
 
-const FS_BUST = `#version 300 es
+const fsBust = (MAX_LAYERS: number) => `#version 300 es
 precision highp float;
 precision highp sampler2DArray;
 in vec2 v_uv;
@@ -104,6 +105,9 @@ void main() {
   bool inCrop = cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0;
 
   // ---- mouth: morph-blend. base is warped toward each active viseme, layers toward base ----
+  // Mip gradients are taken once, outside the loops: some graphics drivers refuse to compile
+  // implicit-gradient texture reads inside loops with early exits.
+  vec2 gx = dFdx(cuv), gy = dFdy(cuv);
   vec2 disp = vec2(0.0);
   float tot = 0.0;
   vec3 acc = vec3(0.0);
@@ -112,14 +116,14 @@ void main() {
       if (i >= u_nMouth) break;
       float w = u_w[i];
       if (w < 0.003) continue;
-      float m = texture(u_layers, vec3(cuv, float(i))).a;
+      float m = textureGrad(u_layers, vec3(cuv, float(i)), gx, gy).a;
       if (m < 0.002) continue;
-      vec4 fl = texture(u_flows, vec3(cuv, float(i)));
+      vec4 fl = textureLod(u_flows, vec3(cuv, float(i)), 0.0);
       vec2 F = decode(fl.rg);   // base -> layer
       vec2 G = decode(fl.ba);   // layer -> base
       disp += w * m * G;
       vec2 lc = cuv + (1.0 - w) * F * m / u_crop.zw;
-      acc += w * m * texture(u_layers, vec3(lc, float(i))).rgb;
+      acc += w * m * textureGrad(u_layers, vec3(lc, float(i)), gx, gy).rgb;
       tot += w * m;
     }
   }
@@ -135,7 +139,7 @@ void main() {
       if (i >= u_nLayers) break;
       float w = u_w[i];
       if (w < 0.003) continue;
-      vec4 L = texture(u_layers, vec3(cuv, float(i)));
+      vec4 L = textureGrad(u_layers, vec3(cuv, float(i)), gx, gy);
       col = mix(col, L.rgb, clamp(w * L.a, 0.0, 1.0));
     }
   }
@@ -227,14 +231,18 @@ export class StageRenderer {
   opts: RenderOptions = { vignette: 0.55, backdropDim: 0.62, parallax: true };
   lost = false;
 
-  constructor(private canvas: HTMLCanvasElement, private assets: LoadedAssets) {
+  private maxLayers: number;
+
+  constructor(private canvas: HTMLCanvasElement, private assets: LoadedAssets, maxLayers = MAX_LAYERS) {
+    this.maxLayers = maxLayers;
+    if (assets.manifest.layers.length > maxLayers) throw new Error(`too many layers: ${assets.manifest.layers.length} > ${maxLayers}`);
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, premultipliedAlpha: false, powerPreference: "high-performance" });
     if (!gl) throw new Error("WebGL2 not available");
     this.gl = gl;
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.lost = true; });
     canvas.addEventListener("webglcontextrestored", () => { this.lost = false; this.init(); });
     this.progBack = program(gl, VS_QUAD, FS_BACKDROP);
-    this.progBust = program(gl, VS_BUST, FS_BUST);
+    this.progBust = program(gl, VS_BUST, fsBust(maxLayers));
     this.progVig = program(gl, VS_VIG, FS_VIG);
     this.progDust = (() => {
       const p = gl.createProgram()!;
@@ -275,7 +283,7 @@ export class StageRenderer {
     const t = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
     const levels = mip ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1;
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, w, h, MAX_LAYERS);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, w, h, this.maxLayers);
     bitmaps.forEach((b, i) => {
       if (b) gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, b);
     });
@@ -301,6 +309,8 @@ export class StageRenderer {
     this.texFlows = this.texArray(a.flows, w, h, false);
     this.nLayers = a.manifest.layers.length;
     this.nMouth = a.manifest.layers.filter((l) => !!l.flow).length;   // the preprocessor puts flowed layers first
+    const err = gl.getError();
+    if (err !== gl.NO_ERROR && !gl.isContextLost()) throw new Error("WebGL error while loading textures: " + err);
   }
 
   /** CSS size -> backing size. */
@@ -375,8 +385,8 @@ export class StageRenderer {
     const cr = man.crop;
     gl.uniform4f(this.uni(this.progBust, "u_crop"), cr.x, cr.y, cr.w, cr.h);
     gl.uniform1f(this.uni(this.progBust, "u_flowLimit"), man.flowLimit);
-    const wv = new Float32Array(MAX_LAYERS);
-    wv.set(f.weights.subarray(0, Math.min(MAX_LAYERS, f.weights.length)));
+    const wv = new Float32Array(this.maxLayers);
+    wv.set(f.weights.subarray(0, Math.min(this.maxLayers, f.weights.length)));
     gl.uniform1fv(this.uni(this.progBust, "u_w[0]"), wv);
     gl.uniform1i(this.uni(this.progBust, "u_nMouth"), this.nMouth);
     gl.uniform1i(this.uni(this.progBust, "u_nLayers"), this.nLayers);
