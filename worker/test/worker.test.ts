@@ -281,3 +281,7 @@ test("speed 0.92 is a rate of -8%", () => {
 test("speed 0.94 is a rate of -6%", () => {
   assert.ok(buildSocratesSsml("Hello there.", { speed: 0.94 }).includes('<prosody rate="-6%">'));
 });
+
+test("speed 1 is normal speed (+0%)", () => {
+  assert.ok(buildSocratesSsml("Hello there.", { speed: 1 }).includes('<prosody rate="+0%">'));
+});

@@ -25,8 +25,8 @@ export function loadSettings(): Settings {
   if ((defaults as unknown as Settings).workerUrl) s.workerUrl = (defaults as unknown as Settings).workerUrl;
   const az = s.voice?.azure;
   // Azure's speed has no box of its own: it used to be copied from the Phonon/Kokoro speed box (0.9), then
-  // defaulted to 0.95, then 0.92 (D62, D63); it is now 0.94 (6% slower, D66). Browsers on an earlier default move on.
-  if (az && (az.speed === 0.9 || az.speed === 0.95 || az.speed === 0.92)) az.speed = (defaults as unknown as Settings).voice.azure.speed;
+  // defaulted to 0.95, 0.92, then 0.94 (D62, D63, D66); it is now 1 (no slowdown, D67). Browsers on an earlier default move on.
+  if (az && [0.9, 0.92, 0.94, 0.95].includes(az.speed)) az.speed = (defaults as unknown as Settings).voice.azure.speed;
   return s;
 }
 

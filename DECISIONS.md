@@ -303,3 +303,6 @@ The teacher judged Andrew (American, Greek accent added) the best Azure option. 
 Andrew's words sometimes had long gaps between them at 8% slower, so the teacher asked for −6%. The default is now 0.94; browsers still on 0.9, 0.95 or 0.92 move to it. Lines are recorded again.
 
 D66 follow-up: the teacher heard gaps between ordinary words in a set speech ("So I propose free meals at the town hall…"). Cutting every one- and two-letter word out into its own English `<lang>` segment (D59 follow-up) made many language switches, and each switch probably adds a gap. Only the words reported as spelled out are now cut out (`SPELLED_OUT` in `worker/src/ssml.ts`: "by", "as"); everything else stays in one Greek-accent segment. If another short word is spelled out, add it to that list. Cache key `azure6`, so lines are recorded again.
+
+## D67. Azure at normal speed
+The gaps between words eased each time Azure was sped up (−10%, −8%, −6%), so the teacher asked for no slowdown. The default Azure speed is now 1 (rate +0%); browsers on 0.9, 0.92, 0.94 or 0.95 move to it. Lines are recorded again. If the gaps remain, the likely cause is Azure's Greek-accent mode itself (a multilingual voice reading English as Greek), not our settings.
