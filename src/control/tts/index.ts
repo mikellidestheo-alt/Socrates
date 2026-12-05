@@ -2,6 +2,7 @@ import type { Settings } from "../../shared/types.ts";
 import type { VisemeTrack } from "../../shared/bus.ts";
 import { applyPronunciations, type PronunciationMap } from "../../shared/pronounce.ts";
 import { computeVisemeTrack } from "../lipsync.ts";
+import { applyVoiceFx } from "./voicefx.ts";
 import { AudioCache, hashKey } from "./cache.ts";
 import { BrowserProvider } from "./browser.ts";
 import { ElevenLabsProvider, type WorkerLink } from "./elevenlabs.ts";
@@ -82,13 +83,22 @@ export class TtsEngine {
     const t0 = performance.now();
     const hit = await this.cache.get_(key);
     if (hit) {
-      return { pcm: hit.pcm, sampleRate: hit.sampleRate, track: computeVisemeTrack(hit.pcm, hit.sampleRate, { text, charTimes: hit.charTimes }), cached: true, ms: performance.now() - t0 };
+      // the cache keeps the plain voice; the deeper/older treatment is applied each time
+      const pcm = this.fx(hit.pcm, hit.sampleRate);
+      return { pcm, sampleRate: hit.sampleRate, track: computeVisemeTrack(pcm, hit.sampleRate, { text, charTimes: hit.charTimes }), cached: true, ms: performance.now() - t0 };
     }
     const r = await a.synth(spoken, signal);
     // keep a private copy for the cache (the PCM is also posted to the projector)
     void this.cache.put(key, { pcm: r.pcm.slice(), sampleRate: r.sampleRate, charTimes: r.charTimes });
     // Lip-sync follows the *spoken* vowels when we know them (respelled names), else the written text.
-    return { pcm: r.pcm, sampleRate: r.sampleRate, track: computeVisemeTrack(r.pcm, r.sampleRate, { text: spoken, charTimes: r.charTimes }), cached: false, ms: performance.now() - t0 };
+    const pcm = this.fx(r.pcm, r.sampleRate);
+    return { pcm, sampleRate: r.sampleRate, track: computeVisemeTrack(pcm, r.sampleRate, { text: spoken, charTimes: r.charTimes }), cached: false, ms: performance.now() - t0 };
+  }
+
+  /** The "deeper, older voice" setting, applied after synthesis (and after the cache). */
+  fx(pcm: Float32Array, sampleRate: number): Float32Array {
+    const v = this.settings.voice;
+    return applyVoiceFx(pcm, sampleRate, { amount: v.older ?? 0, tremor: v.tremor ?? 0 });
   }
 
   async isCached(text: string): Promise<boolean> {

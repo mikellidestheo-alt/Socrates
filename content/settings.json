@@ -36,6 +36,9 @@
 
   "voice": {
     "provider": "phonon",
+    "older": 0,
+    "tremor": 0,
+    "_older": "Deeper, older voice: 0 off, 0.35 light, 0.65 medium, 1 strong. Lowers the pitch while keeping the voice natural, warms the tone. 'tremor' 0.5 adds a faint unsteadiness. Applied as each sentence plays, so no need to prepare again.",
     "_provider": "'phonon' (free, natural, fast on any laptop: the default), 'kokoro' (free, natural, slow on a weak laptop), 'piper' (free, fast, plainer), 'browser' (built-in voices, lowest quality), or 'elevenlabs' (paid; see SETUP.md).",
     "phonon": {
       "voice": "Hugh",

@@ -70,6 +70,10 @@ export interface Settings {
   speech: { provider: "webspeech" | "whisper"; lang: string };
   voice: {
     provider: "phonon" | "kokoro" | "piper" | "browser" | "elevenlabs";
+    /** "Deeper, older voice": 0 off, 0.35 light, 0.65 medium, 1 strong (applied after synthesis; D53) */
+    older: number;
+    /** faint unsteadiness of pitch, 0 or 0.5 */
+    tremor: number;
     phonon: { voice: string; speed: number; backend?: "auto" | "webgpu" | "cpu" };
     piper: { voiceId: string };
     kokoro: { voice: string; speed: number; dtype: "auto" | "q8" | "q4" | "fp32" };

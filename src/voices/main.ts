@@ -1,6 +1,7 @@
 import "./voices.css";
 import { KokoroProvider } from "../control/tts/kokoro.ts";
 import { PhononProvider } from "../control/tts/phonon.ts";
+import { applyVoiceFx } from "../control/tts/voicefx.ts";
 import { ensureIsolation } from "../ui/coi.ts";
 import { loadSettings, saveSettings } from "../shared/settings.ts";
 import { applyPronunciations, loadPronunciations, readPronunciationOverrides, savePronunciationOverrides } from "../shared/pronounce.ts";
@@ -125,6 +126,10 @@ const PHONON_VOICES: Array<[string, string]> = [
   ["Trevor", "American · resonant, low"], ["Miles", "American · resonant, wide range"], ["Preston", "American · deepest"],
 ];
 const phonon = new PhononProvider({ ...settings.voice.phonon });
+const olderSel = $<HTMLSelectElement>("phOlder"), tremorBox = $<HTMLInputElement>("phTremor");
+olderSel.value = String([0, 0.35, 0.65, 1].reduce((a, b) => (Math.abs(b - (settings.voice.older ?? 0)) < Math.abs(a - (settings.voice.older ?? 0)) ? b : a)));
+tremorBox.checked = (settings.voice.tremor ?? 0) > 0;
+const olderFx = () => ({ amount: Number(olderSel.value) || 0, tremor: tremorBox.checked ? 0.5 : 0 });
 const phStatus = $("phStatus");
 async function phPlay(voice: string, speed: number, btn: HTMLButtonElement) {
   phonon.setConfig({ ...settings.voice.phonon, voice, speed });
@@ -132,7 +137,7 @@ async function phPlay(voice: string, speed: number, btn: HTMLButtonElement) {
   btn.disabled = true; const old = btn.textContent; btn.textContent = "…";
   try {
     const r = await phonon.synth(text);
-    playPcm(r.pcm, r.sampleRate);
+    playPcm(applyVoiceFx(r.pcm, r.sampleRate, olderFx()), r.sampleRate);
     phStatus.textContent = `${voice} at ${speed}: ${phonon.lastAudioSeconds.toFixed(1)} s of speech made in ${(phonon.lastSynthMs / 1000).toFixed(1)} s (${(phonon.lastAudioSeconds / (phonon.lastSynthMs / 1000)).toFixed(1)}× real time).`;
   } catch (e) { phStatus.textContent = "Error: " + (e as Error).message; }
   btn.disabled = false; btn.textContent = old;
@@ -147,6 +152,7 @@ function playPcm(pcm: Float32Array, sr: number) {
 function phPick(voice: string, speed: number) {
   const s = loadSettings();
   s.voice.provider = "phonon"; s.voice.phonon.voice = voice; s.voice.phonon.speed = speed;
+  const fx = olderFx(); s.voice.older = fx.amount; s.voice.tremor = fx.tremor;
   saveSettings(s);
   $("phChosen").textContent = `Saved for this browser: Phonon ${voice} at speed ${speed}. Press “Prepare Socrates” in the control panel to record the set speeches in this voice.`;
   document.querySelectorAll("#phGrid tr").forEach((r) => r.classList.toggle("picked", (r as HTMLElement).dataset.voice === voice));
