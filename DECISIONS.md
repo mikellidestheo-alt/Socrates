@@ -282,3 +282,6 @@ Azure's neural voices take their intonation from punctuation and from Azure's ow
 If Azure refuses the SSML with these extras (a 4xx), the Worker repeats the line once without them, then falls back to Andrew. Cache key `azure4`.
 Not done: per-mood delivery (wry, grave) and paragraph-level flow. Both would change how lines are prepared and cached and risk the free-tier limit; revisit if the delivery still sounds flat.
 Tested with mocked Azure replies only.
+
+## D61. Full screen button on the projector window
+The teacher had to leave full screen to drag the window onto the TV, because Begin went full screen at once. Begin now only turns on the sound. A **Full screen / Exit full screen** button sits at the top right of the projector window (F still works). While windowed it is always shown; in full screen it appears only while the mouse moves and hides with the pointer after two seconds, so the room does not see it.

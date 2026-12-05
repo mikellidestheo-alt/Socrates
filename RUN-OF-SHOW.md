@@ -22,7 +22,7 @@ One page for you on the day. Plain steps; nothing here needs code.
 
 1. Plug in power, the projector (extend the display, do not mirror), the PA, and the microphone you will speak into.
 2. Open `https://mikellidestheo-alt.github.io/Socrates/control.html` in Chrome on the laptop.
-3. **Open projector window**, drag it to the projector, click **Begin**. It goes full screen. If the picture is mirrored from where Socrates should look, tick *Mirror his gaze* in Settings.
+3. **Open projector window**, click **Begin**, drag it to the projector, then press **Full screen** (top right, or **F**). To move it again, move the mouse and press **Exit full screen**. If the picture is mirrored from where Socrates should look, tick *Mirror his gaze* in Settings.
 4. Press **Prepare Socrates** (or check it still says ready).
 5. Set the **Stage of the trial**, **Who is speaking** and keep **Approve** mode on.
 6. Sound check: type *"Socrates, can you hear me?"* → **Speak**. Adjust the PA volume. Press **Esc** to prove the stop button works.

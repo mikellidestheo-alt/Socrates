@@ -36,19 +36,37 @@ async function main() {
   const enter = async () => {
     await stage.unlockAudio();
     begin.classList.add("gone");
-    if (!q.has("nofs") && document.fullscreenEnabled && !document.fullscreenElement) {
-      try { await document.documentElement.requestFullscreen(); } catch { /* the teacher can press F */ }
-    }
+    // Full screen is NOT entered here: the window usually still has to be moved onto the projector, and a
+    // full-screen window cannot be dragged. The Full screen button (or F) does it once it is in place.
     bus.send({ t: "ready", audio: true, fps: 60, scale: 1 });
   };
   begin.addEventListener("click", enter);
   if (q.has("autobegin")) { begin.classList.add("gone"); void stage.unlockAudio().catch(() => {}).then(() => bus.send({ t: "ready", audio: true, fps: 60, scale: 1 })); }
 
-  // F toggles fullscreen; the pointer hides itself after two seconds of stillness.
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "f" || e.key === "F") {
-      if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen();
+  // The Full screen button (top right) and the F key toggle full screen; the pointer and the button hide
+  // themselves after two seconds of stillness while in full screen, so the room never sees them.
+  const fsBtn = document.getElementById("fsbtn") as HTMLButtonElement | null;
+  const toggleFs = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { /* the browser refused; F or the browser menu still work */ }
+  };
+  const syncFs = () => {
+    const on = !!document.fullscreenElement;
+    document.body.classList.toggle("is-fullscreen", on);
+    if (fsBtn) {
+      fsBtn.querySelector(".lbl")!.textContent = on ? "Exit full screen" : "Full screen";
+      fsBtn.title = on ? "Exit full screen (F or Esc)" : "Full screen (F)";
     }
+  };
+  if (fsBtn && document.fullscreenEnabled) {
+    fsBtn.addEventListener("click", (e) => { e.stopPropagation(); void toggleFs(); });
+  } else fsBtn?.remove();
+  document.addEventListener("fullscreenchange", syncFs);
+  syncFs();
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "f" || e.key === "F") void toggleFs();
   });
   let hideTimer = 0;
   window.addEventListener("mousemove", () => {

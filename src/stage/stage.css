@@ -27,3 +27,16 @@ body.projector.show-cursor { cursor: default; }
 #scrim { position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; pointer-events: none; opacity: 0; transition: opacity .35s ease;
   background: linear-gradient(to top, rgba(8,6,5,.82), rgba(8,6,5,.45) 55%, rgba(8,6,5,0)); }
 #scrim.on { opacity: 1; }
+
+/* Full screen toggle (top right). Shown while windowed, and in full screen only while the pointer moves. */
+#fsbtn {
+  position: fixed; top: 14px; right: 14px; z-index: 30; display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(214, 196, 160, .35); background: rgba(18, 15, 11, .72);
+  color: #e6d9c0; font: 500 14px/1 Inter, system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(4px);
+  transition: opacity .25s ease;
+}
+#fsbtn .ico { font-size: 16px; }
+#fsbtn:hover { background: rgba(40, 33, 24, .85); border-color: rgba(214, 196, 160, .6); }
+#fsbtn:focus-visible { outline: 2px solid #d6c4a0; outline-offset: 2px; }
+body.projector.is-fullscreen #fsbtn { opacity: 0; pointer-events: none; }
+body.projector.is-fullscreen.show-cursor #fsbtn { opacity: 1; pointer-events: auto; }

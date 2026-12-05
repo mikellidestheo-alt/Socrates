@@ -99,7 +99,7 @@ Open the control panel and press **Prepare Socrates**. It downloads the voice (a
 
 ## 6. Check it all
 
-1. Open the **control panel**. Press **Open projector window**, drag it onto the projector screen, click **Begin** (this allows sound and goes full screen; **F** toggles full screen).
+1. Open the **control panel**. Press **Open projector window**, click **Begin** (this allows sound), drag the window onto the projector screen, then press **Full screen** at the top right (or **F**). The same button, which appears when you move the mouse, exits full screen.
 2. In the panel: type *"Socrates, who taught you?"*, press Enter, read the reply, press **Speak**.
 3. Lights at the top: Claude, Voice, Projector should be green. Mic turns green after the first time you allow the microphone.
 
