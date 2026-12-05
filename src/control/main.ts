@@ -187,7 +187,9 @@ prepBtn.addEventListener("click", async () => {
   prepBtn.textContent = "Stop preparing";
   const bar = $("prepBar");
   bar.hidden = false;
+  let finalText = "", hadAdvice = false;
   const res = await warm.run((s) => {
+    finalText = s.text; hadAdvice = !!s.advice;
     ($("prepBar").firstElementChild as HTMLElement).style.width = `${s.pct}%`;
     $("prepText").textContent = s.text;
     $("prepLines").innerHTML = s.lines.map((l) => `<li>✓ ${esc(l)}</li>`).join("")
@@ -198,8 +200,16 @@ prepBtn.addEventListener("click", async () => {
   });
   prepBtn.disabled = false; prepBtn.textContent = "Prepare Socrates";
   if (res) setTimeout(() => (bar.hidden = true), 1500);
+  if (res && !hadAdvice && finalText === "Socrates is ready.") compactPrep();
   render();
 });
+/** After a good preparation, fold the card down so the court controls sit higher. */
+function compactPrep() {
+  $("prepLines").innerHTML = "";
+  $("prepText").textContent = "Socrates is ready. Prepare again only after changing the voice, the speed or the names.";
+  prepBtn.textContent = "Prepare again";
+  prepBtn.classList.remove("primary");
+}
 $("prepLines").addEventListener("click", (e) => {
   if ((e.target as HTMLElement).closest("#budgetMode")) { const s = structuredClone(settings); s.performance = "budget"; applySettings(s); prepBtn.click(); return; }
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("#switchVoice"); if (!b) return;

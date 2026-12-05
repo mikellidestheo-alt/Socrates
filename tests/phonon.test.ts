@@ -24,3 +24,9 @@ test("plain answers: the directive leaves out court officials", () => {
   assert.doesNotMatch(plain, /Court officials today|Meletus/);
   assert.match(plain, /plain answer/);
 });
+
+test("plain answers: no prosecutor or official names in the speaker line", () => {
+  const roles = { prosecutors: ["Meletus"], presidingTitle: "Archon", juryAddress: "men of Athens" } as never;
+  const d = buildDirective({ phase: "free", speaker: "prosecutor", inputType: "question", length: "short", roles, prosecutorName: "Meletus", plain: true } as never);
+  assert.doesNotMatch(d, /Meletus|Archon/);
+});

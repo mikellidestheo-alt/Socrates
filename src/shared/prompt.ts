@@ -49,11 +49,12 @@ export interface TurnInfo {
 function speakerText(t: TurnInfo): string {
   switch (t.speaker) {
     case "prosecutor":
+      if (t.plain) return "a prosecutor";
       return `a prosecutor (${t.prosecutorName || t.roles.prosecutors[0] || "the prosecutor"})`;
     case "juror":
       return "a member of the jury";
     case "presiding":
-      return `the presiding official (the ${t.roles.presidingTitle})`;
+      return t.plain ? "the presiding official" : `the presiding official (the ${t.roles.presidingTitle})`;
     default:
       return "a member of the court";
   }
