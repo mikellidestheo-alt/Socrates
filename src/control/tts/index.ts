@@ -9,6 +9,12 @@ import { KokoroProvider } from "./kokoro.ts";
 import { PiperProvider } from "./piper.ts";
 import type { LiveProvider, PcmProvider, ProgressInfo } from "./types.ts";
 
+/** Budget mode uses the lighter q4 model unless a quality was chosen explicitly. */
+function kokoroCfg(s: Settings) {
+  const k = s.voice.kokoro;
+  return s.performance === "budget" && k.dtype === "auto" ? { ...k, dtype: "q4" as const } : k;
+}
+
 export interface Prepared { pcm: Float32Array; sampleRate: number; track: VisemeTrack; cached: boolean; ms: number }
 
 /** Chooses the voice engine, respells names for it, caches audio and computes lip-sync tracks. */
@@ -24,7 +30,7 @@ export class TtsEngine {
   constructor(settings: Settings, pron: PronunciationMap, link: WorkerLink) {
     this.settings = settings;
     this.pron = pron;
-    this.kokoro = new KokoroProvider(settings.voice.kokoro);
+    this.kokoro = new KokoroProvider(kokoroCfg(settings));
     this.eleven = new ElevenLabsProvider(settings.voice.elevenlabs, link);
     this.piper = new PiperProvider(settings.voice.piper);
     this.browser = new BrowserProvider(settings.voice.browser);
@@ -32,7 +38,7 @@ export class TtsEngine {
 
   update(settings: Settings) {
     this.settings = settings;
-    this.kokoro.setConfig(settings.voice.kokoro);
+    this.kokoro.setConfig(kokoroCfg(settings));
     this.eleven.setConfig(settings.voice.elevenlabs);
     this.piper.setConfig(settings.voice.piper);
     this.browser.setConfig(settings.voice.browser);

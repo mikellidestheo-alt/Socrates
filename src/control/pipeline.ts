@@ -35,12 +35,15 @@ export class SpeechPipeline {
   private liveTimer: number | undefined;
   private doneFired = false;
   active = false;
+  /** play whatever is ready at once (used for a recorded holding line that covers a slow voice) */
+  eager = false;
 
   constructor(tts: TtsEngine, link: StageLink, ev: PipelineEvents) { this.tts = tts; this.link = link; this.ev = ev; }
 
   begin() {
     this.reset();
     this.active = true;
+    this.eager = false;
     this.beganAt = performance.now();
     this.doneFired = false;
   }
@@ -100,6 +103,7 @@ export class SpeechPipeline {
     if (ready.length === 0) return false;
     const unready = this.items.filter((i) => !i.prep && !i.err);
     if (this.finished && unready.length === 0) return true;
+    if (this.eager) return true;
     const rtf = this.rtf || 0.6;
     if (rtf <= 0.8) return true; // the voice keeps ahead of itself
     const readySec = ready.reduce((n, i) => n + i.prep!.pcm.length / i.prep!.sampleRate, 0);

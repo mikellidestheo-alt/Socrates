@@ -70,7 +70,7 @@ export class Warmup {
           const dur = p.pcm.length / p.sampleRate;
           if (dur > 0.5 && !p.cached) { rtfSum += p.ms / 1000 / dur; rtfN++; }
           // Slow computer: find out after three sentences instead of making the teacher wait half an hour.
-          if (rtfN === 3 && rtfSum / rtfN > 1.5 && (this.tts.activeId === "kokoro" || this.tts.activeId === "piper")) {
+          if (rtfN === 3 && rtfSum / rtfN > 1.5 && (this.tts.activeId === "kokoro" || this.tts.activeId === "piper") && !(this.getSettings().performance === "budget" && this.tts.activeId === "kokoro")) {
             st.advice = this.tts.activeId === "kokoro" ? "piper" : "elevenlabs";
             st.lines.push(`This computer makes speech at ${(rtfSum / rtfN).toFixed(1)}× its own length. That is too slow for ${this.tts.activeId === "kokoro" ? "Kokoro" : "Piper"}.`);
             this.stopRequested = true;

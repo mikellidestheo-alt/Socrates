@@ -73,6 +73,8 @@ export interface Settings {
     browser: { voiceNameContains: string[]; rate: number; pitch: number };
     elevenlabs: { voiceId: string; modelId: string; stability: number; similarityBoost: number; speed: number };
   };
+  /** "fast": a recent computer. "budget": an older laptop; shorter answers, a spoken holding line, a lighter voice setting. */
+  performance: "fast" | "budget";
   subtitles: boolean;
   stage: { quality: string; dust: boolean; parallax: boolean; lampFlicker: number; vignette: number; backdropBlur: number };
 }
