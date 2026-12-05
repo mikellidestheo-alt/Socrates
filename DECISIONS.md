@@ -248,3 +248,5 @@ The teacher heard names pronounced wrongly and asked for Greek stress throughout
 
 ## D57. Answering "do you believe in the gods?"
 In a juror test Socrates said yes, which is right (Apology 35d), but at length, with a muddled aside about the sun and moon, and he misstated the charge as "believing in nothing divine". The charge is not recognising the city's gods and introducing new divine beings. `content/persona.md` now tells him to answer yes in one or two sentences, then turn it on the accuser (Meletus's own "atheist" contradicts his own charge), and never to misstate the charge. Takes effect with live Claude; Practice mode is unchanged.
+
+D57 follow-up: the turn on Meletus applies when a prosecutor asks. For a juror he answers yes warmly with one concrete reason and does not argue, since the jury is who he is trying to persuade.
