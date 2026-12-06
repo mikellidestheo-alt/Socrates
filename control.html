@@ -163,7 +163,23 @@
           <small class="muted">Takes effect on the next sentence; no need to prepare again. Compare them on the Voice audition page.</small></div>
       </div>
       <div class="two">
-        <div><label for="s-kvoice">Kokoro voice name</label><input id="s-kvoice" type="text" /></div>
+        <div><label for="s-kvoice">Kokoro voice</label><select id="s-kvoice">
+          <optgroup label="British">
+            <option value="bm_george">George: warm (default)</option>
+            <option value="bm_fable">Fable: storyteller</option>
+            <option value="bm_daniel">Daniel: clear</option>
+            <option value="bm_lewis">Lewis: deep</option></optgroup>
+          <optgroup label="American">
+            <option value="am_onyx">Onyx: deep</option>
+            <option value="am_michael">Michael: mature</option>
+            <option value="am_fenrir">Fenrir: strong</option>
+            <option value="am_adam">Adam: deep</option>
+            <option value="am_echo">Echo</option>
+            <option value="am_eric">Eric</option>
+            <option value="am_liam">Liam</option>
+            <option value="am_puck">Puck: lively</option>
+            <option value="am_santa">Santa: jolly</option></optgroup></select>
+          <small class="muted">Switching changes how every line is recorded: press Prepare Socrates again.</small></div>
         <div><label for="s-kdev">Kokoro runs on</label><select id="s-kdev"><option value="wasm">The processor (default)</option><option value="webgpu">The graphics chip (WebGPU, experimental)</option></select>
           <small class="muted">The graphics chip uses the larger full-precision model (a bigger first download). If the browser cannot use it, Kokoro falls back to the processor. Press Prepare Socrates after changing.</small></div>
         <div><label for="s-evoice">ElevenLabs voice ID</label><input id="s-evoice" type="text" autocomplete="off" /></div>

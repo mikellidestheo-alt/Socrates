@@ -210,6 +210,13 @@ const AZURE_CHOICES: Record<string, { voice: string; lang: string }> = {
 };
 const azureChoiceOf = (a: { voice: string }) => Object.entries(AZURE_CHOICES).find(([, c]) => c.voice === a.voice)?.[0] ?? "andrew";
 
+/** Select a value in a drop-down, adding it first if the list does not have it (e.g. a hand-edited voice name). */
+function setSelect(id: string, value: string) {
+  const el = $<HTMLSelectElement>(id);
+  if (value && ![...el.options].some((o) => o.value === value)) el.add(new Option(value, value));
+  el.value = value;
+}
+
 // ───────── prepare Socrates ─────────
 const prepBtn = $<HTMLButtonElement>("prepareBtn");
 prepBtn.addEventListener("click", async () => {
@@ -264,7 +271,7 @@ function openSettings() {
   val("s-perf").value = settings.performance; val("s-voice").value = settings.voice.provider; val("s-speed").value = String(settings.voice.provider === "phonon" ? settings.voice.phonon.speed : settings.voice.kokoro.speed); val("s-phvoice").value = settings.voice.phonon.voice;
   val("s-older").value = String([0, 0.35, 0.65, 1].reduce((a, b) => (Math.abs(b - (settings.voice.older ?? 0)) < Math.abs(a - (settings.voice.older ?? 0)) ? b : a)));
   (document.getElementById("s-tremor") as HTMLInputElement).checked = (settings.voice.tremor ?? 0) > 0;
-  val("s-kvoice").value = settings.voice.kokoro.voice; val("s-kdev").value = settings.voice.kokoro.device ?? "wasm"; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId; val("s-azvoice").value = azureChoiceOf(settings.voice.azure);
+  setSelect("s-kvoice", settings.voice.kokoro.voice); val("s-kdev").value = settings.voice.kokoro.device ?? "wasm"; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId; val("s-azvoice").value = azureChoiceOf(settings.voice.azure);
   val("s-subs").checked = settings.subtitles; val("s-mirror").checked = mirror();
   dlg.showModal();
 }
