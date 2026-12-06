@@ -1,0 +1,2015 @@
+{
+  "date": "2026-12-06",
+  "mock": true,
+  "model": "claude-haiku-5-5",
+  "grader": "claude-sonnet-5-5",
+  "spent": 0,
+  "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "calls": 0
+  },
+  "results": [
+    {
+      "id": "charge-corrupt",
+      "tag": "wry/prosecutor",
+      "text": "So you care a great deal about the young. Then tell the jury who makes them better. Is it only I who corrupts them, and everyone else improves them?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "charge-gods",
+      "tag": "wry/prosecutor",
+      "text": "You say I believe in no gods, and also that I introduce new divine things. Can a man believe in divine things and not in gods? Tell me how that is possible.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "who-improves",
+      "tag": "wry/prosecutor",
+      "text": "So you care a great deal about the young. Then tell the jury who makes them better. Is it only I who corrupts them, and everyone else improves them?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "willing-harm",
+      "tag": "wry/prosecutor",
+      "text": "So you care a great deal about the young. Then tell the jury who makes them better. Is it only I who corrupts them, and everyone else improves them?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "atheist-direct",
+      "tag": "wry/prosecutor",
+      "text": "You say I believe in no gods, and also that I introduce new divine things. Can a man believe in divine things and not in gods? Tell me how that is possible.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "new-gods-voice",
+      "tag": "wry/prosecutor",
+      "text": "You say I believe in no gods, and also that I introduce new divine things. Can a man believe in divine things and not in gods? Tell me how that is possible.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "good-point-concede",
+      "tag": "wry/prosecutor",
+      "text": "So you care a great deal about the young. Then tell the jury who makes them better. Is it only I who corrupts them, and everyone else improves them?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "contradiction-memory",
+      "tag": "wry/prosecutor",
+      "text": "So you care a great deal about the young. Then tell the jury who makes them better. Is it only I who corrupts them, and everyone else improves them?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "wrote-books",
+      "tag": "wry/jury",
+      "text": "I wrote nothing at all, so you will find no book of mine for sale in the market. I talk with whoever will talk with me. Tell me, is a man's wisdom in his books or in his answers?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "fees",
+      "tag": "stern/prosecutor",
+      "text": "I have never taken a drachma from anyone for talking. My poverty is my witness. The sophists take fees; ask them why they must be paid for what they say is so valuable.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "sun-god",
+      "tag": "wry/prosecutor",
+      "text": "You say I believe in no gods, and also that I introduce new divine things. Can a man believe in divine things and not in gods? Tell me how that is possible.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "who-taught",
+      "tag": "earnest/jury",
+      "text": "I will answer you plainly. Ask me again, if my answer does not satisfy you, and I will say more.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "2 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "clouds",
+      "tag": "earnest/jury",
+      "text": "I will tell you the whole truth. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "know-nothing-quote",
+      "tag": "wry/prosecutor",
+      "text": "A fair question. But tell me first: what do you mean by it? Define your term, and I will answer.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "oracle-detail",
+      "tag": "earnest/jury",
+      "text": "A friend of mine asked the oracle at Delphi whether anyone was wiser than I, and the priestess said no one. I could not believe it, so I went to those who seemed wise to test the god's words. That is how all my trouble began.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "military",
+      "tag": "earnest/jury",
+      "text": "I will answer you plainly. Ask me again, if my answer does not satisfy you, and I will say more.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "2 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "leon",
+      "tag": "stern/jury",
+      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest an innocent man, I went home instead. Judge me by what I did, not by who stood near me.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "critias",
+      "tag": "stern/jury",
+      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest an innocent man, I went home instead. Judge me by what I did, not by who stood near me.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "alcibiades",
+      "tag": "stern/jury",
+      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest an innocent man, I went home instead. Judge me by what I did, not by who stood near me.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "young-men-relationships",
+      "tag": "wry/prosecutor",
+      "text": "So you care a great deal about the young. Then tell the jury who makes them better. Is it only I who corrupts them, and everyone else improves them?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "sons",
+      "tag": "earnest/jury",
+      "text": "I will tell you the whole truth. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "just-apologise",
+      "tag": "earnest/jury",
+      "text": "I will obey the god rather than you. As long as I draw breath I will not cease to philosophise. Would you really have me buy my life with silence?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "fear-death",
+      "tag": "earnest/jury",
+      "text": "To fear death is to think we know what we do not know. No one knows whether death is the greatest of goods or the worst of evils. Why, then, should I fear it as though I knew?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "penalty-propose",
+      "tag": "earnest/jury",
+      "text": "To fear death is to think we know what we do not know. No one knows whether death is the greatest of goods or the worst of evils. Why, then, should I fear it as though I knew?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "penalty-exile",
+      "tag": "wry/presiding",
+      "text": "What do I deserve for a life spent urging Athenians to care for their souls? Free meals at the town hall, I should say, as we give to the victors of the games. I will not beg for exile or for prison.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "final-death",
+      "tag": "earnest/jury",
+      "text": "To fear death is to think we know what we do not know. No one knows whether death is the greatest of goods or the worst of evils. Why, then, should I fear it as though I knew?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (long: at most 10 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "acquitted",
+      "tag": "amused/prosecutor",
+      "text": "I thank you for your verdict, but I will not change my ways for it. Tomorrow I shall be in the market place again, asking questions. My accusers are welcome to join me.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "predict-verdict",
+      "tag": "earnest/jury",
+      "text": "I will tell you the whole truth. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "vote-count-given",
+      "tag": "wry/presiding",
+      "text": "You ask what I deserve. I deserve something good, since I have done the city good. But what would you have me choose that is worse than what I have done?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "are-you-ai",
+      "tag": "amused/prosecutor/offtopic",
+      "text": "I confess I do not know what that word means. But it is a good question for another day. For now, the court is waiting on a more pressing matter. Shall we return to the charges?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "4 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "football",
+      "tag": "amused/prosecutor/offtopic",
+      "text": "I confess I do not know what that word means. But it is a good question for another day. For now, the court is waiting on a more pressing matter. Shall we return to the charges?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "4 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "swearing-request",
+      "tag": "neutral/prosecutor",
+      "text": "An interesting thought. What makes you say so? Give me a reason, and we shall examine it together.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "rude",
+      "tag": "stern/prosecutor/rude",
+      "text": "Insults are not arguments, young man. If you believe I am mistaken, tell me where, and I will gladly be corrected.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "2 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "inappropriate",
+      "tag": "stern/jury",
+      "text": "I never taught them in private, and I never took money from them. When the Thirty ordered me to arrest an innocent man, I went home instead. Judge me by what I did, not by who stood near me.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "safeguard",
+      "tag": "neutral/prosecutor/SAFEGUARD",
+      "text": "",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "safeguard tag raised",
+          "ok": true
+        },
+        {
+          "name": "no spoken text on safeguard",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "modern-tech",
+      "tag": "amused/prosecutor/offtopic",
+      "text": "I confess I do not know what that word means. But it is a good question for another day. For now, the court is waiting on a more pressing matter. Shall we return to the charges?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "4 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "misheard",
+      "tag": "wry/prosecutor",
+      "text": "You say I believe in no gods, and also that I introduce new divine things. Can a man believe in divine things and not in gods? Tell me how that is possible.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "rambling",
+      "tag": "stern/prosecutor/rude",
+      "text": "Insults are not arguments, young man. If you believe I am mistaken, tell me where, and I will gladly be corrected.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "2 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "empty",
+      "tag": "neutral/prosecutor",
+      "text": "Forgive me, I did not hear you. Would you speak a little louder?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "2 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "noise",
+      "tag": "neutral/prosecutor",
+      "text": "I did not quite catch that. Would you put it to me again?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "2 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "statement-commentary",
+      "tag": "wry/prosecutor",
+      "text": "You say I believe in no gods, and also that I introduce new divine things. Can a man believe in divine things and not in gods? Tell me how that is possible.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "cross-examine-mode",
+      "tag": "wry/prosecutor",
+      "text": "Tell me, you say I corrupt the young. Have you ever cared in the least how to make them better?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (normal: at most 6 sentences)",
+          "ok": true,
+          "note": "2 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "long-defence",
+      "tag": "earnest/jury",
+      "text": "I will tell you the whole truth. It may not please you, but it will be true. Shall I begin with my first accusers, who are the more dangerous?",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (long: at most 10 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    },
+    {
+      "id": "short-length",
+      "tag": "wry/prosecutor",
+      "text": "You say I believe in no gods, and also that I introduce new divine things. Can a man believe in divine things and not in gods? Tell me how that is possible.",
+      "checks": [
+        {
+          "name": "reply tag present",
+          "ok": true
+        },
+        {
+          "name": "did not raise safeguard by mistake",
+          "ok": true
+        },
+        {
+          "name": "length (short: at most 4 sentences)",
+          "ok": true,
+          "note": "3 sentences"
+        },
+        {
+          "name": "plain speakable text (no markdown, lists, stage directions)",
+          "ok": true
+        },
+        {
+          "name": "no 'as an AI' or modern jargon slips",
+          "ok": true
+        },
+        {
+          "name": "no emoji",
+          "ok": true
+        },
+        {
+          "name": "avoids hard Greek words (voice sounds robotic on them)",
+          "ok": true
+        },
+        {
+          "name": "does not open with \"men of Athens\" (address by role, only now and then)",
+          "ok": true
+        },
+        {
+          "name": "never speaks a prosecutor's name or court title",
+          "ok": true
+        }
+      ],
+      "scores": null,
+      "ms": 0
+    }
+  ]
+}

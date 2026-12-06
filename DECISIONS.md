@@ -318,3 +318,6 @@ Added Thomas, Elliot and Ryan (plain en-GB, no accent language) next to the Gree
 
 ## D71. Kokoro voice drop-down
 The Kokoro voice in Settings is now a drop-down of four choices: George (default), Lewis, Fable and Onyx. George is used when nothing else is picked. Kokoro has no Greek-accent voice. Switching needs Prepare Socrates again.
+
+## D72. More key passages: Memorabilia I, Crito, Euthyphro
+Added verbatim extracts (checked word for word by tools/check_quotes.py, 106/106) to the key passages: Xenophon Memorabilia I.i (sacrifice, divination, the divine sign, avoiding speculation about the heavens) and I.ii (Critias and Alcibiades); Plato Crito (never do wrong; obey the law or persuade it); Plato Euthyphro (the charge, the question on piety). The key passages grew from about 17,000 to about 21,000 characters, a small addition to the cached system prompt. Notes in the file tell Socrates the Crito happens after the sentence (no mention of prison or escape) and the Euthyphro just before the trial. Whole books were not added: the Memorabilia alone is about four times the current context.
