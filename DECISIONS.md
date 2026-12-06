@@ -324,3 +324,6 @@ Added verbatim extracts (checked word for word by tools/check_quotes.py, 106/106
 
 ## D73: recorded lead-in covers the wait with Kokoro, including in Approve mode
 Theo's laptop took 16–17 s from question to sound with Kokoro (4 threads, so not a threading problem; the graphics chip made it worse; Budget mode did not help because the recorded holding line only played with Approve off). The holding line now plays whenever the voice is Kokoro or the computer is set to Budget, in Approve mode too, except when a safeguarding concern forces review. The real reply is still voiced only after approval. Fast cloud voices (Azure, ElevenLabs) and Phonon in fast mode are unchanged.
+
+## D74: pronunciation respellings are single words, no hyphens
+The hyphens in content/pronunciations.json made the voices (Phonon and Kokoro especially) pause between syllables. Every respelling is now one phonetic word written as close to the Greek as an English reader would say it, keeping the stress convention (full vowel on the stressed syllable, weak vowels before it). The list is shared by all voices except Azure, so Phonon is covered. Subtitles keep the real spelling. Respellings Theo saved on the Voice audition page live in his browser and override this file, so any he made with hyphens need a "Back to the standard list" reset to pick this up.
