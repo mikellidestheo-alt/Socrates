@@ -357,7 +357,7 @@ function lights() {
   else if (a.ready) {
     const m = orch.metrics[orch.metrics.length - 1];
     const sec = (n: number) => (n / 1000).toFixed(1) + "s";
-    const t = (window as unknown as { __tts?: { ms: number }[] }).__tts;
+    const t = (window as unknown as { __ttsTimes?: { ms: number }[] }).__ttsTimes;
     const v = t && t.length ? ` · voice request ${sec(t[t.length - 1].ms)}` : "";
     setLight("lt-voice", "ok", `Voice · ${a.id}` + (m?.firstAudioMs !== undefined ? ` · Claude 1st sentence ${sec(m.firstSentenceMs)} · first sound ${sec(m.firstAudioMs)}${v}` : " ready"));
   }
