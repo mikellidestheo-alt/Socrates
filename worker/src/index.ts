@@ -109,9 +109,9 @@ async function sessionOk(req: Request, env: Env): Promise<boolean> {
 // Best-effort in-memory limiter (per Worker isolate). The optional
 // RATE_LIMITER binding is the stronger, global one.
 const hits = new Map<string, number[]>();
-async function rateLimited(req: Request, env: Env): Promise<boolean> {
-  const key = req.headers.get("CF-Connecting-IP") ?? "unknown";
-  if (env.RATE_LIMITER) {
+async function rateLimited(req: Request, env: Env, bucket = "", mult = 1): Promise<boolean> {
+  const key = (req.headers.get("CF-Connecting-IP") ?? "unknown") + bucket;
+  if (env.RATE_LIMITER && !bucket) {
     try {
       const { success } = await env.RATE_LIMITER.limit({ key });
       if (!success) return true;
@@ -119,7 +119,7 @@ async function rateLimited(req: Request, env: Env): Promise<boolean> {
       /* binding misconfigured: fall through to the in-memory limiter */
     }
   }
-  const perMin = Number(env.RATE_LIMIT_PER_MIN ?? "30") || 30;
+  const perMin = (Number(env.RATE_LIMIT_PER_MIN ?? "30") || 30) * mult;
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((t) => now - t < 60_000);
   recent.push(now);
@@ -480,7 +480,9 @@ export default {
     if (!(await sessionOk(req, env))) {
       return json(401, { error: { code: "session_code", message: "Wrong or missing session code." } }, origin);
     }
-    if (await rateLimited(req, env)) {
+    // the hosted voice speaks many short sentences (and "Prepare Socrates" voices dozens at once): its own, wider allowance
+    const isKokoro = path === "/tts-kokoro";
+    if (await rateLimited(req, env, isKokoro ? ":kokoro" : "", isKokoro ? 10 : 1)) {
       return json(429, { error: { code: "rate_limited", message: "Too many requests; slow down." } }, origin);
     }
 
