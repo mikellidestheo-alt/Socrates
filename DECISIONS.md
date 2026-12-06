@@ -327,3 +327,6 @@ Theo's laptop took 16–17 s from question to sound with Kokoro (4 threads, so n
 
 ## D74: pronunciation respellings are single words, no hyphens
 The hyphens in content/pronunciations.json made the voices (Phonon and Kokoro especially) pause between syllables. Every respelling is now one phonetic word written as close to the Greek as an English reader would say it, keeping the stress convention (full vowel on the stressed syllable, weak vowels before it). The list is shared by all voices except Azure, so Phonon is covered. Subtitles keep the real spelling. Respellings Theo saved on the Voice audition page live in his browser and override this file, so any he made with hyphens need a "Back to the standard list" reset to pick this up.
+
+## D75: Theo's own spellings for six names
+After listening, Theo gave the spellings he wants the voices to say: Sokratis, Alkibiadis, Evthfrios (Euthyphro), Ksanthippe, Karefon (Chaerephon) and Melitos. They replace the earlier respellings.
