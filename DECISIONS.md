@@ -306,3 +306,6 @@ D66 follow-up: the teacher heard gaps between ordinary words in a set speech ("S
 
 ## D67. Azure at normal speed
 The gaps between words eased each time Azure was sped up (−10%, −8%, −6%), so the teacher asked for no slowdown. The default Azure speed is now 1 (rate +0%); browsers on 0.9, 0.92, 0.94 or 0.95 move to it. Lines are recorded again. If the gaps remain, the likely cause is Azure's Greek-accent mode itself (a multilingual voice reading English as Greek), not our settings.
+
+## D68. Master Aldric in the Phonon list
+Added Phonon's character voice "Master Aldric" (described as a wise old British man of about eighty: rich, warm, deliberate pace with weighted pauses) to the Settings drop-down and the Voice audition page, to compare with Hugh. Checked in a headless run: it synthesises and plays. Measured on one sentence at the same speed: median pitch 128 Hz against Hugh's 124 Hz, a narrower pitch range (106–170 Hz against 83–176 Hz) and slower, about 30% longer to say the same line. Not yet heard by ear; it may sound theatrical (a wizard) for Socrates.
