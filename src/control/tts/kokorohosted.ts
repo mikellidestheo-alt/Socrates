@@ -13,6 +13,9 @@ export class KokoroHostedProvider implements PcmProvider {
   id = "kokorohosted" as const;
   label = "Kokoro (hosted, via the Worker)";
   ready = false;
+  parallel = true;
+  private active = 0;
+  private waiting: (() => void)[] = [];
   private cfg: KokoroHostedConfig;
   private link: WorkerLink;
   private ctx: AudioContext | null = null;
@@ -29,7 +32,17 @@ export class KokoroHostedProvider implements PcmProvider {
     onProgress({ status: "Hosted Kokoro ready", pct: 100 });
   }
 
-  async synth(text: string, signal?: AbortSignal): Promise<PcmResult> {
+  /** at most four requests in flight, so a long answer is fetched together without flooding the service */
+  private async slot<T>(fn: () => Promise<T>): Promise<T> {
+    while (this.active >= 4) await new Promise<void>((r) => this.waiting.push(r));
+    this.active++;
+    try { return await fn(); } finally { this.active--; this.waiting.shift()?.(); }
+  }
+
+  synth(text: string, signal?: AbortSignal): Promise<PcmResult> { return this.slot(() => this.fetchOne(text, signal)); }
+
+  private async fetchOne(text: string, signal?: AbortSignal): Promise<PcmResult> {
+    const t0 = performance.now();
     if (!stripForSpeech(text)) return { pcm: new Float32Array(Math.round(24000 * 0.3)), sampleRate: 24000 };
     let res: Response | null = null;
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -46,6 +59,8 @@ export class KokoroHostedProvider implements PcmProvider {
     const buf = await res.arrayBuffer();
     this.ctx ??= new AudioContext();
     const audio = await this.ctx.decodeAudioData(buf);   // handles the WAV header, whatever sample rate the service uses
+    const w = window as unknown as { __tts?: { chars: number; ms: number }[] };
+    (w.__tts ??= []).push({ chars: text.length, ms: Math.round(performance.now() - t0) });   // per-sentence timing, for diagnosis
     return { pcm: audio.getChannelData(0).slice(), sampleRate: audio.sampleRate };
   }
   dispose() { this.ready = false; void this.ctx?.close(); this.ctx = null; }

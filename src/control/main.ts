@@ -354,7 +354,10 @@ function lights() {
 
   const a = tts.active;
   if (a.kind === "live") setLight("lt-voice", "ok", "Voice · browser");
-  else if (a.ready) setLight("lt-voice", "ok", `Voice · ${a.id} ready`);
+  else if (a.ready) {
+    const m = orch.metrics[orch.metrics.length - 1];
+    setLight("lt-voice", "ok", `Voice · ${a.id} ready` + (m?.firstAudioMs !== undefined ? ` · last first sound ${(m.firstAudioMs / 1000).toFixed(1)}s` : ""));
+  }
   else if (warm.running || tts.loading) setLight("lt-voice", "warn", "Voice · loading…");
   else setLight("lt-voice", "warn", "Voice · not loaded", "Press “Prepare Socrates”. It will also load on the first reply, with a delay.");
 

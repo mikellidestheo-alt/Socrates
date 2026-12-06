@@ -55,7 +55,7 @@ export class SpeechPipeline {
     this.items.push(it);
     if (this.tts.active.kind === "pcm") {
       const gen = this.gen;
-      this.chain = this.chain.then(async () => {
+      const run = async () => {
         if (gen !== this.gen) return;
         try {
           const p = await this.tts.prepare(it.text, this.abort.signal);
@@ -71,7 +71,10 @@ export class SpeechPipeline {
           this.ev.onError(`The voice could not speak a sentence: ${(e as Error).message}`);
         }
         this.pump();
-      });
+      };
+      // a server voice fetches every sentence at once; a voice on this computer works one at a time
+      if (this.tts.active.parallel) void run();
+      else this.chain = this.chain.then(run);
     } else {
       this.pump();
     }
@@ -104,6 +107,7 @@ export class SpeechPipeline {
     const unready = this.items.filter((i) => !i.prep && !i.err);
     if (this.finished && unready.length === 0) return true;
     if (this.eager) return true;
+    if (this.tts.active.parallel) return true;   // the rest is already being fetched alongside
     const rtf = this.rtf || 0.6;
     if (rtf <= 0.8) return true; // the voice keeps ahead of itself
     const readySec = ready.reduce((n, i) => n + i.prep!.pcm.length / i.prep!.sampleRate, 0);

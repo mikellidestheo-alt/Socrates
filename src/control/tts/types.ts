@@ -13,6 +13,8 @@ export interface PcmProvider {
   id: "kokoro" | "kokorohosted" | "piper" | "elevenlabs" | "azure" | "phonon";
   label: string;
   ready: boolean;
+  /** the engine runs elsewhere (a server): sentences can be requested at the same time instead of one after another */
+  parallel?: boolean;
   /** identifies voice settings so cached audio is never reused across voices */
   cacheKey(): string;
   init(onProgress: (p: ProgressInfo) => void): Promise<void>;
@@ -24,6 +26,7 @@ export interface PcmProvider {
 export interface LiveProvider {
   kind: "live";
   id: "browser";
+  parallel?: undefined;
   label: string;
   ready: boolean;
   speak(text: string, h: { onStart(): void; onBoundary(): void; onEnd(): void; onError(): void }): void;
