@@ -144,6 +144,8 @@ export class Orchestrator {
 
   /** Budget mode keeps answers short: the wait is proportional to the length. */
   get budget() { return this.settings.performance === "budget" && this.d.tts.active.kind === "pcm"; }
+  /** A slow local voice (budget mode, or Kokoro) covers the wait with a recorded line; fast cloud voices do not need one. */
+  private get coversWait() { return this.d.tts.active.kind === "pcm" && (this.settings.performance === "budget" || this.d.tts.active.id === "kokoro"); }
   private effectiveLength(): ReplyLength { return this.budget ? "short" : this.length; }
 
   async crossExamine() { await this.submit("", { inputType: "cross-examine" }); }
@@ -181,7 +183,8 @@ export class Orchestrator {
     }
 
     // Budget mode: choose a holding line that is already recorded, so it starts at once.
-    const coverIdx = this.budget && !reviewFirst && attempt === 1 ? await this.cachedHolding() : -1;
+    // Also while the teacher reviews: the recorded line fills the wait, and the real reply is voiced after approval.
+    const coverIdx = this.coversWait && !forceReview && attempt === 1 ? await this.cachedHolding() : -1;
     if (myGen !== this.genId) return;
 
     const onSentence = (sentence: string) => {
