@@ -144,8 +144,6 @@ export class Orchestrator {
 
   /** Budget mode keeps answers short: the wait is proportional to the length. */
   get budget() { return this.settings.performance === "budget" && this.d.tts.active.kind === "pcm"; }
-  /** A slow local voice (budget mode, or Kokoro) covers the wait with a recorded line; fast cloud voices do not need one. */
-  private get coversWait() { return this.d.tts.active.kind === "pcm" && (this.settings.performance === "budget" || this.d.tts.active.id === "kokoro"); }
   private effectiveLength(): ReplyLength { return this.budget ? "short" : this.length; }
 
   async crossExamine() { await this.submit("", { inputType: "cross-examine" }); }
@@ -182,11 +180,6 @@ export class Orchestrator {
       // Slow-model insurance: if nothing arrives within the timeout the holding line covers the silence.
     }
 
-    // Budget mode: choose a holding line that is already recorded, so it starts at once.
-    // Also while the teacher reviews: the recorded line fills the wait, and the real reply is voiced after approval.
-    const coverIdx = this.coversWait && !forceReview && attempt === 1 ? await this.cachedHolding() : -1;
-    if (myGen !== this.genId) return;
-
     const onSentence = (sentence: string) => {
       const clean = stripTags(sentence);
       if (!clean) return;
@@ -206,8 +199,6 @@ export class Orchestrator {
         draft.tag = { ...head.tag, mood: this.moodOverride || head.tag.mood };
         if (draft.tag.safeguard) { stop = true; ac.abort(); return; }
         this.d.link.send({ t: "look", mood: draft.tag.mood, gaze: draft.tag.gaze });
-        // Slow computer: a recorded line covers the time the answer takes to make (never for a safeguarding stop).
-        if (coverIdx >= 0) { this.pipeline.eager = true; this.holdingLine("holding", coverIdx); this.setState("speaking"); }
       }
       const body = head.rest;
       const delta = body.slice(emitted);
@@ -367,22 +358,6 @@ export class Orchestrator {
     this.setState("speaking");
   }
   private lastQuickText = "";
-
-  /** index of a holding line whose audio is already in the cache, or -1 */
-  private async cachedHolding(): Promise<number> {
-    const g = content.fallbacks.find((x) => x.id === "holding");
-    if (!g) return -1;
-    const vars = { prosecutor: this.prosecutorName, presiding: this.roles.presidingTitle };
-    const ok: number[] = [];
-    for (let i = 0; i < g.lines.length; i++) {
-      let all = true;
-      for (const s of splitSentences(fillPlaceholders(g.lines[i].text, vars))) if (!(await this.d.tts.isCached(s))) { all = false; break; }
-      if (all) ok.push(i);
-    }
-    const pick = ok.filter((i) => i !== this.lastHolding);
-    const pool = pick.length ? pick : ok;
-    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : -1;
-  }
 
   private holdingLine(group: string, index?: number) {
     const g = content.fallbacks.find((x) => x.id === group);

@@ -99,7 +99,7 @@ export class Animator {
     this.vel = new Float32Array(this.n);
     this.frame = {
       time: 0, weights: new Float32Array(this.n), yaw: 0, pitch: 0, roll: 0, shiftX: 0, shiftY: 0, breath: 1,
-      flicker: 1, lampX: 0, dust: this.dustBuf, dustCount: 0,
+      flicker: 1, lampX: 0, blink: 0, eyeDark: 0.5, dust: this.dustBuf, dustCount: 0,
     };
     for (let i = 0; i < 22; i++) this.dustP.push(this.newDust(true));
     this.scheduleBlink(2.0);
@@ -232,8 +232,8 @@ export class Animator {
         else this.scheduleBlink(t, slow);
       } else b = p < 0.45 ? smooth(0, 0.45, p) : 1 - smooth(0.5, 1, p);
     }
-    const closedW = smooth(0.4, 0.75, b);
-    const halfW = Math.max(smooth(0.0, 0.45, b) * (1 - closedW), inp.state === "thinking" ? 0.26 : 0, this.lid);
+    // the blink itself is a lid wiping down (shader); the half-lid image only carries the relaxed / thinking lids
+    const halfW = Math.max(inp.state === "thinking" ? 0.26 : 0, this.lid);
 
     // ---- smooth the layer weights ----
     for (let i = 0; i < this.n; i++) {
@@ -255,7 +255,8 @@ export class Animator {
     // the half-lid image has the eyes looking ahead: ease it off while the eyes look aside
     const aside = clamp(Math.hypot(this.eyeX, this.eyeY) * 1.6);
     if (ih >= 0) w[ih] = approach(w[ih], halfW * (b > 0.05 ? 1 : 1 - 0.75 * aside), dt, 0.04, 0.07);
-    if (ic >= 0) w[ic] = approach(w[ic], closedW, dt, 0.03, 0.06);
+    if (ic >= 0) w[ic] = b > 0.002 ? 1 : 0;   // shown in full; the shader's lid wipe (frame.blink) decides how much is covered
+    this.frame.blink = b;
 
     // mouth layers must sum to <= 1 (convex blend)
     let mouthSum = 0;
@@ -310,6 +311,8 @@ export class Animator {
       if (gd >= 0) w[gd] = clamp(-this.eyeY) * 0.75;
       for (const i of [gl, gr, gu, gd]) if (i >= 0) out[i] = w[i];
     }
+    // while the eyes are travelling the outlines go a little darker (more so mid-jump), settling to a light touch at rest
+    this.frame.eyeDark = clamp(0.45 + Math.hypot(this.eyeTX - this.eyeX, this.eyeTY - this.eyeY) * 3.0, 0, 1);
 
     const breathRate = inp.state === "thinking" ? 5.2 : 4.4;
     const f = this.frame;
