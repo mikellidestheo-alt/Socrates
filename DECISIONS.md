@@ -345,3 +345,6 @@ The closed-eye image used to be cross-faded in, so a blink looked like new faded
 
 ## D80: hosted Kokoro (DeepInfra) as a voice engine
 Theo's laptop (Radeon Vega 6, no Nvidia card) cannot run Kokoro fast in the browser or locally, and Kokoro is the voice he wants. New engine "Kokoro, hosted": the Worker route /tts-kokoro sends each sentence to DeepInfra's hexgrad/Kokoro-82M (OpenAI-compatible speech endpoint, WAV), using the DEEPINFRA_API_KEY secret (inference scope only; never in the repo or the browser). It reuses the Kokoro voice and speed settings, the same respellings and the audio cache. The browser decodes the WAV with the Web Audio decoder. Costs about a cent per trial. Phonon stays the fallback.
+
+## D81. Hosted Kokoro fetches sentences in parallel
+Theo found hosted Kokoro still slow although Claude is quick. The pipeline voiced sentences one after another, so each sentence added its own network delay. Server voices now declare `parallel`: all sentences of a reply are requested at once (at most four in flight, retry on 429), and playback starts when the first is ready. Local voices still work one at a time. Per-sentence timings go to `window.__tts` (`{chars, ms}`) so a slow reply can be diagnosed from the console.

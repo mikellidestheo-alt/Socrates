@@ -266,10 +266,11 @@ export class Orchestrator {
     if (this.d.tts.active.kind !== "pcm") return;
     const d = this.draft;
     if (d) d.presynth.total++;
-    this.presynthChain = this.presynthChain.then(async () => {
+    const run = async () => {
       try { await this.d.tts.prepare(sentence); } catch { /* ignored: the pipeline retries on approval */ }
       if (d) { d.presynth.ready++; this.onChange(); }
-    });
+    };
+    if (this.d.tts.active.parallel) void run(); else this.presynthChain = this.presynthChain.then(run);
   }
 
   // ───────── review ─────────
