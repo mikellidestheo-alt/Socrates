@@ -351,3 +351,6 @@ Theo found hosted Kokoro still slow although Claude is quick. The pipeline voice
 
 ## D82. Default voice: hosted Kokoro, Lewis
 Theo found hosted Kokoro answers in under a second. A fresh browser now starts on `kokorohosted` with the Kokoro voice `bm_lewis` (British, deep). Phonon stays as the fallback. Browsers that already saved settings keep their own choice until Settings is reset.
+
+## D83. Respellings for impious and denied
+Theo heard hosted Kokoro read "impious" with a short second i, and "denied" as "deneed". Added `impious` = `impeeus` and `denied` = `dinighd` (single words, no hyphens, D74).

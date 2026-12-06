@@ -49,7 +49,9 @@
     "Odysseus": "Ohdeesehahs",
     "Sparta": "Spartee",
     "Archon": "Arkhon",
-    "drachma": "drakhmee"
+    "drachma": "drakhmee",
+    "impious": "impeeus",
+    "denied": "dinighd"
   },
   "_azure": "Respellings for the Azure (Greek-accent) voice ONLY. The shared list above is NOT used with Azure, because those respellings are written for English voices and a Greek voice reads the plain spelling better. Leave this empty unless a particular word needs help: add the word and a respelling, press Prepare Socrates again, and listen.",
   "azure": {}
