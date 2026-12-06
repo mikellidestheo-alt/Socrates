@@ -315,3 +315,6 @@ Theo chose Spencer as the default Phonon voice with "Deeper, older voice" at Lig
 
 ## D70. Plain British voices in the Azure drop-down
 Added Thomas, Elliot and Ryan (plain en-GB, no accent language) next to the Greek-accent choices so the teacher can compare them by ear. They are not multilingual voices, so the Worker adds no accent tag. Switching needs Prepare Socrates again.
+
+## D71. Kokoro voice drop-down
+The Kokoro voice in Settings is now a drop-down of four choices: George (default), Lewis, Fable and Onyx. George is used when nothing else is picked. Kokoro has no Greek-accent voice. Switching needs Prepare Socrates again.
