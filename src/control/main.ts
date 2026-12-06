@@ -356,7 +356,10 @@ function lights() {
   if (a.kind === "live") setLight("lt-voice", "ok", "Voice · browser");
   else if (a.ready) {
     const m = orch.metrics[orch.metrics.length - 1];
-    setLight("lt-voice", "ok", `Voice · ${a.id} ready` + (m?.firstAudioMs !== undefined ? ` · last first sound ${(m.firstAudioMs / 1000).toFixed(1)}s` : ""));
+    const sec = (n: number) => (n / 1000).toFixed(1) + "s";
+    const t = (window as unknown as { __tts?: { ms: number }[] }).__tts;
+    const v = t && t.length ? ` · voice request ${sec(t[t.length - 1].ms)}` : "";
+    setLight("lt-voice", "ok", `Voice · ${a.id}` + (m?.firstAudioMs !== undefined ? ` · Claude 1st sentence ${sec(m.firstSentenceMs)} · first sound ${sec(m.firstAudioMs)}${v}` : " ready"));
   }
   else if (warm.running || tts.loading) setLight("lt-voice", "warn", "Voice · loading…");
   else setLight("lt-voice", "warn", "Voice · not loaded", "Press “Prepare Socrates”. It will also load on the first reply, with a delay.");
