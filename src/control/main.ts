@@ -203,6 +203,10 @@ const AZURE_CHOICES: Record<string, { voice: string; lang: string }> = {
   andrew: { voice: "en-US-AndrewMultilingualNeural", lang: "el-GR" },
   ryan: { voice: "en-GB-RyanMultilingualNeural", lang: "el-GR" },
   nestoras: { voice: "el-GR-NestorasNeural", lang: "" },
+  // Plain British voices: no accent language, so they read English in their own accent.
+  thomas: { voice: "en-GB-ThomasNeural", lang: "" },
+  elliot: { voice: "en-GB-ElliotNeural", lang: "" },
+  ryanplain: { voice: "en-GB-RyanNeural", lang: "" },
 };
 const azureChoiceOf = (a: { voice: string }) => Object.entries(AZURE_CHOICES).find(([, c]) => c.voice === a.voice)?.[0] ?? "andrew";
 

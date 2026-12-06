@@ -285,3 +285,10 @@ test("speed 0.94 is a rate of -6%", () => {
 test("speed 1 is normal speed (+0%)", () => {
   assert.ok(buildSocratesSsml("Hello there.", { speed: 1 }).includes('<prosody rate="+0%">'));
 });
+
+test("plain British voices get no accent language", () => {
+  const s = azureSsml("Hello there.", "en-GB-ThomasNeural", undefined, 1);
+  assert.ok(s.includes('<voice name="en-GB-ThomasNeural">'));
+  assert.ok(s.includes('xml:lang="en-GB"'));
+  assert.ok(!s.includes("el-GR"));
+});
