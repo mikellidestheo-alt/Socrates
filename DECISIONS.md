@@ -309,3 +309,6 @@ The gaps between words eased each time Azure was sped up (−10%, −8%, −6%),
 
 ## D68. Master Aldric in the Phonon list
 Added Phonon's character voice "Master Aldric" (described as a wise old British man of about eighty: rich, warm, deliberate pace with weighted pauses) to the Settings drop-down and the Voice audition page, to compare with Hugh. Checked in a headless run: it synthesises and plays. Measured on one sentence at the same speed: median pitch 128 Hz against Hugh's 124 Hz, a narrower pitch range (106–170 Hz against 83–176 Hz) and slower, about 30% longer to say the same line. Not yet heard by ear; it may sound theatrical (a wizard) for Socrates.
+
+## D69. Default voice: Phonon Spencer, light deeper/older
+Theo chose Spencer as the default Phonon voice with "Deeper, older voice" at Light (0.35). Browsers that already saved their own voice settings keep them; change them in Settings.
