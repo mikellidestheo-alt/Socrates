@@ -36,12 +36,12 @@
 
   "voice": {
     "provider": "phonon",
-    "older": 0,
+    "older": 0.35,
     "tremor": 0,
     "_older": "Deeper, older voice: 0 off, 0.35 light, 0.65 medium, 1 strong. Lowers the pitch while keeping the voice natural, warms the tone. 'tremor' 0.5 adds a faint unsteadiness. Applied as each sentence plays, so no need to prepare again.",
     "_provider": "'phonon' (free, natural, fast on any laptop: the default), 'kokoro' (free, natural, slow on a weak laptop), 'piper' (free, fast, plainer), 'browser' (built-in voices, lowest quality), 'azure' (free tier, Greek accent; see SETUP.md), or 'elevenlabs' (paid; see SETUP.md).",
     "phonon": {
-      "voice": "Hugh",
+      "voice": "Spencer",
       "speed": 0.9,
       "backend": "auto",
       "_voice": "British male voices: Hugh, Spencer, Teddy, Toby, Alfie, Edwin; and the character voice Master Aldric (an old, wise man; may sound theatrical). Hugh and Spencer measured closest to Kokoro's George. Listen on the Voice audition page. 'backend': 'auto' uses the graphics chip when the browser allows it, else the processor."
