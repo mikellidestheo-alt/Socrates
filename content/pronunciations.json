@@ -1,7 +1,7 @@
 {
   "_help": "Respellings sent to the voice instead of the real word. Subtitles always keep the real spelling. Matching ignores capital letters and also catches possessives (Meletus's). Test any change on the Voice audition page (its sample line is respelled using this file). Spell each word phonetically, as an English reader would say it and as close to the Greek as possible, written as ONE word with no hyphens (hyphens made the voices pause between syllables). Greek stress: the stressed syllable gets a full vowel (krah) and the syllables before it stay short and weak (suh). All voices share this list, Phonon included.",
   "words": {
-    "Socrates": "sokratis",
+    "Socrates": "sokrahtis",
     "Chaerephon": "karefon",
     "Delphi": "delfee",
     "daimonion": "dyemohneeon",

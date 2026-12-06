@@ -330,3 +330,6 @@ The hyphens in content/pronunciations.json made the voices (Phonon and Kokoro es
 
 ## D75: Theo's own spellings for six names
 After listening, Theo gave the spellings he wants the voices to say: Sokratis, Alkibiadis, Evthfrios (Euthyphro), Ksanthippe, Karefon (Chaerephon) and Melitos. They replace the earlier respellings.
+
+## D76: Socrates respelled "sokrahtis"
+Theo found "sokratis" put the stress wrong and "sokrahtis" sounded better, so the stress lands on the "kra".
