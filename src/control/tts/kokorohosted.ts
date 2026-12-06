@@ -59,8 +59,8 @@ export class KokoroHostedProvider implements PcmProvider {
     const buf = await res.arrayBuffer();
     this.ctx ??= new AudioContext();
     const audio = await this.ctx.decodeAudioData(buf);   // handles the WAV header, whatever sample rate the service uses
-    const w = window as unknown as { __tts?: { chars: number; ms: number }[] };
-    (w.__tts ??= []).push({ chars: text.length, ms: Math.round(performance.now() - t0) });   // per-sentence timing, for diagnosis
+    const w = window as unknown as { __ttsTimes?: { chars: number; ms: number }[] };
+    (w.__ttsTimes ??= []).push({ chars: text.length, ms: Math.round(performance.now() - t0) });   // per-sentence timing, for diagnosis
     return { pcm: audio.getChannelData(0).slice(), sampleRate: audio.sampleRate };
   }
   dispose() { this.ready = false; void this.ctx?.close(); this.ctx = null; }
