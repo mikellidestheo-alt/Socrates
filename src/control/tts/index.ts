@@ -8,6 +8,7 @@ import { BrowserProvider } from "./browser.ts";
 import { AzureProvider } from "./azure.ts";
 import { ElevenLabsProvider, type WorkerLink } from "./elevenlabs.ts";
 import { KokoroProvider } from "./kokoro.ts";
+import { KokoroHostedProvider } from "./kokorohosted.ts";
 import { PiperProvider } from "./piper.ts";
 import { PhononProvider } from "./phonon.ts";
 import type { LiveProvider, PcmProvider, ProgressInfo } from "./types.ts";
@@ -24,6 +25,7 @@ export interface Prepared { pcm: Float32Array; sampleRate: number; track: Viseme
 export class TtsEngine {
   readonly cache = new AudioCache();
   readonly kokoro: KokoroProvider;
+  readonly kokoroHosted: KokoroHostedProvider;
   readonly eleven: ElevenLabsProvider;
   readonly azure: AzureProvider;
   readonly piper: PiperProvider;
@@ -38,6 +40,7 @@ export class TtsEngine {
     this.pron = pron;
     this.pronAzure = pronAzure;
     this.kokoro = new KokoroProvider(kokoroCfg(settings));
+    this.kokoroHosted = new KokoroHostedProvider(settings.voice.kokoro, link);
     this.eleven = new ElevenLabsProvider(settings.voice.elevenlabs, link);
     this.azure = new AzureProvider(settings.voice.azure, link);
     this.piper = new PiperProvider(settings.voice.piper);
@@ -48,6 +51,7 @@ export class TtsEngine {
   update(settings: Settings) {
     this.settings = settings;
     this.kokoro.setConfig(kokoroCfg(settings));
+    this.kokoroHosted.setConfig(settings.voice.kokoro);
     this.eleven.setConfig(settings.voice.elevenlabs);
     this.azure.setConfig(settings.voice.azure);
     this.piper.setConfig(settings.voice.piper);
