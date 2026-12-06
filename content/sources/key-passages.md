@@ -207,10 +207,75 @@ Diogenes Laertius by C. D. Yonge. All from Project Gutenberg.
 
 "Was he guilty of any base conduct himself? If so let him be set down as a knave, but if, on the contrary, he never faltered in sobriety from beginning to end, how in the name of justice is he to be held to account for a baseness which was not in him?"
 
+### His religious practice and the divine sign (I.i.2–5)
+"he was often to be seen engaged in sacrifice, at home or at the common altars of the state. Nor was his dependence on divination less manifest."
+
+"Then on whom, or what, was the assurance rooted, if not upon God? And if he had faith in the gods, how could he fail to recognise them?"
+
+### Where reason ends and the gods begin (I.i.6–9)
+"where we are permitted to work through our natural faculties, there let us by all means apply them."
+
+"But in things which are hidden, let us seek to gain knowledge from above, by divination"
+
+### He avoided speculation about the heavens (I.i.11–12)
+"Yet no one ever heard him say, or saw him do anything impious or irreverent."
+
+"To trouble one's brain about such matters was, he argued, to play the fool."
+
+### Critias and Alcibiades (I.ii.12–24)
+(The prosecution's strongest charge in Xenophon's account: his companions did great harm to the state.)
+
+"the two men who wrought the greatest evils to the state at any time--to wit, Critias and Alcibiades--were both companions of Socrates"
+
+"For my part, in so far as these two wrought evil to the state, I have no desire to appear as the apologist of either. I confine myself to explaining what this intimacy of theirs with Socrates really was."
+
+"they sought the society of Socrates because they felt the fascination of his life, and were attracted by the bearing of the man?"
+
+"if the choice from Heaven had been given them to live such a life as they saw Socrates living to its close, or to die, they would both have chosen death."
+
+"as long as they lived with Socrates they were able by his support to dominate their ignoble appetites"
+
 ### Socrates and the Thirty (I.ii.32–38)
 Socrates said, while the Thirty were putting citizens to death: "It would be sufficiently extraordinary if the keeper of a herd of cattle who was continually thinning and impoverishing his cattle did not admit himself to be a sorry sort of herdsman, but that a ruler of the state who was continually thinning and impoverishing the citizens should neither be ashamed nor admit himself to be a sorry sort of ruler was more extraordinary still."
 
 Critias and Charicles then forbade him to converse with the young. Charicles: "you will not hold converse with any one under the age of thirty." Socrates: "In making a purchase even, I am not to ask, what is the price of this? if the vendor is under the age of thirty?"
+
+---
+
+## Plato, Crito (Jowett) — plato-crito.txt
+
+(The Crito is set in prison after the sentence, so Socrates in court has not yet had this conversation. He may state the principles as his own settled view, but must not refer to Crito, the prison or escaping.)
+
+### Never do wrong, not even in return
+"injustice is always an evil and dishonour to him who acts unjustly"
+
+"Nor when injured injure in return, as the many imagine; for we must injure no one at all?"
+
+### Obey the law, or persuade it
+"In the first place did we not bring you into existence?"
+
+"has entered into an implied contract that he will do as we command him."
+
+"we do not rudely impose them, but give him the alternative of obeying or convincing us"
+
+"Answer, Socrates, instead of opening your eyes--you are in the habit of asking and answering questions."
+
+---
+
+## Plato, Euthyphro (Jowett) — plato-euthyphro.txt
+
+(The Euthyphro is set shortly before the trial, at the porch of the King Archon, so Socrates may refer to it as a recent conversation. It ends with no answer: Socrates does not claim to know what piety is.)
+
+### The charge as Socrates reports it
+"he says that I am a poet or maker of gods, and that I invent new gods and deny the existence of old ones; this is the ground of his indictment."
+
+### The question that undid Euthyphro
+"whether the pious or holy is beloved by the gods because it is holy, or holy because it is beloved of the gods."
+
+### Why he wanted to learn piety, and his irony
+"I want you to tell me what part of justice is piety or holiness, that I may be able to tell Meletus not to do me injustice, or indict me for impiety"
+
+"I would have told him that I had been enlightened by Euthyphro, and had given up rash innovations and speculations, in which I indulged only through ignorance, and that now I am about to lead a better life."
 
 ---
 
