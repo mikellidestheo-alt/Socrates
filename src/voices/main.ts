@@ -124,6 +124,7 @@ const PHONON_VOICES: Array<[string, string]> = [
   ["Hugh", "British · closest to George: soft, sincere"], ["Spencer", "British · close: lower, slow and patient"], ["Teddy", "British · similar tone, a little higher"],
   ["Toby", "British · bright, quick"], ["Alfie", "British · punchy, lively"], ["Edwin", "British · firm, tidy"],
   ["Trevor", "American · resonant, low"], ["Miles", "American · resonant, wide range"], ["Preston", "American · deepest"],
+  ["Master Aldric", "British character · a wise old man of about eighty: rich, warm, deliberate, with weighted pauses. May sound theatrical"],
 ];
 const phonon = new PhononProvider({ ...settings.voice.phonon });
 const olderSel = $<HTMLSelectElement>("phOlder"), tremorBox = $<HTMLInputElement>("phTremor");

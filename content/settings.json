@@ -44,7 +44,7 @@
       "voice": "Hugh",
       "speed": 0.9,
       "backend": "auto",
-      "_voice": "British male voices: Hugh, Spencer, Teddy, Toby, Alfie, Edwin. Hugh and Spencer measured closest to Kokoro's George. Listen on the Voice audition page. 'backend': 'auto' uses the graphics chip when the browser allows it, else the processor."
+      "_voice": "British male voices: Hugh, Spencer, Teddy, Toby, Alfie, Edwin; and the character voice Master Aldric (an old, wise man; may sound theatrical). Hugh and Spencer measured closest to Kokoro's George. Listen on the Voice audition page. 'backend': 'auto' uses the graphics chip when the browser allows it, else the processor."
     },
     "piper": { "voiceId": "en_GB-alan-medium" },
     "kokoro": {
