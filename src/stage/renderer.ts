@@ -13,6 +13,10 @@ export interface Frame {
   breath: number; // scale multiplier ~1.002
   flicker: number; // ~1 +- 0.03
   lampX: number; // -1..1 lamp swing (changes light direction a touch)
+  /** blink progress 0..1: the closed-eye image is wiped down over the eye (a lid), not faded in */
+  blink: number;
+  /** 0..1 extra darkening of dark outlines in the eye region while the eyes move */
+  eyeDark: number;
   dust: Float32Array; // x,y,size,alpha * N in canvas fraction 0..1
   dustCount: number;
 }
@@ -175,6 +179,10 @@ uniform int u_nMouth;         // layers [0, nMouth) are flowed (morphed) layers:
 uniform int u_nLayers;
 uniform float u_yaw, u_pitch, u_flicker, u_lampX;
 uniform float u_rimBoost;
+uniform int u_blinkIdx;       // layer index of the closed-eye image, or -1
+uniform float u_blink;        // blink progress 0..1
+uniform int u_gazeMask;       // bit i set when layer i is an eye-direction layer
+uniform float u_eyeDark;
 
 vec2 decode(vec2 v) { return (v - 0.5) * 2.0 * u_flowLimit; }
 
@@ -193,7 +201,7 @@ void main() {
   // implicit-gradient texture reads inside loops with early exits.
   vec2 gx = dFdx(cuv), gy = dFdy(cuv);
   vec2 disp = vec2(0.0);
-  float tot = 0.0;
+  float tot = 0.0, gm = 0.0;
   vec3 acc = vec3(0.0);
   if (inCrop) {
     for (int i = 0; i < ${MAX_LAYERS}; i++) {
@@ -209,12 +217,19 @@ void main() {
       vec2 lc = cuv + (1.0 - w) * F * m / u_crop.zw;
       acc += w * m * textureGrad(u_layers, vec3(lc, float(i)), gx, gy).rgb;
       tot += w * m;
+      if (((u_gazeMask >> i) & 1) == 1) gm += w * m;
     }
   }
   vec4 b = texture(u_bust, uvp + disp / 1024.0);
   vec3 col = b.rgb;
   if (tot > 1.0) { acc /= tot; tot = 1.0; }
   col = col * (1.0 - tot) + acc;
+  // eyes in motion: darken the dark outlines a little so the lids and lashes stay crisp through the transition
+  if (gm > 0.003) {
+    float lum = dot(col, vec3(0.299, 0.587, 0.114));
+    float line = 1.0 - smoothstep(0.10, 0.50, lum);
+    col *= 1.0 - u_eyeDark * clamp(gm, 0.0, 1.0) * line * 0.5;
+  }
 
   // ---- upper face layers: brows, frown, eyes (eyes last) ----
   if (inCrop) {
@@ -224,7 +239,14 @@ void main() {
       float w = u_w[i];
       if (w < 0.003) continue;
       vec4 L = textureGrad(u_layers, vec3(cuv, float(i)), gx, gy);
-      col = mix(col, L.rgb, clamp(w * L.a, 0.0, 1.0));
+      float cover = w;
+      if (i == u_blinkIdx) {
+        // the eyelid comes down from the brow and goes back up: wipe the closed-eye image top to bottom
+        float ey = cuv.y * u_crop.w;
+        float edge = mix(36.0, 168.0, u_blink);
+        cover = w * (1.0 - smoothstep(edge - 5.0, edge + 5.0, ey));
+      }
+      col = mix(col, L.rgb, clamp(cover * L.a, 0.0, 1.0));
     }
   }
 
@@ -309,6 +331,8 @@ export class StageRenderer {
   private texLayers!: WebGLTexture;
   private texFlows!: WebGLTexture;
   private nMouth = 0;
+  private blinkIdx = -1;
+  private gazeMask = 0;
   private nLayers = 0;
   private locCache = new Map<string, WebGLUniformLocation | null>();
   scale = 1; // render scale (watchdog lowers it)
@@ -395,6 +419,8 @@ export class StageRenderer {
     this.texFlows = this.texArray(a.flows, w, h, false);
     this.nLayers = a.manifest.layers.length;
     this.nMouth = a.manifest.layers.filter((l) => !!l.flow).length;   // the preprocessor puts flowed layers first
+    this.blinkIdx = a.manifest.layers.findIndex((l) => l.name === "eyes_closed");
+    this.gazeMask = a.manifest.layers.reduce((m, l, i) => (l.name.startsWith("gaze_") && i < 31 ? m | (1 << i) : m), 0);
     const err = gl.getError();
     if (err !== gl.NO_ERROR) console.warn("[stage] WebGL reported error " + err + " while loading textures (continuing)");
   }
@@ -481,6 +507,10 @@ export class StageRenderer {
     gl.uniform1f(this.uni(this.progBust, "u_flicker"), f.flicker);
     gl.uniform1f(this.uni(this.progBust, "u_lampX"), f.lampX);
     gl.uniform1f(this.uni(this.progBust, "u_rimBoost"), 1.0);
+    gl.uniform1i(this.uni(this.progBust, "u_blinkIdx"), this.blinkIdx);
+    gl.uniform1f(this.uni(this.progBust, "u_blink"), f.blink);
+    gl.uniform1i(this.uni(this.progBust, "u_gazeMask"), this.gazeMask);
+    gl.uniform1f(this.uni(this.progBust, "u_eyeDark"), f.eyeDark);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     // ---- dust ----

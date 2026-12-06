@@ -336,3 +336,9 @@ Theo found "sokratis" put the stress wrong and "sokrahtis" sounded better, so th
 
 ## D77: Euthyphro as "Evtheefro"; every name respelling starts with a capital
 Theo wants capital letters on all names in the respellings (common words such as agora, mina, elenchus and drachma stay lower case). Euthyphro is now "Evtheefro".
+
+## D78: no spoken hesitation line to cover the wait (reverses D73)
+Theo found the recorded holding lines ("Give an old man a moment…") sounded wrong and did not shorten the 17 s pause. Socrates no longer says one at the start of a reply, in any mode, Budget included. Holding lines remain only as quick buttons and as the spoken cover when Claude fails to start within the time-out and the request is retried.
+
+## D79: blinks are a lid wipe; eye outlines darken while the eyes move
+The closed-eye image used to be cross-faded in, so a blink looked like new faded lids appearing. It is now revealed top to bottom (the lid comes down, then back up) in the face shader. While the eyes travel between gaze directions the dark outlines in the eye region are darkened a little, more so mid-jump, to remove the fuzziness. Checked by rendering the projector in slow motion and photographing a blink.
