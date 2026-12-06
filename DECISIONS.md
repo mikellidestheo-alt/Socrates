@@ -312,3 +312,6 @@ Added Phonon's character voice "Master Aldric" (described as a wise old British 
 
 ## D69. Default voice: Phonon Spencer, light deeper/older
 Theo chose Spencer as the default Phonon voice with "Deeper, older voice" at Light (0.35). Browsers that already saved their own voice settings keep them; change them in Settings.
+
+## D70. Plain British voices in the Azure drop-down
+Added Thomas, Elliot and Ryan (plain en-GB, no accent language) next to the Greek-accent choices so the teacher can compare them by ear. They are not multilingual voices, so the Worker adds no accent tag. Switching needs Prepare Socrates again.
