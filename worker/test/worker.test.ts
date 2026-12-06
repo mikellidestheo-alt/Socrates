@@ -292,3 +292,40 @@ test("plain British voices get no accent language", () => {
   assert.ok(s.includes('xml:lang="en-GB"'));
   assert.ok(!s.includes("el-GR"));
 });
+
+const kokoroReq = (body: unknown) =>
+  new Request("https://w.example/tts-kokoro", {
+    method: "POST",
+    headers: { Origin: ORIGIN, "X-Session-Code": "agora", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+test("hosted Kokoro is disabled until the DeepInfra key is set", async () => {
+  const res = await worker.fetch(kokoroReq({ text: "Hello", voice: "bm_george" }), env());
+  assert.equal(res.status, 404);
+});
+
+test("hosted Kokoro validates input and sends the key and model to DeepInfra", async () => {
+  const e = env({ DEEPINFRA_API_KEY: "dikey" });
+  assert.equal((await worker.fetch(kokoroReq({ text: "Hello", voice: "x\"; drop" }), e)).status, 400);
+  assert.equal((await worker.fetch(kokoroReq({ text: "*nods*", voice: "bm_george" }), e)).status, 400);
+  const real = globalThis.fetch;
+  let seen: { url: string; auth: string | null; body: { model: string; input: string; voice: string; speed: number; response_format: string } } | null = null;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    seen = { url: String(url), auth: new Headers(init.headers).get("Authorization"), body: JSON.parse(String(init.body)) };
+    return new Response(new Uint8Array([1, 2, 3, 4]), { status: 200, headers: { "Content-Type": "audio/wav" } });
+  }) as typeof fetch;
+  try {
+    const res = await worker.fetch(kokoroReq({ text: "*nods* Know thyself.", voice: "bm_george", speed: 0.9 }), e);
+    assert.equal(res.status, 200);
+    assert.equal((await res.arrayBuffer()).byteLength, 4);
+    assert.equal(seen!.url, "https://api.deepinfra.com/v1/openai/audio/speech");
+    assert.equal(seen!.auth, "Bearer dikey");
+    assert.equal(seen!.body.model, "hexgrad/Kokoro-82M");
+    assert.equal(seen!.body.input, "Know thyself.");
+    assert.equal(seen!.body.voice, "bm_george");
+    assert.equal(seen!.body.speed, 0.9);
+  } finally {
+    globalThis.fetch = real;
+  }
+});

@@ -6,6 +6,7 @@
  *   POST /chat    stream a Socrates reply (compact SSE: text / done / error)
  *   POST /tts     ElevenLabs speech with timestamps (disabled until a key is set)
  *   POST /tts-azure  Azure Speech (free tier) as raw 24 kHz PCM (disabled until key and region are set)
+ *   POST /tts-kokoro Kokoro-82M hosted on DeepInfra, WAV audio (disabled until DEEPINFRA_API_KEY is set)
  *   GET  /health  which features are configured; whether the session code is valid
  *
  * Secrets (Cloudflare dashboard → Worker → Settings → Variables and Secrets):
@@ -13,6 +14,7 @@
  *   SESSION_CODE        required; the shared code typed into the control panel
  *   ELEVENLABS_API_KEY  optional; turns on /tts
  *   AZURE_SPEECH_KEY, AZURE_SPEECH_REGION  optional; turn on /tts-azure
+ *   DEEPINFRA_API_KEY  optional; turns on /tts-kokoro
  * Plain variables (wrangler.toml [vars]):
  *   ALLOWED_ORIGINS     comma-separated origins allowed to call the Worker
  *   MAX_TOKENS_CAP      hard ceiling on reply length (default 1200)
@@ -36,6 +38,8 @@ export interface Env {
   SESSION_CODE?: string;
   ELEVENLABS_API_KEY?: string;
   AZURE_SPEECH_KEY?: string;
+  /** DeepInfra key (inference scope) for the hosted Kokoro voice, /tts-kokoro */
+  DEEPINFRA_API_KEY?: string;
   /** e.g. northeurope */
   AZURE_SPEECH_REGION?: string;
   ALLOWED_ORIGINS?: string;
@@ -394,6 +398,47 @@ async function handleTtsAzure(req: Request, env: Env, origin: string | null): Pr
   });
 }
 
+// ───────────────────────────── /tts-kokoro (hosted Kokoro on DeepInfra) ─────────────────────────────
+
+interface KokoroRequest { text: string; voice?: string; speed?: number }
+
+async function handleTtsKokoro(req: Request, env: Env, origin: string | null): Promise<Response> {
+  if (!env.DEEPINFRA_API_KEY) {
+    return json(404, { error: { code: "tts_disabled", message: "Hosted Kokoro is not configured on this Worker (DEEPINFRA_API_KEY)." } }, origin);
+  }
+  let body: KokoroRequest;
+  try {
+    body = (await readJson(req)) as KokoroRequest;
+  } catch (err) {
+    if (err instanceof ValidationError) return json(400, { error: { code: err.code, message: err.message } }, origin);
+    throw err;
+  }
+  if (!body || typeof body.text !== "string" || !body.text.trim() || body.text.length > 1500) {
+    return json(400, { error: { code: "bad_text", message: "text must be 1–1500 characters." } }, origin);
+  }
+  const voice = body.voice ?? "bm_george";
+  if (typeof voice !== "string" || !/^[a-z]{2}_[a-z]{2,20}$/.test(voice)) {
+    return json(400, { error: { code: "bad_voice", message: "voice is invalid." } }, origin);
+  }
+  const speed = Math.min(1.5, Math.max(0.6, Number(body.speed) || 1));
+  const text = stripForSpeech(body.text);
+  if (!text) return json(400, { error: { code: "bad_text", message: "Nothing left to say after removing stage directions." } }, origin);
+  const upstream = await fetch("https://api.deepinfra.com/v1/openai/audio/speech", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.DEEPINFRA_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "hexgrad/Kokoro-82M", input: text, voice, speed, response_format: "wav" }),
+  });
+  if (!upstream.ok || !upstream.body) {
+    console.log(`kokoro tts error: http_${upstream.status}`);
+    if (upstream.status === 429) return json(429, { error: { code: "rate_limited", message: "Hosted Kokoro is busy; try again shortly." } }, origin);
+    return json(502, { error: { code: `tts_http_${upstream.status}`, message: "Hosted Kokoro returned an error." } }, origin);
+  }
+  return new Response(upstream.body, {
+    status: 200,
+    headers: { "Content-Type": upstream.headers.get("Content-Type") ?? "audio/wav", "Cache-Control": "no-store", ...corsHeaders(origin) },
+  });
+}
+
 // ───────────────────────────── router ─────────────────────────────
 
 export default {
@@ -418,6 +463,7 @@ export default {
           chat: Boolean(env.ANTHROPIC_API_KEY && env.SESSION_CODE),
           tts: Boolean(env.ELEVENLABS_API_KEY),
           ttsAzure: Boolean(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
+          ttsKokoro: Boolean(env.DEEPINFRA_API_KEY),
           sessionCodeValid: await sessionOk(req, env),
           models: ALLOWED_MODELS,
         },
@@ -425,7 +471,7 @@ export default {
       );
     }
 
-    if (req.method !== "POST" || (path !== "/chat" && path !== "/tts" && path !== "/tts-azure")) {
+    if (req.method !== "POST" || (path !== "/chat" && path !== "/tts" && path !== "/tts-azure" && path !== "/tts-kokoro")) {
       return json(404, { error: { code: "not_found", message: "Unknown route." } }, origin);
     }
     if (!env.SESSION_CODE) {
@@ -441,6 +487,7 @@ export default {
     try {
       if (path === "/chat") return await handleChat(req, env, origin, ctx);
       if (path === "/tts-azure") return await handleTtsAzure(req, env, origin);
+      if (path === "/tts-kokoro") return await handleTtsKokoro(req, env, origin);
       return await handleTts(req, env, origin);
     } catch (err) {
       const e = classifyError(err);

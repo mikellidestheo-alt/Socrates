@@ -342,3 +342,6 @@ Theo found the recorded holding lines ("Give an old man a moment…") sounded wr
 
 ## D79: blinks are a lid wipe; eye outlines darken while the eyes move
 The closed-eye image used to be cross-faded in, so a blink looked like new faded lids appearing. It is now revealed top to bottom (the lid comes down, then back up) in the face shader. While the eyes travel between gaze directions the dark outlines in the eye region are darkened a little, more so mid-jump, to remove the fuzziness. Checked by rendering the projector in slow motion and photographing a blink.
+
+## D80: hosted Kokoro (DeepInfra) as a voice engine
+Theo's laptop (Radeon Vega 6, no Nvidia card) cannot run Kokoro fast in the browser or locally, and Kokoro is the voice he wants. New engine "Kokoro, hosted": the Worker route /tts-kokoro sends each sentence to DeepInfra's hexgrad/Kokoro-82M (OpenAI-compatible speech endpoint, WAV), using the DEEPINFRA_API_KEY secret (inference scope only; never in the repo or the browser). It reuses the Kokoro voice and speed settings, the same respellings and the audio cache. The browser decodes the WAV with the Web Audio decoder. Costs about a cent per trial. Phonon stays the fallback.

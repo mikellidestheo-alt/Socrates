@@ -69,7 +69,7 @@ export interface Settings {
   defaultMode: "approve" | "auto";
   speech: { provider: "webspeech" | "whisper"; lang: string };
   voice: {
-    provider: "phonon" | "kokoro" | "piper" | "browser" | "elevenlabs" | "azure";
+    provider: "phonon" | "kokoro" | "kokorohosted" | "piper" | "browser" | "elevenlabs" | "azure";
     /** "Deeper, older voice": 0 off, 0.35 light, 0.65 medium, 1 strong (applied after synthesis; D53) */
     older: number;
     /** faint unsteadiness of pitch, 0 or 0.5 */
