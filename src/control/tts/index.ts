@@ -63,6 +63,7 @@ export class TtsEngine {
     switch (this.settings.voice.provider) {
       case "elevenlabs": return this.eleven;
       case "azure": return this.azure;
+      case "kokorohosted": return this.kokoroHosted;
       case "piper": return this.piper;
       case "phonon": return this.phonon;
       case "browser": return this.browser;
