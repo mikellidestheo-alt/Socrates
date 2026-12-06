@@ -35,11 +35,11 @@
   },
 
   "voice": {
-    "provider": "phonon",
+    "provider": "kokorohosted",
     "older": 0.35,
     "tremor": 0,
     "_older": "Deeper, older voice: 0 off, 0.35 light, 0.65 medium, 1 strong. Lowers the pitch while keeping the voice natural, warms the tone. 'tremor' 0.5 adds a faint unsteadiness. Applied as each sentence plays, so no need to prepare again.",
-    "_provider": "'phonon' (free, natural, fast on any laptop: the default), 'kokoro' (free, natural, slow on a weak laptop), 'piper' (free, fast, plainer), 'browser' (built-in voices, lowest quality), 'azure' (free tier, Greek accent; see SETUP.md), or 'elevenlabs' (paid; see SETUP.md).",
+    "_provider": "'kokorohosted' (Kokoro run by a server through the Worker: natural, fast on any laptop, needs internet and DEEPINFRA_API_KEY; the default), 'phonon' (free, natural, fast on any laptop; the fallback), 'kokoro' (free, natural, slow on a weak laptop), 'piper' (free, fast, plainer), 'browser' (built-in voices, lowest quality), 'azure' (free tier, Greek accent; see SETUP.md), or 'elevenlabs' (paid; see SETUP.md).",
     "phonon": {
       "voice": "Spencer",
       "speed": 0.9,
@@ -48,7 +48,7 @@
     },
     "piper": { "voiceId": "en_GB-alan-medium" },
     "kokoro": {
-      "voice": "bm_george",
+      "voice": "bm_lewis",
       "speed": 0.9,
       "dtype": "auto",
       "_dtype": "'auto' picks q8 or q4 after a quick speed test on this computer.",
