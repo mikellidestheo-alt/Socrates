@@ -357,3 +357,9 @@ Theo heard hosted Kokoro read "impious" with a short second i, and "denied" as "
 
 ## D84. Clearer opening instructions on the home page
 A teacher found the one-line intro vague. The home page now says what Socrates does, then gives three numbered steps: open the control panel, open the projector window and drag it to the class screen, press Prepare Socrates.
+
+## D85. Names editor removed from the Voice audition page
+The audition page now offers only Phonon and Kokoro. The "Names" table is gone. The shared respelling list in `content/pronunciations.json` is untouched and still used by every voice.
+
+## D86. impious back to its plain spelling
+`impeeus` did not help, so `impious` is respelled as itself.
