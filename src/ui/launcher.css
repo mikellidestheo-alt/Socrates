@@ -10,6 +10,8 @@ h1 { font-size: clamp(44px, 8vw, 76px); color: var(--accent); line-height: 1; }
 .card.primary { background: #2a2216; border-color: var(--accent); }
 .card h2 { font-size: 26px; margin-bottom: 4px; }
 .card p { margin: 0; color: var(--muted); font-size: 14px; }
+.steps { margin: 0 0 28px; padding-left: 1.4em; max-width: 38em; font-size: 17px; line-height: 1.5; }
+.steps li { margin: 0 0 8px; }
 .foot { margin-top: 26px; font-size: 14px; }
 code { background: #100d0b; padding: 1px 5px; border-radius: 4px; }
 @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }

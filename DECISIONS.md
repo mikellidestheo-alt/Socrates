@@ -354,3 +354,6 @@ Theo found hosted Kokoro answers in under a second. A fresh browser now starts o
 
 ## D83. Respellings for impious and denied
 Theo heard hosted Kokoro read "impious" with a short second i, and "denied" as "deneed". Added `impious` = `impeeus` and `denied` = `dinighd` (single words, no hyphens, D74).
+
+## D84. Clearer opening instructions on the home page
+A teacher found the one-line intro vague. The home page now says what Socrates does, then gives three numbered steps: open the control panel, open the projector window and drag it to the class screen, press Prepare Socrates.
