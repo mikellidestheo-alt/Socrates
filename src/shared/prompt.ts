@@ -42,6 +42,8 @@ export interface TurnInfo {
   moodOverride?: Mood | "";
   /** free text the teacher can attach, e.g. "The class voted twelve to eight to convict." */
   note?: string;
+  /** the voice (Kokoro) reads Greek names and words well, so the easy-word rules are relaxed */
+  greekOk?: boolean;
 }
 
 function speakerText(t: TurnInfo): string {
@@ -74,7 +76,9 @@ export function buildDirective(t: TurnInfo): string {
     "[Turn instructions]",
     `Phase: ${phase.instruction}`,
     `Speaker: ${speakerText(t)}.`,
-    `Names: never speak a prosecutor's name or any court title (not Meletus, Anytus, Lycon, Archon). Say "you" to the person speaking, or "my accusers" or "the prosecution" for the other side. `,
+    t.greekOk
+      ? `Names: the voice reads Greek names and words well, so ignore the "easy words" rule and the rule against speaking Meletus, Anytus, Lycon or Archon. Use them whenever they come naturally (Chaerephon, Alcibiades, the agora and so on), but still never use a name the teacher typed for a person in the room: say "you" to the person speaking. `
+      : `Names: never speak a prosecutor's name or any court title (not Meletus, Anytus, Lycon, Archon). Say "you" to the person speaking, or "my accusers" or "the prosecution" for the other side. `,
     `Address: do not open every reply with an address. Use one only now and then (about one reply in three), vary the wording, and use a role, never a name. For this speaker you may say ${addressHint(t)}. Say "${t.roles.juryAddress}" only when you appeal to the whole jury at once.`,
     `Reply length: ${LENGTH_TEXT[t.length]}.`,
   ];

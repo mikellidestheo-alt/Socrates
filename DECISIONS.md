@@ -391,3 +391,6 @@ Theo heard hosted Kokoro (Lewis) stress the "a" in Sokrahtis too much. The respe
 
 ## D93. Transcript shows the newest turn first
 In the control panel the transcript now lists the latest turn at the top. When you are at the top it stays there as new lines arrive; if you have scrolled down to read older lines, your place is kept. The saved transcript file (.md) is still in time order, oldest first.
+
+## D94 – Kokoro voices may use Greek names and words
+Theo found Kokoro reads Greek names well, so the "avoid hard names / use easy words" rules now apply only to other voices. The turn directive (not the cached system prompt, D14) carries `greekOk` when the active voice is `kokoro` or `kokorohosted`; it overrides the persona's name rules. Teacher-typed names of people in the room are still never spoken.
