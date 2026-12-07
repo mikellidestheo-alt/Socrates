@@ -6,7 +6,7 @@ import { SentenceSplitter, splitSentences } from "../src/shared/sentences.ts";
 import { applyPronunciations } from "../src/shared/pronounce.ts";
 import { correctNames, levenshtein } from "../src/shared/names.ts";
 import { parseFallbacks, parseSetPieces, fillPlaceholders } from "../src/shared/parse.ts";
-import { buildDirective, buildSystemPrompt } from "../src/shared/prompt.ts";
+import { buildDirective, buildSystemPrompt, type TurnInfo } from "../src/shared/prompt.ts";
 import { parseSpeakerChoice } from "../src/shared/speaker.ts";
 
 const read = (p: string) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -111,6 +111,14 @@ test("prompt: system prompt is stable and directive reflects the turn", () => {
   assert.match(d, /not open every reply with an address/i);
   assert.match(d, /one to three sentences/);
   assert.match(d, /mood:stern/);
+});
+
+test("directive relaxes name rules for Kokoro voices (D94)", () => {
+  const base = { phase: "cross", speaker: "prosecutor", inputType: "question", length: "short", roles: { prosecutors: ["Zeno"], presidingTitle: "Chair", juryAddress: "men of Athens" }, prosecutorName: "Zeno" } as never as TurnInfo;
+  const d = buildDirective({ ...base, greekOk: true });
+  assert.match(d, /reads Greek names and words well/);
+  assert.doesNotMatch(d, /Zeno|Chair/);
+  assert.doesNotMatch(buildDirective(base), /reads Greek names/);
 });
 
 test("safeguard net does not fire on ordinary trial talk", () => {
