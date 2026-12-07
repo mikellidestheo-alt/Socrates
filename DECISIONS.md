@@ -394,3 +394,6 @@ In the control panel the transcript now lists the latest turn at the top. When y
 
 ## D94 – Kokoro voices may use Greek names and words
 Theo found Kokoro reads Greek names well, so the "avoid hard names / use easy words" rules now apply only to other voices. The turn directive (not the cached system prompt, D14) carries `greekOk` when the active voice is `kokoro` or `kokorohosted`; it overrides the persona's name rules. Teacher-typed names of people in the room are still never spoken.
+
+## D95 – Talk button is a switch
+Press once to start listening and again to stop and send (button or Space), instead of holding. Releasing no longer ends the turn; switching tabs does not stop it either. Escape still cancels.

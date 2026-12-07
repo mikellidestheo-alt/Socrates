@@ -34,7 +34,7 @@ One page for you on the day. Plain steps; nothing here needs code.
 **Each exchange**
 
 1. Pick who is speaking (prosecutor / jury / presiding official) so he looks at them and answers them.
-2. **Hold Space** (or the big button) while the person speaks into your microphone; release when they finish. Check the words appear correctly.
+2. **Press Space** (or the big button) to start listening, let the person speak into your microphone, then press it again when they finish. Check the words appear correctly.
 3. Approve mode: read Socrates's reply as it appears. Edit it if needed. Press **Speak** (**Ctrl+Enter**). If it is poor, **Try again** or **Shorter** or **Discard**.
 4. Auto mode (when you trust it): the reply is spoken straight away. Watch the transcript and be ready for **Esc**.
 

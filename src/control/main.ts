@@ -96,6 +96,7 @@ async function pttEnd() {
   if ($<HTMLInputElement>("checkHeard").checked) { heard.focus(); micMsg("Check the words, then press Enter."); return; }
   void send(true);
 }
+function pttToggle() { return pttActive ? pttEnd() : pttStart(); }
 async function send(fromSpeech = false) {
   const text = heard.value.trim();
   if (!text) return;
@@ -104,9 +105,7 @@ async function send(fromSpeech = false) {
 }
 
 const ptt = $<HTMLButtonElement>("ptt");
-ptt.addEventListener("pointerdown", (e) => { e.preventDefault(); ptt.setPointerCapture(e.pointerId); void pttStart(); });
-ptt.addEventListener("pointerup", () => void pttEnd());
-ptt.addEventListener("pointercancel", () => void pttEnd());
+ptt.addEventListener("click", () => void pttToggle());
 ptt.addEventListener("contextmenu", (e) => e.preventDefault());
 $("sendBtn").addEventListener("click", () => void send());
 heard.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } });
@@ -115,10 +114,8 @@ window.addEventListener("keydown", (e) => {
   const t = e.target as HTMLElement;
   const typing = t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement;
   if (e.key === "Escape" && !$<HTMLDialogElement>("settings").open) { e.preventDefault(); killAll(); return; }
-  if (e.code === "Space" && !typing && !e.repeat && !$<HTMLDialogElement>("settings").open) { e.preventDefault(); void pttStart(); }
+  if (e.code === "Space" && !typing && !e.repeat && !$<HTMLDialogElement>("settings").open) { e.preventDefault(); void pttToggle(); }
 });
-window.addEventListener("keyup", (e) => { if (e.code === "Space" && pttActive) { e.preventDefault(); void pttEnd(); } });
-window.addEventListener("blur", () => { if (pttActive) void pttEnd(); });
 
 function killAll() {
   if (pttActive) { stt.abort(); pttActive = false; orch.listeningStopped(); }
@@ -399,6 +396,7 @@ function render() {
   $("talkState").textContent = orch.waitingForVoice && st === "speaking" ? "Preparing the voice…" : STATE_TEXT[st] ?? st;
   const ps = $("previewState"); ps.textContent = STATE_TEXT[st] ?? st; ps.dataset.s = st;
   ptt.setAttribute("aria-pressed", String(pttActive));
+  ptt.querySelector("b")!.textContent = pttActive ? "Stop and send" : "Start talking";
   $("modePractice").setAttribute("aria-pressed", String(llm.practice));
   $("modeClaude").setAttribute("aria-pressed", String(!llm.practice));
   $("modeApprove").setAttribute("aria-pressed", String(orch.mode === "approve"));
