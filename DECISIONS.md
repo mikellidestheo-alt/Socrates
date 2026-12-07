@@ -360,3 +360,6 @@ A teacher found the one-line intro vague. The home page now says what Socrates d
 
 ## D85. Names editor removed from the Voice audition page
 The audition page now offers only Phonon and Kokoro. The "Names" table is gone. The shared respelling list in `content/pronunciations.json` is untouched and still used by every voice.
+
+## D86. impious back to its plain spelling
+`impeeus` did not help, so `impious` is respelled as itself.
