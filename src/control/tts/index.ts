@@ -33,9 +33,11 @@ export class TtsEngine {
   readonly browser: BrowserProvider;
   private settings: Settings;
   private pron: PronunciationMap;
+  private pronKokoro: PronunciationMap;
   private pronAzure: PronunciationMap;
 
-  constructor(settings: Settings, pron: PronunciationMap, pronAzure: PronunciationMap, link: WorkerLink) {
+  constructor(settings: Settings, pron: PronunciationMap, pronAzure: PronunciationMap, link: WorkerLink, pronKokoro: PronunciationMap = {}) {
+    this.pronKokoro = pronKokoro;
     this.settings = settings;
     this.pron = pron;
     this.pronAzure = pronAzure;
@@ -85,8 +87,10 @@ export class TtsEngine {
   /** Respelled text for the engine (subtitles keep the real spelling). */
   respell(text: string) {
     // The Greek-accent voice gets the plain spelling (the shared respellings are written for English voices);
-    // only the optional Azure-only list applies to it (empty by default).
-    const map = this.settings.voice.provider === "azure" ? this.pronAzure : this.pron;
+    // only the optional Azure-only list applies to it (empty by default). Kokoro reads names as written,
+    // apart from the short list of words it is known to get wrong (D92).
+    const p = this.settings.voice.provider;
+    const map = p === "azure" ? this.pronAzure : p === "kokoro" || p === "kokorohosted" ? this.pronKokoro : this.pron;
     return applyPronunciations(text, map);
   }
 

@@ -1,5 +1,5 @@
 {
-  "_help": "Respellings sent to the voice instead of the real word. Subtitles always keep the real spelling. Matching ignores capital letters and also catches possessives (Meletus's). Test any change on the Voice audition page (its sample line is respelled using this file). Spell each word phonetically, as an English reader would say it and as close to the Greek as possible, written as ONE word with no hyphens (hyphens made the voices pause between syllables). Greek stress: the stressed syllable gets a full vowel (krah) and the syllables before it stay short and weak (suh). All voices share this list, Phonon included.",
+  "_help": "Respellings sent to the voice instead of the real word. Subtitles always keep the real spelling. Matching ignores capital letters and also catches possessives (Meletus's). Test any change on the Voice audition page (its sample line is respelled using this file). Spell each word phonetically, as an English reader would say it and as close to the Greek as possible, written as ONE word with no hyphens (hyphens made the voices pause between syllables). Greek stress: the stressed syllable gets a full vowel (krah) and the syllables before it stay short and weak (suh). These respellings are for Phonon and the other voices that read English with an English accent. Kokoro (both the hosted and the on-computer kind) does NOT use this list: it reads names as written, apart from the short \"kokoro\" list below, which holds only words Kokoro was heard to get wrong.",
   "words": {
     "Socrates": "Sokrahtis",
     "Chaerephon": "Karefon",
@@ -51,6 +51,10 @@
     "Archon": "Arkhon",
     "drachma": "drakhmee",
     "impious": "impious",
+    "denied": "dinighd"
+  },
+  "_kokoro": "Kokoro reads names by itself, so this list is only for words it gets wrong. Add a word and a respelling here (single word, no hyphens), then press Prepare Socrates again.",
+  "kokoro": {
     "denied": "dinighd"
   },
   "_azure": "Respellings for the Azure (Greek-accent) voice ONLY. The shared list above is NOT used with Azure, because those respellings are written for English voices and a Greek voice reads the plain spelling better. Leave this empty unless a particular word needs help: add the word and a respelling, press Prepare Socrates again, and listen.",
