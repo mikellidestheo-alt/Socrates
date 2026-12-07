@@ -16,6 +16,7 @@ export const content = {
   setpieces: parseSetPieces(setpiecesMd),
   fallbacks: parseFallbacks(fallbackMd),
   pronunciations: (pronunciations as { words: Record<string, string> }).words,
+  pronunciationsKokoro: ((pronunciations as { kokoro?: Record<string, string> }).kokoro ?? {}) as Record<string, string>,
   pronunciationsAzure: ((pronunciations as { azure?: Record<string, string> }).azure ?? {}) as Record<string, string>,
   names: nameCorrections as unknown as NameCorrections,
 };

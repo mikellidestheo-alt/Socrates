@@ -385,3 +385,6 @@ Run through the Worker with the new `--worker` option of `evals/run.ts` (no API 
 - Penalty wording: "the town hall" in speech, not Prytaneum.
 - Length: count sentences and do not go over (normal replies had run to seven or eight).
 After the changes: flags 5 of 5, no Arginusae or Prytaneum slips, normal replies four to five sentences, slowest reply 3.7 s.
+
+## D92. Kokoro reads names as written
+Theo heard hosted Kokoro (Lewis) stress the "a" in Sokrahtis too much. The respellings in `content/pronunciations.json` were tuned for Phonon, so they no longer apply to Kokoro (hosted or on this computer). Kokoro has its own short list, `kokoro`, holding only words it is known to get wrong; today that is `denied` = `dinighd`. Add a word there if Kokoro misreads one. Phonon and the other English voices still use the full list; Azure keeps its own. The cache is keyed by the respelled text, so changed lines are re-recorded by Prepare Socrates.

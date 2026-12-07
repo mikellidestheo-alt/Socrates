@@ -31,7 +31,7 @@ const mirror = () => localStorage.getItem(MIRROR_KEY) === "1";
 // ───────── core objects ─────────
 const link = new StageLink();
 const llm = new LlmSelector(getSettings);
-const tts = new TtsEngine(settings, loadPronunciations(content.pronunciations), content.pronunciationsAzure, { url: () => llm.url(), code: () => getSessionCode() || "dev" });
+const tts = new TtsEngine(settings, loadPronunciations(content.pronunciations), content.pronunciationsAzure, { url: () => llm.url(), code: () => getSessionCode() || "dev" }, content.pronunciationsKokoro);
 const session = new Session(() => renderLog());
 const orch = new Orchestrator({ settings: getSettings, session, tts, link, llm: () => llm.provider() });
 const warm = new Warmup(tts, llm, getSettings);

@@ -10,6 +10,8 @@ import pron from "../../content/pronunciations.json";
 
 void ensureIsolation();
 const pmap = () => loadPronunciations((pron as { words: Record<string, string> }).words);
+/** Kokoro reads names as written; only its short list of known slips is respelled (D92). */
+const kmap = (pron as { kokoro?: Record<string, string> }).kokoro ?? {};
 const settings = loadSettings();
 const kokoro = new KokoroProvider({ ...settings.voice.kokoro });
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -50,7 +52,7 @@ async function load(dtype?: "q8" | "q4") {
 
 async function play(voice: string, speed: number, btn: HTMLButtonElement) {
   kokoro.setConfig({ voice, speed });
-  const text = applyPronunciations(sample.value, pmap());
+  const text = applyPronunciations(sample.value, kmap);
   btn.disabled = true; const old = btn.textContent; btn.textContent = "…";
   try {
     const r = await kokoro.synth(text);
@@ -189,7 +191,7 @@ $("phLoad").addEventListener("click", async () => {
 $("georgeBtn").addEventListener("click", async () => {
   const b = $<HTMLButtonElement>("georgeBtn"); b.disabled = true;
   kokoro.setConfig({ voice: "bm_george", speed: 0.9 });
-  try { const r = await kokoro.synth(applyPronunciations(sample.value, pmap())); playPcm(r.pcm, r.sampleRate); }
+  try { const r = await kokoro.synth(applyPronunciations(sample.value, kmap)); playPcm(r.pcm, r.sampleRate); }
   catch (e) { phStatus.textContent = "Load the Kokoro model below first. " + (e as Error).message; }
   b.disabled = false;
 });

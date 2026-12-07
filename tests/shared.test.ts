@@ -126,3 +126,10 @@ test("who is speaking: presiding is not a prosecutor (D89)", () => {
   assert.deepEqual(parseSpeakerChoice("juror"), { speaker: "juror" });
   assert.deepEqual(parseSpeakerChoice("other"), { speaker: "other" });
 });
+
+test("pronunciations: Kokoro keeps only its own short list; the shared list is for the other voices (D92)", () => {
+  const pron = JSON.parse(readFileSync("content/pronunciations.json", "utf8")) as { words: Record<string, string>; kokoro?: Record<string, string> };
+  assert.equal(applyPronunciations("Socrates asked.", pron.kokoro ?? {}), "Socrates asked.");
+  assert.equal(applyPronunciations("Socrates asked.", pron.words), "Sokrahtis asked.");
+  assert.equal(applyPronunciations("He denied it.", pron.kokoro ?? {}), "He dinighd it.");
+});
