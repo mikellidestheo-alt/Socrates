@@ -124,7 +124,7 @@
   <form method="dialog" class="sheet">
     <div class="row between"><h2>Settings</h2><button class="btn small" value="close">Close</button></div>
     <p class="muted small">Changes are kept in this browser only. Site-wide defaults live in <code>content/settings.json</code>.</p>
-    <fieldset><legend>The court</legend>
+    <details class="sec" id="sec-court"><summary>The court</summary>
       <p class="muted small">These names are labels on your screen only (for example your students' names). Socrates never says them.</p>
       <div class="three">
         <div><label for="s-p0">Prosecutor label 1</label><input id="s-p0" type="text" /></div>
@@ -135,66 +135,77 @@
         <div><label for="s-presiding">Presiding official's title</label><input id="s-presiding" type="text" /></div>
         <div><label for="s-jury">How Socrates addresses the class</label><input id="s-jury" type="text" /></div>
       </div>
-    </fieldset>
-    <fieldset><legend>Claude</legend>
+    </details>
+    <details class="sec" id="sec-claude"><summary>Claude and session code</summary>
       <div class="two">
         <div><label for="s-model">Model</label><select id="s-model"></select></div>
         <div><label for="s-code">Session code</label><input id="s-code" type="password" autocomplete="off" /></div>
       </div>
       <label for="s-worker">Worker address (already set for this site, nothing to do)</label>
       <input id="s-worker" type="text" placeholder="https://socrates.yourname.workers.dev" autocomplete="off" readonly style="opacity:.55" />
-    </fieldset>
-    <fieldset><legend>Voice</legend>
-      <label for="s-perf">How fast is this computer?</label>
-      <select id="s-perf">
-        <option value="fast">Fast: a MacBook or a recent laptop (normal answers)</option>
-        <option value="budget">Budget: an older laptop (short answers, lighter voice setting)</option>
-      </select>
-      <div class="two">
-        <div><label for="s-voice">Voice engine</label><select id="s-voice">
-          <option value="phonon">Phonon (free, natural, fast)</option><option value="kokoro">Kokoro (free, natural, slow on older laptops)</option><option value="kokorohosted">Kokoro, hosted (fast on any laptop, needs internet, a few cents)</option><option value="piper">Piper (free, faster, plainer)</option>
-          <option value="browser">Browser voice (lowest quality)</option><option value="azure">Azure (free tier, Greek accent, needs internet)</option><option value="elevenlabs">ElevenLabs (paid, best)</option></select></div>
-        <div><label for="s-speed">Speaking speed (Phonon and Kokoro)</label><input id="s-speed" type="number" min="0.6" max="1.3" step="0.05" /></div>
+    </details>
+    <details class="sec" id="sec-voice" open><summary>Voice</summary>
+      <div class="voicepick">
+        <div>
+          <label for="s-voice">Voice engine</label>
+          <select id="s-voice">
+            <optgroup label="Recommended">
+              <option value="kokorohosted">Kokoro, hosted (fast, needs internet)</option>
+              <option value="phonon">Phonon (free, runs on this computer)</option>
+            </optgroup>
+            <optgroup label="Other voices">
+              <option value="kokoro">Kokoro on this computer (slow on older laptops)</option>
+              <option value="piper">Piper (free, plainer)</option>
+              <option value="browser">Browser voice (lowest quality)</option>
+              <option value="azure">Azure (free tier, Greek accent)</option>
+              <option value="elevenlabs">ElevenLabs (paid)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="engopts">
+          <div class="eng" data-for="kokorohosted kokoro"><label for="s-kvoice">Voice</label><select id="s-kvoice">
+              <option value="bm_george">George: British, warm</option>
+              <option value="bm_lewis">Lewis: British, deep (default)</option>
+              <option value="bm_fable">Fable: British, storyteller</option>
+              <option value="am_onyx">Onyx: American, deep</option></select>
+            <small class="muted">Switching changes how every line is recorded: press Prepare Socrates again.</small></div>
+          <div class="eng" data-for="phonon"><label for="s-phvoice">Voice</label><select id="s-phvoice">
+              <option>Hugh</option><option>Spencer</option><option>Teddy</option><option>Toby</option><option>Alfie</option><option>Edwin</option>
+              <option>Trevor</option><option>Miles</option><option>Preston</option><option>Master Aldric</option></select></div>
+          <div class="eng" data-for="kokoro"><label for="s-kdev">Runs on</label><select id="s-kdev"><option value="wasm">The processor (default)</option><option value="webgpu">The graphics chip (experimental)</option></select>
+            <small class="muted">The graphics chip uses a larger download and can strain an older laptop. Press Prepare Socrates after changing.</small></div>
+          <div class="eng" data-for="piper"><label for="s-pvoice">Voice name</label><input id="s-pvoice" type="text" /></div>
+          <div class="eng" data-for="azure"><label for="s-azvoice">Voice</label><select id="s-azvoice">
+              <option value="andrew">Andrew: American man, Greek accent added (default)</option>
+              <option value="ryan">Ryan: British man, Greek accent added</option>
+              <option value="nestoras">Nestoras: Greek man reading English</option>
+              <option value="thomas">Thomas: British man, no accent added</option>
+              <option value="elliot">Elliot: British man, no accent added</option>
+              <option value="ryanplain">Ryan: British man, no accent added</option></select>
+            <small class="muted">Switching changes how every line is recorded: press Prepare Socrates again.</small></div>
+          <div class="eng" data-for="elevenlabs"><label for="s-evoice">Voice ID</label><input id="s-evoice" type="text" autocomplete="off" /></div>
+          <div class="eng" data-for="kokorohosted kokoro phonon"><label for="s-speed">Speaking speed</label><input id="s-speed" type="number" min="0.6" max="1.3" step="0.05" /></div>
+        </div>
       </div>
-      <div class="two">
-        <div><label for="s-older">Deeper, older voice</label><select id="s-older">
-          <option value="0">Off</option><option value="0.35">Light</option><option value="0.65">Medium</option><option value="1">Strong</option></select></div>
-        <div><label class="check"><input id="s-tremor" type="checkbox" /> Add a faint tremor of age</label>
-          <small class="muted">Takes effect on the next sentence; no need to prepare again. Compare them on the Voice audition page.</small></div>
-      </div>
-      <div class="two">
-        <div><label for="s-kvoice">Kokoro voice</label><select id="s-kvoice">
-            <option value="bm_george">George: British, warm</option>
-            <option value="bm_lewis">Lewis: British, deep (default)</option>
-            <option value="bm_fable">Fable: British, storyteller</option>
-            <option value="am_onyx">Onyx: American, deep</option></select>
-          <small class="muted">Switching changes how every line is recorded: press Prepare Socrates again.</small></div>
-        <div><label for="s-kdev">Kokoro runs on</label><select id="s-kdev"><option value="wasm">The processor (default)</option><option value="webgpu">The graphics chip (WebGPU, experimental)</option></select>
-          <small class="muted">The graphics chip uses the larger full-precision model (a bigger first download). If the browser cannot use it, Kokoro falls back to the processor. Press Prepare Socrates after changing.</small></div>
-        <div><label for="s-evoice">ElevenLabs voice ID</label><input id="s-evoice" type="text" autocomplete="off" /></div>
-      </div>
-      <div class="two">
-        <div><label for="s-azvoice">Azure voice</label><select id="s-azvoice">
-          <option value="andrew">Andrew: American man, Greek accent added (default)</option>
-          <option value="ryan">Ryan: British man, Greek accent added</option>
-          <option value="nestoras">Nestoras: Greek man reading English</option>
-          <option value="thomas">Thomas: British man, no accent added</option>
-          <option value="elliot">Elliot: British man, no accent added</option>
-          <option value="ryanplain">Ryan: British man, no accent added</option></select>
-          <small class="muted">Switching changes how every line is recorded: press Prepare Socrates again.</small></div>
-      </div>
-      <div class="two">
-        <div><label for="s-pvoice">Piper voice name</label><input id="s-pvoice" type="text" /></div>
-        <div><label for="s-phvoice">Phonon voice</label><select id="s-phvoice">
-          <option>Hugh</option><option>Spencer</option><option>Teddy</option><option>Toby</option><option>Alfie</option><option>Edwin</option>
-          <option>Trevor</option><option>Miles</option><option>Preston</option><option>Master Aldric</option></select></div>
-      </div>
-      <p class="muted small">To hear the Kokoro voices side by side, open the <a href="./voices.html" target="_blank" rel="noopener">voice audition page</a>.</p>
-    </fieldset>
-    <fieldset><legend>Display</legend>
+      <details class="more"><summary>More voice options</summary>
+        <label for="s-perf">How fast is this computer?</label>
+        <select id="s-perf">
+          <option value="fast">Fast: a MacBook or a recent laptop (normal answers)</option>
+          <option value="budget">Budget: an older laptop (short answers, lighter voice setting)</option>
+        </select>
+        <div class="two">
+          <div><label for="s-older">Deeper, older voice</label><select id="s-older">
+            <option value="0">Off</option><option value="0.35">Light</option><option value="0.65">Medium</option><option value="1">Strong</option></select></div>
+          <div><label class="check"><input id="s-tremor" type="checkbox" /> Add a faint tremor of age</label>
+            <small class="muted">Takes effect on the next sentence; no need to prepare again.</small></div>
+        </div>
+      </details>
+      <p class="muted small">To hear the voices side by side, open the <a href="./voices.html" target="_blank" rel="noopener">voice audition page</a>.</p>
+    </details>
+    <details class="sec" id="sec-display"><summary>Projector display</summary>
       <label class="check"><input id="s-subs" type="checkbox" /> Subtitles on the projector</label>
       <label class="check"><input id="s-mirror" type="checkbox" /> Mirror his gaze (use if the projector is on the other side of the room)</label>
-    </fieldset>
+    </details>
     <div class="row between">
       <button id="s-reset" class="btn small" type="button">Back to the site defaults</button>
       <button id="s-save" class="btn primary" value="save">Save</button>

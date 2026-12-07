@@ -273,8 +273,16 @@ function openSettings() {
   (document.getElementById("s-tremor") as HTMLInputElement).checked = (settings.voice.tremor ?? 0) > 0;
   setSelect("s-kvoice", settings.voice.kokoro.voice); val("s-kdev").value = settings.voice.kokoro.device ?? "wasm"; val("s-pvoice").value = settings.voice.piper.voiceId; val("s-evoice").value = settings.voice.elevenlabs.voiceId; val("s-azvoice").value = azureChoiceOf(settings.voice.azure);
   val("s-subs").checked = settings.subtitles; val("s-mirror").checked = mirror();
+  syncEngine();
+  $<HTMLDetailsElement>("sec-claude").open = !getSessionCode();   // open it only when the code is missing
   dlg.showModal();
 }
+/** Show only the options that belong to the chosen voice engine. */
+function syncEngine() {
+  const p = val("s-voice").value;
+  document.querySelectorAll<HTMLElement>(".eng").forEach((el) => { el.hidden = !(el.dataset.for ?? "").split(" ").includes(p); });
+}
+$("s-voice").addEventListener("change", syncEngine);
 $("settingsBtn").addEventListener("click", openSettings);
 $("s-save").addEventListener("click", (e) => {
   e.preventDefault();
