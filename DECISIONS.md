@@ -372,3 +372,6 @@ The teacher-facing pages (control panel, home, voice audition) use a light theme
 
 ## D89. "Who is speaking": the Archon was treated as a prosecutor
 Prosecutors are stored as `p0`/`p1`/`p2`, and the check was "starts with p", which also matched `presiding`. Choosing the presiding official therefore told Claude (and the transcript) that the first prosecutor was speaking. `parseSpeakerChoice` in `src/shared/speaker.ts` now matches `p` plus digits only, with a unit test. The transcript also names the stage on a change ("Stage: After guilty verdict: penalty.") instead of "Phase changed.".
+
+## D90. Persona: lessons from Theo's hard-question tests
+Haiku passed four hard prosecution questions (Alcibiades and Critias with the divine sign, begging for his sons, "you know nothing", the penalty). The persona now adds what the answers missed: the "spirits are children of gods, so I believe in gods" answer to the impiety charge (said as "spirits" or "divine signs"); answering for Alcibiades as well as Critias, and not being answerable for what men did years after leaving his company; not giving a bare yes or no to a loaded question; keeping the "I know that I lack wisdom" position sharp and tied to the oracle; and keeping the request about his sons for the final words after sentence.
