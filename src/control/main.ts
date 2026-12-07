@@ -1,6 +1,7 @@
 import "./control.css";
 import "../ui/greek.css";   // light marble theme, after the page styles so it wins
 import { ensureIsolation } from "../ui/coi.ts";
+import { parseSpeakerChoice } from "../shared/speaker.ts";
 import { content } from "../shared/content.ts";
 import { loadSettings, saveSettings, resetSettings } from "../shared/settings.ts";
 import { MOODS, PHASES, type Mood, type PhaseId, type Settings, type SpeakerKind } from "../shared/types.ts";
@@ -161,8 +162,9 @@ const clock = new CourtClock({
 clock.onStage(orch.phase);
 phaseSel.addEventListener("change", () => { orch.setPhase(phaseSel.value as PhaseId); clock.onStage(phaseSel.value as PhaseId); });
 speakerSel.addEventListener("change", () => {
-  const v = speakerSel.value;
-  if (v.startsWith("p")) { orch.speaker = "prosecutor"; orch.prosecutorIndex = Number(v.slice(1)); } else orch.speaker = v as SpeakerKind;
+  const c = parseSpeakerChoice(speakerSel.value);
+  orch.speaker = c.speaker;
+  if (c.prosecutorIndex !== undefined) orch.prosecutorIndex = c.prosecutorIndex;
   orch.onChange();
 });
 $<HTMLSelectElement>("inputType").addEventListener("change", (e) => { orch.inputType = (e.target as HTMLSelectElement).value as typeof orch.inputType; });

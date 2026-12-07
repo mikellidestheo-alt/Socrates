@@ -7,6 +7,7 @@ import { applyPronunciations } from "../src/shared/pronounce.ts";
 import { correctNames, levenshtein } from "../src/shared/names.ts";
 import { parseFallbacks, parseSetPieces, fillPlaceholders } from "../src/shared/parse.ts";
 import { buildDirective, buildSystemPrompt } from "../src/shared/prompt.ts";
+import { parseSpeakerChoice } from "../src/shared/speaker.ts";
 
 const read = (p: string) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
@@ -116,4 +117,12 @@ test("safeguard net does not fire on ordinary trial talk", () => {
   assert.ok(!looksLikeSafeguardConcern("That is not the case, Socrates."));
   assert.ok(!looksLikeSafeguardConcern("You hit the nail on the head."));
   assert.ok(looksLikeSafeguardConcern("This is outside the trial, I need to tell someone."));
+});
+
+test("who is speaking: presiding is not a prosecutor (D89)", () => {
+  assert.deepEqual(parseSpeakerChoice("presiding"), { speaker: "presiding" });
+  assert.deepEqual(parseSpeakerChoice("p0"), { speaker: "prosecutor", prosecutorIndex: 0 });
+  assert.deepEqual(parseSpeakerChoice("p2"), { speaker: "prosecutor", prosecutorIndex: 2 });
+  assert.deepEqual(parseSpeakerChoice("juror"), { speaker: "juror" });
+  assert.deepEqual(parseSpeakerChoice("other"), { speaker: "other" });
 });
