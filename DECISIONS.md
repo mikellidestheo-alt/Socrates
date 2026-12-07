@@ -363,3 +363,6 @@ The audition page now offers only Phonon and Kokoro. The "Names" table is gone. 
 
 ## D86. impious back to its plain spelling
 `impeeus` did not help, so `impious` is respelled as itself.
+
+## D87. Tidier Settings
+Settings sections now fold away (The court, Claude and session code, Voice, Projector display); the Claude section opens by itself only when the session code is missing. In Voice, one engine drop-down (Recommended / Other voices) shows only that engine's options beside it, and the deeper-voice, tremor and computer-speed options sit under "More voice options". The Hold to talk button glows while listening, and the header no longer clips the mode buttons on narrower screens.
