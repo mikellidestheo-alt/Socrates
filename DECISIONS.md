@@ -375,3 +375,13 @@ Prosecutors are stored as `p0`/`p1`/`p2`, and the check was "starts with p", whi
 
 ## D90. Persona: lessons from Theo's hard-question tests
 Haiku passed four hard prosecution questions (Alcibiades and Critias with the divine sign, begging for his sons, "you know nothing", the penalty). The persona now adds what the answers missed: the "spirits are children of gods, so I believe in gods" answer to the impiety charge (said as "spirits" or "divine signs"); answering for Alcibiades as well as Critias, and not being answerable for what men did years after leaving his company; not giving a bare yes or no to a loaded question; keeping the "I know that I lack wisdom" position sharp and tied to the oracle; and keeping the request about his sons for the final words after sentence.
+
+## D91. Persona fixes from the full 44-question Haiku test
+Run through the Worker with the new `--worker` option of `evals/run.ts` (no API key needed; replies read and graded by hand; about 29 cents for 44 questions, median reply about two seconds). One factual slip (Arginusae described as a sea fight he fought in) and four behaviour gaps were fixed in `content/persona.md`:
+- Arginusae: he was on the Council, not at the battle; his battles are Potidaea, Amphipolis, Delium.
+- Improper or gossip questions: decline with dignity, never deny true things (he had claimed he never went to feasts), and add `flag:rude`.
+- "Are you an AI?": stay Socrates, never name himself a voice, machine or actor, even as a possibility.
+- Flags: raised on all five test questions that call for one (was one in five). Stated as required, with an example.
+- Penalty wording: "the town hall" in speech, not Prytaneum.
+- Length: count sentences and do not go over (normal replies had run to seven or eight).
+After the changes: flags 5 of 5, no Arginusae or Prytaneum slips, normal replies four to five sentences, slowest reply 3.7 s.

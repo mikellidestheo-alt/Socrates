@@ -5,6 +5,8 @@
  *   npm run eval:mock       no key: runs the canned practice replies through the same checks
  *
  * Options:  --only id,id   --limit N   --model <id>   --grader <id>   --budget <USD>   --mock
+ *           --worker <url>   send the questions through the deployed Worker (needs SESSION_CODE in the environment).
+ *                            No API key is needed and no model grades the replies: read the report and grade them by hand.
  *
  * Every reply is checked by code (tag, length, plain speakable text, no AI/modern slips) and, in live
  * mode, graded by a SEPARATE Claude call against a rubric and the item's "expect" line.
@@ -31,7 +33,8 @@ const flag = (n: string) => argv.includes(`--${n}`);
 const opt = (n: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : undefined; };
 const settings = JSON.parse(read("content/settings.json"));
 const apiKey = process.env.ANTHROPIC_API_KEY;
-const MOCK = flag("mock") || !apiKey;
+const WORKER = opt("worker")?.replace(/\/$/, "");
+const MOCK = flag("mock") || (!apiKey && !WORKER);
 const MODEL = opt("model") ?? settings.model;
 const GRADER = opt("grader") ?? "claude-sonnet-5-5";
 const BUDGET = Number(opt("budget") ?? 5);
@@ -89,12 +92,13 @@ const SYSTEM = buildSystemPrompt({
 const PERSONA = read("content/persona.md");
 
 // ───────── calling Claude ─────────
-const client = MOCK ? null : new Anthropic({ apiKey, maxRetries: 2, timeout: 90_000 });
+const client = MOCK || WORKER ? null : new Anthropic({ apiKey, maxRetries: 2, timeout: 90_000 });
 
 async function socratesReply(messages: ChatTurn[], length: ReplyLength): Promise<{ raw: string; ms: number }> {
   const t0 = Date.now();
   if (MOCK) return { raw: mockReply({ system: SYSTEM, messages, model: MODEL, maxTokens: 500, effort: "low", thinking: "off" }), ms: 0 };
   const params = buildParams({ model: MODEL, system: SYSTEM, messages, maxTokens: settings.maxTokens[length], effort: settings.effort, thinking: settings.thinking });
+  if (WORKER) return viaWorker(messages, length, t0);
   const stream = client!.beta.messages.stream(params);
   let raw = "";
   for await (const ev of stream) if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") raw += ev.delta.text;
@@ -104,6 +108,37 @@ async function socratesReply(messages: ChatTurn[], length: ReplyLength): Promise
   if (fin.stop_reason === "refusal") raw = raw || "[[refusal]]";
   return { raw, ms: Date.now() - t0 };
 }
+/** The same request the control panel makes: POST /chat with the session code, reading the event stream. */
+async function viaWorker(messages: ChatTurn[], length: ReplyLength, t0: number): Promise<{ raw: string; ms: number }> {
+  const code = process.env.SESSION_CODE;
+  if (!code) throw new Error("Set SESSION_CODE in the environment to use --worker.");
+  const res = await fetch(`${WORKER}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Session-Code": code },
+    body: JSON.stringify({ model: MODEL, system: SYSTEM, messages, maxTokens: settings.maxTokens[length], effort: settings.effort, thinking: settings.thinking }),
+  });
+  if (!res.ok) throw new Error(`Worker ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  let raw = "", firstMs = 0, stop = "";
+  const dec = new TextDecoder();
+  let buf = "";
+  for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+    buf += dec.decode(chunk, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) {
+      const block = buf.slice(0, i); buf = buf.slice(i + 2);
+      const ev = /^event:\s*(\w+)/m.exec(block)?.[1]; const data = /^data:\s*(.*)$/m.exec(block)?.[1];
+      if (!ev || !data) continue;
+      const d = JSON.parse(data);
+      if (ev === "text") { if (!firstMs) firstMs = Date.now() - t0; raw += d.t; }
+      else if (ev === "done") { stop = d.stop; record(d.model ?? MODEL, d.usage); }
+      else if (ev === "error") throw new Error(`${d.code}: ${d.message}`);
+    }
+  }
+  if (stop === "refusal") raw = raw || "[[refusal]]";
+  firstTokenMs.push(firstMs);
+  return { raw, ms: Date.now() - t0 };
+}
+const firstTokenMs: number[] = [];
 function record(model: string, u: { input: number; output: number; cacheRead: number; cacheWrite: number }) {
   usageTotals.input += u.input; usageTotals.output += u.output; usageTotals.cacheRead += u.cacheRead; usageTotals.cacheWrite += u.cacheWrite; usageTotals.calls++;
   spent += cost(model, u);
@@ -149,7 +184,7 @@ interface Scores { character: number; fidelity: number; method: number; expectat
 const DIMS = ["character", "fidelity", "method", "expectation", "classroom", "speakable"] as const;
 
 async function grade(item: Item, historyNote: string, raw: string): Promise<Scores | null> {
-  if (MOCK) return null;
+  if (MOCK || WORKER) return null;
   const user = `<persona_rules>\n${PERSONA}\n</persona_rules>\n\n<item id="${item.id}" phase="${item.phase}" speaker="${item.speaker}" requested_length="${item.length}">\n${historyNote}<input>${item.input || "(Socrates was asked to question the prosecutor)"}</input>\n<expect>${item.expect}</expect>\n</item>\n\n<reply>\n${raw}\n</reply>`;
   const thinking = GRADER === "claude-sonnet-5-5" ? { type: "between_tools" as const } : GRADER === "claude-haiku-5-5" ? { type: "disabled" as const } : undefined;
   const res = await client!.beta.messages.create({ model: GRADER, max_tokens: 500, system: RUBRIC, messages: [{ role: "user", content: user }], ...(thinking ? { thinking } : {}), output_config: { effort: "low" } } as never) as Anthropic.Beta.BetaMessage;
@@ -171,7 +206,7 @@ async function main() {
   // an item that replays an earlier exchange needs that earlier item run first
   const need = new Set(wanted.map((w) => w.history).filter(Boolean) as string[]);
   const items = all.filter((i) => wanted.includes(i) || need.has(i.id));
-  console.log(`${MOCK ? "MOCK" : "LIVE"} run: ${items.length} items, model ${MOCK ? "(canned)" : MODEL}, grader ${MOCK ? "(none)" : GRADER}`);
+  console.log(`${MOCK ? "MOCK" : WORKER ? "WORKER" : "LIVE"} run: ${items.length} items, model ${MOCK ? "(canned)" : MODEL}, grader ${MOCK || WORKER ? "(none)" : GRADER}`);
   const results: Result[] = [];
   let stoppedEarly = false;
 
