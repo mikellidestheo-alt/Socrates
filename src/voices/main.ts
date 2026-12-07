@@ -4,7 +4,7 @@ import { PhononProvider } from "../control/tts/phonon.ts";
 import { applyVoiceFx } from "../control/tts/voicefx.ts";
 import { ensureIsolation } from "../ui/coi.ts";
 import { loadSettings, saveSettings } from "../shared/settings.ts";
-import { applyPronunciations, loadPronunciations, readPronunciationOverrides, savePronunciationOverrides } from "../shared/pronounce.ts";
+import { applyPronunciations, loadPronunciations } from "../shared/pronounce.ts";
 import pron from "../../content/pronunciations.json";
 
 void ensureIsolation();
@@ -191,47 +191,4 @@ $("georgeBtn").addEventListener("click", async () => {
   try { const r = await kokoro.synth(applyPronunciations(sample.value, pmap())); playPcm(r.pcm, r.sampleRate); }
   catch (e) { phStatus.textContent = "Load the Kokoro model below first. " + (e as Error).message; }
   b.disabled = false;
-});
-
-// ───────── Names: hear each word and fix how it is said ─────────
-const nameBody = document.querySelector("#nameGrid tbody")!;
-const nameStatus = $("nameStatus");
-async function sayWord(text: string, btn: HTMLButtonElement) {
-  if (!phonon.loadInfo) { nameStatus.textContent = "Press “Load Phonon” above first."; return; }
-  phonon.setConfig({ ...settings.voice.phonon });
-  btn.disabled = true; const old = btn.textContent; btn.textContent = "…";
-  try { const r = await phonon.synth(`Now, ${text}, tell me.`); playPcm(r.pcm, r.sampleRate); nameStatus.textContent = ""; }
-  catch (e) { nameStatus.textContent = "Error: " + (e as Error).message; }
-  btn.disabled = false; btn.textContent = old;
-}
-function addNameRow(word: string, spoken: string, edited: boolean) {
-  const tr = document.createElement("tr");
-  const w = document.createElement("td"); w.className = "name"; w.textContent = word;
-  const inp = document.createElement("input"); inp.type = "text"; inp.value = spoken; inp.setAttribute("aria-label", `How to say ${word}`);
-  const ti = document.createElement("td"); ti.append(inp);
-  const mk = (label: string, fn: (b: HTMLButtonElement) => void) => { const td = document.createElement("td"); const b = document.createElement("button"); b.className = "btn small"; b.textContent = label; b.addEventListener("click", () => fn(b)); td.append(b); return td; };
-  tr.append(w, ti,
-    mk("▶ As written", (b) => void sayWord(word, b)),
-    mk("▶ This spelling", (b) => void sayWord(inp.value || word, b)),
-    mk("Save", () => {
-      const o = readPronunciationOverrides(); o[word] = inp.value.trim(); savePronunciationOverrides(o);
-      tr.classList.add("picked"); nameStatus.textContent = `Saved “${word}” as “${inp.value.trim()}” in this browser. Press “Prepare Socrates” in the control panel to re-record the set speeches.`;
-    }));
-  if (edited) tr.classList.add("picked");
-  nameBody.append(tr);
-}
-function buildNames() {
-  nameBody.innerHTML = "";
-  const base = (pron as { words: Record<string, string> }).words, ov = readPronunciationOverrides(), all = pmap();
-  for (const k of Object.keys({ ...base, ...ov }).filter((x) => !x.startsWith("_")).sort((a, b) => a.localeCompare(b))) addNameRow(k, all[k] ?? k, k in ov);
-}
-buildNames();
-$("nameAdd").addEventListener("click", () => {
-  const w = $<HTMLInputElement>("nameNew").value.trim();
-  if (!w) return;
-  addNameRow(w, w, false); $<HTMLInputElement>("nameNew").value = "";
-});
-$("nameReset").addEventListener("click", () => {
-  if (!confirm("Forget every spelling you changed in this browser and go back to the standard list?")) return;
-  localStorage.removeItem("socrates.pron.v1"); buildNames(); nameStatus.textContent = "Back to the standard list.";
 });
