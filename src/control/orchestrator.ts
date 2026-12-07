@@ -5,6 +5,7 @@ import { fillPlaceholders } from "../shared/parse.ts";
 import { SentenceSplitter, splitSentences } from "../shared/sentences.ts";
 import { DEFAULT_TAG, looksLikeSafeguardConcern, parseHead, stripTags } from "../shared/tags.ts";
 import type { ChatTurn, InputType, Mood, PhaseId, ReplyLength, ReplyTag, Settings, SpeakerKind } from "../shared/types.ts";
+import { PHASES } from "../shared/types.ts";
 import { ChatError, type ChatCall, type ChatProvider } from "./llm/types.ts";
 import { SpeechPipeline } from "./pipeline.ts";
 import type { Session, Turn } from "./session.ts";
@@ -105,7 +106,7 @@ export class Orchestrator {
 
   setPhase(p: PhaseId) {
     this.phase = p;
-    this.d.session.add({ kind: "event", phase: p, text: `Phase changed.` });
+    this.d.session.add({ kind: "event", phase: p, text: `Stage: ${PHASES.find((x) => x.id === p)?.label ?? p}.` });
     this.onChange();
   }
 
