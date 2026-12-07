@@ -388,3 +388,6 @@ After the changes: flags 5 of 5, no Arginusae or Prytaneum slips, normal replies
 
 ## D92. Kokoro reads names as written
 Theo heard hosted Kokoro (Lewis) stress the "a" in Sokrahtis too much. The respellings in `content/pronunciations.json` were tuned for Phonon, so they no longer apply to Kokoro (hosted or on this computer). Kokoro has its own short list, `kokoro`, holding only words it is known to get wrong; today that is `denied` = `dinighd`. Add a word there if Kokoro misreads one. Phonon and the other English voices still use the full list; Azure keeps its own. The cache is keyed by the respelled text, so changed lines are re-recorded by Prepare Socrates.
+
+## D93. Transcript shows the newest turn first
+In the control panel the transcript now lists the latest turn at the top. When you are at the top it stays there as new lines arrive; if you have scrolled down to read older lines, your place is kept. The saved transcript file (.md) is still in time order, oldest first.

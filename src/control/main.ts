@@ -442,9 +442,10 @@ function renderLog() {
   if (sig === lastSig) return;
   lastSig = sig;
   const log = $("log");
-  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  const atTop = log.scrollTop < 60;            // newest turn is shown first (D93)
+  const heightBefore = log.scrollHeight;
   const hm = (ts: number) => new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  log.innerHTML = t.map((x: Turn) => {
+  log.innerHTML = [...t].reverse().map((x: Turn) => {
     const cls = [x.kind, x.discarded ? "discarded" : ""].join(" ");
     if (x.kind === "event") return `<li class="${cls}">${hm(x.ts)} · ${esc(x.text)}</li>`;
     const who = x.kind === "user"
@@ -454,7 +455,8 @@ function renderLog() {
     const heardLine = x.heard && x.heard !== x.text ? `<span class="heard">heard as: ${esc(x.heard)}</span>` : "";
     return `<li class="${cls}"><span class="who">${hm(x.ts)} · ${esc(who.trim())}${x.interrupted ? " · interrupted" : ""}${flags}</span>${esc(x.text)}${heardLine}</li>`;
   }).join("");
-  if (atBottom) log.scrollTop = log.scrollHeight;
+  if (atTop) log.scrollTop = 0;
+  else log.scrollTop += log.scrollHeight - heightBefore;   // keep reading where you were when new lines arrive above
 }
 
 // ───────── start-up ─────────
