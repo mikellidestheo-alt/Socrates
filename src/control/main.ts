@@ -1,4 +1,5 @@
 import "./control.css";
+import "../ui/greek.css";   // light marble theme, after the page styles so it wins
 import { ensureIsolation } from "../ui/coi.ts";
 import { content } from "../shared/content.ts";
 import { loadSettings, saveSettings, resetSettings } from "../shared/settings.ts";

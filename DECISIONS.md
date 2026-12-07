@@ -366,3 +366,6 @@ The audition page now offers only Phonon and Kokoro. The "Names" table is gone. 
 
 ## D87. Tidier Settings
 Settings sections now fold away (The court, Claude and session code, Voice, Projector display); the Claude section opens by itself only when the session code is missing. In Voice, one engine drop-down (Recommended / Other voices) shows only that engine's options beside it, and the deeper-voice, tremor and computer-speed options sit under "More voice options". The Hold to talk button glows while listening, and the header no longer clips the mode buttons on narrower screens.
+
+## D88. Light warm-marble theme
+The teacher-facing pages (control panel, home, voice audition) use a light theme in `src/ui/greek.css`, loaded after each page's own styles: honey-cream veined marble, Ionic columns on the screen edges (hidden below 1180 px wide), a pediment over the title, a Greek key frieze under the header, polished-marble panels with a gold top edge, and gold-bronze buttons. STOP stays bright red. The projector keeps its dark stage so the bust stands out. The textures are small SVG files drawn by the browser, so nothing large is downloaded.

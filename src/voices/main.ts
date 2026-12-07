@@ -1,4 +1,5 @@
 import "./voices.css";
+import "../ui/greek.css";   // light marble theme, after the page styles so it wins
 import { KokoroProvider } from "../control/tts/kokoro.ts";
 import { PhononProvider } from "../control/tts/phonon.ts";
 import { applyVoiceFx } from "../control/tts/voicefx.ts";
