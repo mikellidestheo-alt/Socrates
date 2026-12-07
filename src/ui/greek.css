@@ -1,0 +1,67 @@
+/* Light "warm marble" theme for the teacher-facing pages (control panel, home, voice audition). The projector keeps its own dark stage (D88). */
+:root {
+  --bg: #f3e6c4; --surface: #fdf7e7; --surface-2: #f4e8c9; --border: #e0cc9a; --border-strong: #c3a462;
+  --text: #2b2418; --muted: #76674a; --accent: #a8741c; --accent-ink: #fffaeb;
+  --danger: #b23d2c; --danger-bg: #f6dccf; --ok: #4f8a2b; --warn: #b97d0c; --info: #2f6896;
+  --focus: 0 0 0 3px rgba(168,116,28,.4);
+  --gold-edge: #c9a254; --heading: #6f4a0f;
+  color-scheme: light;
+}
+html, body { background: #f6ead0 url("./greek/marble.svg") repeat; background-size: 720px; color: var(--text); }
+
+/* columns on both edges, hidden where the screen is too narrow to spare the width */
+@media (min-width: 1180px) {
+  body::before, body::after { content: ""; position: fixed; top: 0; bottom: 0; width: 46px; background: url("./greek/column.svg") no-repeat center / 100% 100%; z-index: 5; pointer-events: none; filter: drop-shadow(0 0 6px rgba(120,85,20,.25)); }
+  body::before { left: 0; } body::after { right: 0; }
+  .top, .grid { margin-left: 50px; margin-right: 50px; }
+}
+
+/* buttons and fields */
+.btn { background: #fffaec; color: var(--text); border-color: #c9ab6a; }
+.btn:hover:not(:disabled) { background: #fff3d6; border-color: var(--accent); }
+.btn.primary { background: linear-gradient(#c08a2c, #a0701f); color: var(--accent-ink); border-color: #8a5f17; box-shadow: 0 1px 0 #e7c27a inset; }
+.btn.primary:hover:not(:disabled) { background: linear-gradient(#cc9636, #a8761f); }
+.btn.danger, .kill { background: linear-gradient(#c8503b, #a8362a); border-color: #8e2b20; color: #fff; }
+.btn.danger:hover:not(:disabled) { background: linear-gradient(#d45a44, #b23d2c); }
+input[type=text], input[type=password], input[type=number], select, textarea { background: #fffcf2; color: var(--text); border-color: #d6bf88; }
+.chip { background: #f4e6c2; color: #6b5a39; border-color: #dcc58c; }
+code, kbd { background: #f4e6c2; color: var(--text); }
+a { color: #8a5a10; }
+
+/* header: an entablature with a pediment over the title and a Greek key frieze */
+.top { background: linear-gradient(#fffaf0cc, #f7ebcbcc), url("./greek/marble-light.svg"); background-size: auto, 640px; border-bottom: 0; position: relative; padding-bottom: 22px; border-radius: 0 0 6px 6px; box-shadow: 0 3px 10px rgba(120,85,20,.12); }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 16px; background: url("./greek/meander.svg") repeat-x; }
+.brand { padding-top: 22px; }
+.brand h1 { position: relative; color: var(--heading); letter-spacing: .05em; text-transform: uppercase; font-size: 22px; font-weight: 600; text-shadow: 0 1px 0 #fff8e2; }
+.brand h1::before { content: ""; position: absolute; left: -10px; right: -10px; top: -23px; height: 22px; background: url("./greek/pediment.svg") no-repeat center / 100% 100%; }
+.seg { background: #fffaec; border-color: #c9ab6a; }
+.seg-btn { color: var(--muted); }
+.seg-btn[aria-pressed=true] { background: linear-gradient(#c08a2c, #a0701f); color: var(--accent-ink); }
+.lights i { background: #b9ab8e; box-shadow: 0 0 0 2px rgba(0,0,0,.04); }
+
+/* panels of polished marble */
+.card, .panel { background: linear-gradient(#fffbf1e0, #fbf0d6e0), url("./greek/marble-light.svg"); background-size: auto, 640px; border: 1px solid #dcc58c; border-top: 3px solid var(--gold-edge); box-shadow: 0 1px 0 #fffdf6 inset, 0 4px 14px rgba(120,85,20,.13); }
+.card h2, .panel h2 { color: var(--heading); font-variant: small-caps; letter-spacing: .05em; border-bottom: 1px solid #e6d3a2; padding-bottom: 5px; }
+.card h2::before, .panel h2::before { content: "\2756"; color: var(--gold-edge); font-size: .7em; margin-right: 8px; vertical-align: middle; }
+
+/* control panel details */
+.preview { border: 3px solid #d3b878; box-shadow: 0 0 0 1px #a77a2a; }
+.pstate { background: rgba(43,36,24,.8); color: #fbefd0; }
+.ptt { background: radial-gradient(#fffaf0, #f3e3bb); }
+.ptt[aria-pressed=true] { background: radial-gradient(#f1f8e6, #d8ebc0); border-color: var(--ok); box-shadow: 0 0 0 4px rgba(79,138,43,.18), 0 0 22px rgba(79,138,43,.35); }
+.bar { background: #eadbb4; }
+.log li { background: #fbf3df; border: 1px solid #ecdcb2; }
+.log li.socrates, .log li.setpiece, .log li.quickline { background: #f8ecd0; border-left: 3px solid var(--accent); }
+.log li.event { border: 0; }
+.log .flag { color: #2b1d02; }
+.alert { background: var(--danger-bg); color: #5c1a10; }
+dialog { background: #fdf8ea; color: var(--text); }
+dialog::backdrop { background: rgba(43,36,24,.5); }
+.sec { background: #fffbf0; }
+.sec > summary { color: var(--heading); }
+
+/* home page and voice audition page */
+.card.primary { background: linear-gradient(#fff3d6e6, #f6e2b4e6), url("./greek/marble-light.svg"); border-color: var(--accent); }
+.bench { background: #fbf3df; }
+/* home and audition pages: a soft panel behind the text so the veining never fights the words */
+body > main:not(.grid) { background: rgba(253,247,231,.82); border: 1px solid #e3cf9e; border-radius: 14px; box-shadow: 0 6px 24px rgba(120,85,20,.14); padding: 28px 34px; margin-top: 24px; margin-bottom: 24px; }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">
+  <filter id="v1" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="0.005 0.011" numOctaves="6" seed="11" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.58  0 0 0 0 0.48  0 0 0 0 0.28  -3.8 0 0 0 1.05"/></filter>
+  <filter id="v2" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="0.012 0.005" numOctaves="5" seed="31" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.66  0 0 0 0 0.55  0 0 0 0 0.34  -4.6 0 0 0 1.0"/></filter>
+  <rect width="100%" height="100%" fill="#fdf6e4"/>
+  <rect width="100%" height="100%" filter="url(#v1)" opacity=".5"/>
+  <rect width="100%" height="100%" filter="url(#v2)" opacity=".3"/>
+</svg>
